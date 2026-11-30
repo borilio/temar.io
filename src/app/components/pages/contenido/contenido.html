@@ -42,7 +42,7 @@
                 [label]="tema.titulo"
                 [icon]="direccion === 'anterior' ? 'pi pi-angle-left' : 'pi pi-angle-right'"
                 [iconPos]="direccion === 'anterior' ? 'left' : 'right'"
-                [pTooltip]="direccion === 'anterior' ? 'Tema anterior' : 'Tema siguiente'"
+                [pTooltip]="(direccion === 'anterior' ? 'Tema anterior: ' : 'Tema siguiente: ') + tema.titulo"
                 tooltipPosition="top"
                 (onClick)="direccion === 'anterior' ? irAnterior() : irSiguiente()"
             />

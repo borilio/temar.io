@@ -66,8 +66,8 @@ export class Contenido implements OnInit {
   public temaAnterior: Tema | null = null;
   public bloqueCabecera: string | null = null; // Título del bloque en la cabecera (solo si aporta algo)
   // Estilo de los botones anterior/siguiente (cabecera y pie), definidos en contenido.css:
-  // a = blanco relleno · b = con borde · c = enlace subrayado · d = enlace con cápsula al pasar el ratón · e = cristal
-  public estiloNavegacion = 'd';
+  // a = blanco relleno · b = con borde · c = enlace subrayado · d = enlace con cápsula al pasar el ratón · e = cristal · f = como el widget button
+  public estiloNavegacion = 'f';
   public clasePatron = ''; // Patrón decorativo y esquina de la cabecera y el pie (siempre los mismos para cada tema)
 
   // Índice lateral (solo si el .md tiene [TOC]): se construye a partir de los enlaces del TOC de markdown-it

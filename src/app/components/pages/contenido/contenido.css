@@ -44,13 +44,32 @@
   padding: 1.5rem;
 }
 
-/* Fila de navegación (cabecera y pie): anterior a la izquierda y siguiente a la derecha.
-   Si no caben los dos (móvil), el siguiente baja debajo */
+/* Fila de navegación (cabecera y pie): anterior a la izquierda y siguiente a la derecha, siempre en la misma
+   línea. Cada botón puede ocupar como mucho la mitad; si el título no cabe, se corta con "…" */
 .fila-navegacion {
   display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.75rem;
+}
+
+.boton-navegacion {
+  min-width: 0;
+  max-width: calc(50% - 0.375rem);
+}
+
+.boton-navegacion p-button {
+  display: block;
+}
+
+.boton-navegacion .p-button {
+  max-width: 100%;
+}
+
+.boton-navegacion .p-button-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* ─── Patrones decorativos de la cabecera y el pie (encima del degradado) ───
@@ -198,9 +217,6 @@
 
 /* En pantallas pequeñas (móvil), los botones de navegación solo muestran la flecha, sin el título */
 @media (max-width: 576px) {
-  .fila-navegacion {
-    flex-wrap: nowrap;
-  }
   .boton-navegacion .p-button-label {
     display: none;
   }
@@ -211,7 +227,7 @@
 }
 
 /* ─── Estilos del botón de navegación (sobre el degradado del color del tema) ───
-   Se elige con estiloNavegacion en contenido.ts ('a' … 'e'). En uso: D */
+   Se elige con estiloNavegacion en contenido.ts ('a' … 'f'). En uso: F */
 .boton-navegacion .p-button {
   transition: background 0.2s, border-color 0.2s, color 0.2s;
 }
@@ -284,6 +300,38 @@
   background: rgb(255 255 255 / 0.25);
   border-color: rgb(255 255 255 / 0.5);
   color: inherit;
+}
+
+/* F. Enlace limpio en reposo; al pasar el ratón, la cápsula del widget "button": translúcida, con volumen
+   (brillo arriba, sombra abajo) y una luz difusa dentro (blanca, porque va sobre el degradado del color del
+   tema), en el lado de la flecha */
+.estilo-f .p-button {
+  background: transparent;
+  border: 1px solid transparent;
+  color: inherit;
+  border-radius: 999px;
+  box-shadow: none;
+  transition: transform 0.15s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.estilo-f .p-button:not(:disabled):hover {
+  background:
+    radial-gradient(ellipse 70% 140% at var(--luz-x, 15%) 50%, rgb(255 255 255 / 0.28), transparent 70%),
+    rgb(255 255 255 / 0.15);
+  border-color: rgb(255 255 255 / 0.4);
+  color: inherit;
+  backdrop-filter: blur(8px);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    inset 0 -1px 2px rgb(0 0 0 / 0.2),
+    0 4px 14px rgb(0 0 0 / 0.25);
+  transform: translateY(-1px);
+}
+.estilo-f .p-button:not(:disabled):active {
+  transform: translateY(0) scale(0.98);
+}
+/* El botón "siguiente" lleva la flecha a la derecha: la luz, también a la derecha */
+.estilo-f .p-button:has(.p-button-icon-right) {
+  --luz-x: 85%;
 }
 
 /* Pantallas fijas en lugar del .md: tema en construcción, no disponible o que no existe */
