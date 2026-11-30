@@ -39,6 +39,9 @@ import { Tema } from '../../../models/temario.model';
 // Clave en sessionStorage donde se guarda el tema y la posición del scroll antes de recargar
 const CLAVE_SCROLL = 'temario-scroll';
 
+// Clave en sessionStorage que recuerda el truco de "Ver código fuente" (se olvida al cerrar la pestaña)
+const CLAVE_CODIGO_FUENTE = 'temario-codigo-fuente';
+
 @Component({
   selector: 'app-contenido',
   imports: [PRIMENG_IMPORTS, NgTemplateOutlet],
@@ -68,6 +71,14 @@ export class Contenido implements OnInit {
   // Estilo de los botones anterior/siguiente (cabecera y pie), definidos en contenido.css:
   // a = blanco relleno · b = con borde · c = enlace subrayado · d = enlace con cápsula al pasar el ratón · e = cristal · f = como el widget button
   public estiloNavegacion = 'f';
+  // "Ver código fuente": el .md del tema en bruto en lugar del contenido. El botón se activa con un truco
+  // (7 toques seguidos en el título del tema), solo en cursos con config.json > permitirCodigoFuente: true
+  public verCodigoFuente = false;
+  public codigoFuenteHTML: SafeHtml = '';
+  private urlTema = ''; // .md del tema actual
+  private codigoFuenteActivado = this.leerCodigoFuenteActivado(); // el truco se recuerda mientras la pestaña esté abierta
+  private toquesTitulo = 0;
+  private temporizadorToques = 0;
   public clasePatron = ''; // Patrón decorativo y esquina de la cabecera y el pie (siempre los mismos para cada tema)
 
   // Índice lateral (solo si el .md tiene [TOC]): se construye a partir de los enlaces del TOC de markdown-it
@@ -193,7 +204,7 @@ export class Contenido implements OnInit {
       return;
     }
     //Si tiene TOC abrimos el drawer, si no mostramos el toast
-    if (this.entradasIndice.length > 0) {
+    if (this.hayIndice) {
       this.focoEnBuscador = desdeTeclado;
       this.mostrarDrawer = true;
     } else {
@@ -249,6 +260,7 @@ export class Contenido implements OnInit {
     // Vamos a cargar contenido, por lo que iniciamos la animación de carga...
     this.cargandoContenido = true;
     this.hayError = false;
+    this.verCodigoFuente = false; // cada tema se abre siempre en la vista normal
 
     // Si el tema no existe, no está disponible o está en construcción, no se descarga su .md:
     // se muestra la pantalla fija que corresponda (ver contenido.html)
@@ -273,6 +285,7 @@ export class Contenido implements OnInit {
       return;
     }
     const urlCompleta = `assets/temario/${archivoMd}`;
+    this.urlTema = urlCompleta;
     console.log("Mostrando el archivo", urlCompleta);
 
     // Convertimos el md a HTML
@@ -310,6 +323,124 @@ export class Contenido implements OnInit {
         );
       }
       );
+  }
+
+  /** El botón "Ver código fuente" se ve en los temas normales, si el curso lo permite y se ha hecho el truco */
+  public get botonCodigoFuenteVisible(): boolean {
+    return this.configService.permiteCodigoFuente() && this.codigoFuenteActivado && this.estadoTema === 'normal' && !this.hayError;
+  }
+
+  /**
+   * El truco (como las opciones de desarrollador de Android): 7 toques seguidos en el título del tema activan o
+   * desactivan el botón "Ver código fuente". Desde el 4.º toque, un toast con la cuenta atrás. Solo si el curso lo
+   * permite (config.json > permitirCodigoFuente). Se recuerda mientras la pestaña esté abierta (sessionStorage).
+   */
+  public tocarTitulo(): void {
+    if (!this.configService.permiteCodigoFuente()) return;
+    const TOQUES = 7;
+    clearTimeout(this.temporizadorToques);
+    this.temporizadorToques = window.setTimeout(() => this.toquesTitulo = 0, 1500); // si se para, vuelve a empezar
+    this.toquesTitulo++;
+
+    const faltan = TOQUES - this.toquesTitulo;
+    const accion = this.codigoFuenteActivado ? 'ocultar el botón del código fuente' : 'ver el código fuente';
+    this.messageService.clear();
+    if (faltan > 0) {
+      if (faltan <= 3) {
+        this.messageService.add({ severity: 'info', summary: `Estás a ${faltan} ${faltan === 1 ? 'paso' : 'pasos'} de ${accion}`, life: 1500 });
+      }
+      return;
+    }
+
+    this.toquesTitulo = 0;
+    this.codigoFuenteActivado = !this.codigoFuenteActivado;
+    if (!this.codigoFuenteActivado) this.verCodigoFuente = false;
+    try {
+      if (this.codigoFuenteActivado) sessionStorage.setItem(CLAVE_CODIGO_FUENTE, '1');
+      else sessionStorage.removeItem(CLAVE_CODIGO_FUENTE);
+    } catch { /* si el navegador no deja guardar, dura hasta recargar */ }
+    this.messageService.add(this.codigoFuenteActivado
+      ? { severity: 'success', summary: '¡Ahora puedes ver el código fuente!', detail: 'Usa el botón </> de la cabecera del tema.', life: 3000 }
+      : { severity: 'info', summary: 'Botón del código fuente oculto', life: 3000 });
+  }
+
+  private leerCodigoFuenteActivado(): boolean {
+    try {
+      return sessionStorage.getItem(CLAVE_CODIGO_FUENTE) === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  /** Cambia entre el contenido del tema y su .md en bruto (con la cabecera de los bloques de código: copiar…) */
+  public async alternarCodigoFuente(): Promise<void> {
+    // Se mantiene la posición: el punto que estaba justo bajo la barra sigue ahí en la otra vista (ver alinearVistas)
+    if (this.verCodigoFuente) {
+      const lineas = this.alturasLineasCodigo();
+      this.verCodigoFuente = false;
+      setTimeout(() => {
+        this.alinearVistas(this.anclasContenido().map(ancla => ({ desde: lineas[ancla.linea], hasta: ancla.arriba })));
+        this.actualizarApartadoActivo();
+      }, 0);
+      return;
+    }
+    try {
+      const anclas = this.anclasContenido();
+      this.codigoFuenteHTML = this.sanitizer.bypassSecurityTrustHtml(await this.markdownService.codigoFuenteHTML(this.urlTema));
+      this.verCodigoFuente = true;
+      setTimeout(() => {
+        this.mejorarBloquesDeCodigo();
+        const lineas = this.alturasLineasCodigo();
+        this.alinearVistas(anclas.map(ancla => ({ desde: ancla.arriba, hasta: lineas[ancla.linea] })));
+        this.actualizarApartadoActivo();
+      }, 0);
+    } catch (error) {
+      console.error("No se pudo cargar el código fuente del tema", error);
+    }
+  }
+
+  /**
+   * Los bloques visibles del contenido (los que tienen data-linea: párrafos, títulos, listas, código…), en orden:
+   * su línea del .md y a qué altura de la pantalla empiezan. Los ocultos (pestañas, desplegables cerrados…) no
+   */
+  private anclasContenido(): { linea: number, arriba: number }[] {
+    const anclas: { linea: number, arriba: number }[] = [];
+    this.elementRef.nativeElement.querySelectorAll('.markdown-body:not(.codigo-fuente) [data-linea]').forEach((bloque: HTMLElement) => {
+      const caja = bloque.getBoundingClientRect();
+      const linea = Number(bloque.dataset['linea']);
+      if ((caja.width > 0 || caja.height > 0) && linea > (anclas.at(-1)?.linea ?? -1)) anclas.push({ linea, arriba: caja.top });
+    });
+    return anclas;
+  }
+
+  /** A qué altura de la pantalla está cada línea en "Ver código fuente" (índice = número de línea) */
+  private alturasLineasCodigo(): number[] {
+    return Array.from(this.elementRef.nativeElement.querySelectorAll('.codigo-fuente .linea') as NodeListOf<HTMLElement>)
+      .map(linea => linea.getBoundingClientRect().top);
+  }
+
+  /**
+   * Desplaza la página para que el punto que estaba justo bajo la barra fija (en la vista de antes) siga ahí en la
+   * nueva. Recibe parejas de puntos equivalentes (desde: altura en la vista de antes; hasta: en la nueva), cada una
+   * el principio de un bloque; entre dos parejas se interpola, así que cae en el mismo sitio aunque sea a mitad de
+   * un párrafo largo, y no se desvía por mucho que se cambie de vista
+   */
+  private alinearVistas(parejas: { desde: number | undefined, hasta: number | undefined }[]): void {
+    const MARGEN = 80; // la barra de navegación fija
+    const validas = parejas.filter(p => p.desde !== undefined && p.hasta !== undefined) as { desde: number, hasta: number }[];
+    let i = -1; // la última pareja que empieza por encima del punto
+    validas.forEach((p, n) => { if (p.desde <= MARGEN) i = n; });
+    if (i < 0) return; // estamos al principio: no hace falta moverse
+    const actual = validas[i], siguiente = validas[i + 1];
+    const destino = siguiente && siguiente.desde > actual.desde
+      ? actual.hasta + (MARGEN - actual.desde) / (siguiente.desde - actual.desde) * (siguiente.hasta - actual.hasta)
+      : actual.hasta + (MARGEN - actual.desde);
+    window.scrollBy(0, destino - MARGEN);
+  }
+
+  /** La línea n del .md en la vista "Ver código fuente" */
+  private lineaCodigo(n: string | number | undefined): HTMLElement | null {
+    return n === undefined ? null : this.elementRef.nativeElement.querySelector(`.codigo-fuente .linea[data-linea="${n}"]`);
   }
 
   /** Justo antes de recargar la página, guardamos el tema actual y la posición del scroll */
@@ -452,7 +583,17 @@ export class Contenido implements OnInit {
 
   /** El índice fijo a la izquierda se ve: está activado, la pantalla es ancha y el tema tiene [TOC] */
   public get indiceFijoVisible(): boolean {
-    return this.preferencias.indiceFijado && this.pantallaAncha && this.entradasIndice.length > 0;
+    return this.preferencias.indiceFijado && this.pantallaAncha && this.hayIndice;
+  }
+
+  /** El tema tiene índice ([TOC]) */
+  private get hayIndice(): boolean {
+    return this.entradasIndice.length > 0;
+  }
+
+  /** Los títulos del índice en la vista actual: en "Ver código fuente", sus líneas del .md */
+  private get titulosVisibles(): (HTMLElement | null)[] {
+    return this.verCodigoFuente ? this.titulosIndice.map(titulo => this.lineaCodigo(titulo.dataset['linea'])) : this.titulosIndice;
   }
 
   /** Fija el índice a la izquierda (true) o lo oculta (false). Es una preferencia (ver PreferenciasService) */
@@ -471,7 +612,7 @@ export class Contenido implements OnInit {
   /** Salta al apartado elegido y cierra el índice */
   public irAEntrada(evento: Event, entrada: EntradaIndice): void {
     evento.preventDefault(); // El enlace tiene href solo para que se vea la URL al pasar el ratón
-    document.getElementById(entrada.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    this.titulosVisibles[this.entradasIndice.indexOf(entrada)]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     this.mostrarDrawer = false;
   }
 
@@ -519,8 +660,8 @@ export class Contenido implements OnInit {
   private actualizarApartadoActivo(): void {
     const margen = 120; // la barra de navegación fija tapa la parte de arriba
     let activo: string | null = this.entradasIndice[0]?.id ?? null;
-    this.titulosIndice.forEach((titulo, i) => {
-      if (titulo.getBoundingClientRect().top <= margen) activo = this.entradasIndice[i].id;
+    this.titulosVisibles.forEach((titulo, i) => {
+      if (titulo && titulo.getBoundingClientRect().top <= margen) activo = this.entradasIndice[i].id;
     });
     if (activo !== this.idActivo) {
       this.idActivo = activo;

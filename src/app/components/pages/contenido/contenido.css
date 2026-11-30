@@ -17,12 +17,32 @@
   z-index: 1000;
 }
 
+/* "Ver código fuente" (tras el truco): abajo a la derecha, encima del botón de volver arriba (p-scrollTop,
+   a 20 px del borde); a la izquierda lo taparía el índice */
+.boton-codigo-fuente {
+  position: fixed;
+  bottom: calc(20px + 3.5rem);
+  right: 20px;
+  z-index: 1000;
+}
+
 
 /* Cabecera del tema: bloque (pequeño), título y debajo la fila de navegación */
 .cabecera-temario {
   width: 100%;
   padding: 1.5rem;
   text-align: center;
+}
+
+/* Título del tema en cursos que permiten el truco de "Ver código fuente": que los toques no seleccionen el texto */
+.cabecera-titulo.titulo-truco {
+  user-select: none;
+}
+
+/* El .md en bruto: las líneas largas se parten en vez de desplazarse en horizontal */
+.markdown-body.codigo-fuente pre code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .cabecera-bloque {

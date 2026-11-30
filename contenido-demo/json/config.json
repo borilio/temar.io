@@ -4,6 +4,7 @@
     "defaultThemeId": "typora",
     "mostrarLigadurasFuentes": true,
     "devMode": true,
+    "permitirCodigoFuente": true,
     "guardarPreferencias": false,
     "retardoCarga": false,
     "data": {

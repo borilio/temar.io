@@ -111,6 +111,11 @@ export class ConfigService {
     return CONFIG.devMode ?? false;
   }
 
+  /** Se puede activar "Ver código fuente" con el truco de los 7 toques en el título del tema. Si falta, false */
+  permiteCodigoFuente(): boolean {
+    return CONFIG.permitirCodigoFuente ?? false;
+  }
+
   // Retorna lo que valga su atributo (es mutable, puede cambiar, pero será temporal)
   get mostrarLigaduras(): boolean {
     return this._mostrarLigaduras;

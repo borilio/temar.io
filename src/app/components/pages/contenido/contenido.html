@@ -68,7 +68,8 @@
         @if (bloqueCabecera) {
         <span class="cabecera-bloque">{{bloqueCabecera}}</span>
         }
-        <p class="cabecera-titulo">{{temaActual?.titulo}}</p>
+        <!-- 7 toques seguidos en el título activan "Ver código fuente" (si el curso lo permite) -->
+        <p class="cabecera-titulo" [class.titulo-truco]="configService.permiteCodigoFuente()" (click)="tocarTitulo()">{{temaActual?.titulo}}</p>
         <ng-container *ngTemplateOutlet="filaNavegacion; context: { estilo: estiloNavegacion }" />
     </div>
     
@@ -110,7 +111,10 @@
             <ng-container *ngTemplateOutlet="contenidoIndice" />
         </aside>
         }
-        <div [innerHTML]="contenidoHTML" class="markdown-body" [class.disable-ligaduras]="!configService.mostrarLigaduras"></div>
+        <div [innerHTML]="contenidoHTML" class="markdown-body" [hidden]="verCodigoFuente" [class.disable-ligaduras]="!configService.mostrarLigaduras"></div>
+        @if (verCodigoFuente) {
+        <div [innerHTML]="codigoFuenteHTML" class="markdown-body codigo-fuente" [class.disable-ligaduras]="!configService.mostrarLigaduras"></div>
+        }
     </div>
     }
     
@@ -138,6 +142,20 @@
         tooltipPosition="right"
         (onClick)="abrirDrawer()"
     />
+
+@if (botonCodigoFuenteVisible) {
+<!-- Ver código fuente: el .md en bruto (aparece tras el truco de los 7 toques en el título).
+     Abajo a la derecha, encima del botón de volver arriba (a la izquierda lo taparía el índice) -->
+    <p-button
+        [icon]="verCodigoFuente ? 'pi pi-eye' : 'pi pi-code'"
+        [rounded]="true"
+        styleClass="boton-acrilico"
+        class="boton-codigo-fuente"
+        [pTooltip]="verCodigoFuente ? 'Ver tema' : 'Ver código fuente'"
+        tooltipPosition="left"
+        (onClick)="alternarCodigoFuente()"
+    />
+}
 
 <!-- 
     Menú lateral (drawer) donde mostraremos el índice de contenidos TOC del tema 

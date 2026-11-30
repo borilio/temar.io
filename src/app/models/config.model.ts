@@ -9,6 +9,7 @@ export interface Config {
     temasDisponibles?: string[];        // Ids de los temas del catálogo que ofrece el curso, en ese orden. Si falta: todos
     mostrarLigadurasFuentes?: boolean;  // Ligaduras en la fuente del código (=> o != en un solo símbolo). Si falta: true
     devMode?: boolean;                  // true: muestra el panel "Labs" en la configuración. Si falta: false
+    permitirCodigoFuente?: boolean;     // true: se puede activar el botón "Ver código fuente" con el truco (7 toques en el título del tema). Si falta: false
     guardarPreferencias?: boolean;      // true: el tema, las ligaduras y el índice fijo se guardan en el navegador. Si falta: false (aulas con ordenadores compartidos)
     retardoCarga?: boolean;             // Pantalla de carga 2 s al abrir cada tema. false: carga al instante (cómodo al editar). Si falta: true
     data?: Partial<Data>;               // Texto de "Acerca de" y logos del pie. Si falta (o alguno de sus campos): sin texto y sin logos

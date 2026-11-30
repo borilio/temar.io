@@ -64,6 +64,14 @@ export class MarkdownService {
 
     // Widgets con la sintaxis ::: (todo su código está en shared/widgets-markdown.ts)
     this.mdParser.use(widgets);
+
+    // Cada bloque (párrafo, título, lista, código…) apunta en qué línea del .md empieza (data-linea, desde 0).
+    // Sirve para "Ver código fuente": al cambiar de vista se va a la misma línea, y el índice salta también ahí
+    this.mdParser.core.ruler.push('numerar_lineas', (estado: any) => {
+      for (const token of estado.tokens) {
+        if (token.block && token.map && token.nesting >= 0) token.attrSet('data-linea', String(token.map[0]));
+      }
+    });
   }
 
 
@@ -89,6 +97,27 @@ export class MarkdownService {
 
     return this.mdParser.render(markdownTraducidoConRutasCorregidas);
 
+  }
+
+  /**
+   * El .md en bruto, como un bloque de código con el resaltado de Markdown (para "Ver código fuente").
+   * Sin retardo: el archivo ya se ha descargado antes para mostrar el tema.
+   */
+  async codigoFuenteHTML(url: string): Promise<string> {
+    const markdown = await firstValueFrom(this.http.get(url, { responseType: "text" }));
+    const resaltado = hljs.highlight(markdown, { language: 'markdown' }).value;
+
+    // Cada línea, en su <span class="linea" data-linea="n"> (para ir a una línea concreta). Un color puede
+    // abarcar varias líneas (p. ej. un bloque de código): se cierra al final de cada línea y se reabre en la siguiente
+    let abiertos: string[] = [];
+    const lineas = resaltado.split('\n').map((linea, n) => {
+      const inicio = abiertos.join('');
+      for (const etiqueta of linea.match(/<span[^>]*>|<\/span>/g) ?? []) {
+        if (etiqueta === '</span>') abiertos.pop(); else abiertos.push(etiqueta);
+      }
+      return `<span class="linea" data-linea="${n}">${inicio}${linea}${'</span>'.repeat(abiertos.length)}</span>`;
+    });
+    return `<pre><code class="hljs language-markdown">${lineas.join('\n')}</code></pre>`;
   }
 
   // Función que limpia la url de las imágenes en url válidas
