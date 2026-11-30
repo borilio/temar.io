@@ -5,6 +5,8 @@
    --widget-contraste   texto encima de un relleno de ese color (p. ej. el número del stepper)
    --widget-color-texto textos de color sobre el fondo de la página (p. ej. títulos): el color del widget
                         mezclado con el del texto del tema, para que se lea en temas claros y oscuros
+   Los colores también valen en un enlace dentro de un widget, con {.color} (p. ej. un botón de cada color):
+     [Windows](…){.success}
    ================================ */
 
 [data-widget] {
@@ -13,37 +15,44 @@
     --widget-color-texto: color-mix(in srgb, var(--widget-color) 70%, var(--p-text-color));
 }
 
-.widget-primary {
+.widget-primary,
+[data-widget] a.primary {
     --widget-color: var(--p-primary-500);
     --widget-contraste: #fff;
 }
 
-.widget-info {
+.widget-info,
+[data-widget] a.info {
     --widget-color: var(--p-sky-500, #0ea5e9);
     --widget-contraste: #fff;
 }
 
-.widget-success {
+.widget-success,
+[data-widget] a.success {
     --widget-color: var(--p-green-600, #16a34a);
     --widget-contraste: #fff;
 }
 
-.widget-warning {
+.widget-warning,
+[data-widget] a.warning {
     --widget-color: var(--p-amber-500, #f59e0b);
     --widget-contraste: var(--p-surface-900, #18181b);
 }
 
-.widget-danger {
+.widget-danger,
+[data-widget] a.danger {
     --widget-color: var(--p-red-600, #dc2626);
     --widget-contraste: #fff;
 }
 
-.widget-light {
+.widget-light,
+[data-widget] a.light {
     --widget-color: var(--p-surface-200, #e4e4e7);
     --widget-contraste: var(--p-surface-900, #18181b);
 }
 
-.widget-dark {
+.widget-dark,
+[data-widget] a.dark {
     --widget-color: var(--p-surface-700, #3f3f46);
     --widget-contraste: #fff;
 }
@@ -412,8 +421,8 @@
     background-color: var(--widget-color);
 }
 
-/* Botones "Marcar todo" / "Desmarcar todo": abajo y centrados, bajo una línea fina, como enlaces tenues */
-.markdown-body [data-widget="checklist"] > .widget-acciones {
+/* Botones "Marcar todo" / "Desmarcar todo" (también en el stepper con checkable): abajo y centrados, bajo una línea fina, como enlaces tenues */
+.markdown-body :is([data-widget="checklist"], [data-widget="stepper"]) > .widget-acciones {
     display: flex;
     justify-content: center;
     gap: 1rem;
@@ -422,7 +431,7 @@
     border-top: 1px solid color-mix(in srgb, var(--p-text-color) 12%, transparent); /* línea fina y tenue */
 }
 
-.markdown-body [data-widget="checklist"] .widget-acciones button {
+.markdown-body :is([data-widget="checklist"], [data-widget="stepper"]) .widget-acciones button {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
@@ -437,12 +446,12 @@
     transition: color 0.15s, opacity 0.15s;
 }
 
-.markdown-body [data-widget="checklist"] .widget-acciones button:hover {
+.markdown-body :is([data-widget="checklist"], [data-widget="stepper"]) .widget-acciones button:hover {
     color: var(--widget-color-texto);
     opacity: 1;
 }
 
-.markdown-body [data-widget="checklist"] .widget-acciones .pi {
+.markdown-body :is([data-widget="checklist"], [data-widget="stepper"]) .widget-acciones .pi {
     font-size: 0.9em;
 }
 
@@ -687,6 +696,238 @@
     margin: 1rem 0 0;
     font-size: clamp(1.1rem, 1.2vw + 0.7rem, 1.6rem);
     color: var(--p-text-muted-color);
+}
+
+/* ================================
+   WIDGET - GRID (rejilla de imágenes)
+   Imágenes en una fila, tantas columnas como imágenes; el texto bajo cada imagen es su pie (opcional):
+     ::: grid
+     ![](img/a.png)
+     Pie de la primera
+
+     ![](img/b.png)
+     :::
+   widgets-markdown.ts mete cada imagen (y su pie) en un <figure class="widget-rejilla-elemento">.
+   En el móvil, una debajo de otra
+   ================================ */
+
+/* Dos franjas: arriba las imágenes (centradas en vertical) y debajo los pies, todos a la misma altura.
+   Cada elemento ocupa su columna en las dos franjas y las comparte con los demás (subgrid) */
+.markdown-body [data-widget="grid"] {
+    display: grid;
+    grid-template-rows: auto auto;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr); /* columnas iguales */
+    column-gap: 1.5rem;
+    margin-block: 1.5rem;
+}
+
+.markdown-body [data-widget="grid"] > .widget-rejilla-elemento {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    align-items: center; /* la imagen, centrada en su franja */
+    margin: 0;
+    text-align: center;
+}
+
+.markdown-body [data-widget="grid"] > .widget-rejilla-elemento > figcaption {
+    align-self: start; /* los pies, todos empezando a la misma altura */
+}
+
+.markdown-body [data-widget="grid"] img {
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+}
+
+/* rounded (solo de este widget): esquinas redondeadas en todas las imágenes, como la clase rounded-4 de Bootstrap */
+.markdown-body [data-widget="grid"].widget-rounded img {
+    border-radius: var(--bs-border-radius-xl, 1rem);
+}
+
+.markdown-body [data-widget="grid"] figcaption {
+    margin-top: 0.5rem;
+    font-size: 0.9em;
+    color: var(--p-text-muted-color);
+}
+
+@media (max-width: 576px) {
+    .markdown-body [data-widget="grid"] {
+        grid-template-rows: none;
+        grid-auto-flow: row;
+        row-gap: 1.5rem;
+    }
+
+    .markdown-body [data-widget="grid"] > .widget-rejilla-elemento {
+        grid-row: auto;
+        grid-template-rows: none;
+    }
+}
+
+/* ================================
+   WIDGET - BUTTON (botones de enlace)
+   Cada enlace del widget es un botón (varios, en fila). Solo CSS:
+     ::: button
+     [Descargar Node.js](https://nodejs.org/es/download)
+     :::
+   Cápsula translúcida con volumen (brillo arriba, sombra) y una luz difusa del color del widget dentro.
+   Icono automático: descarga si apunta a un archivo (o a descargas/), flecha si es una web externa
+   ================================ */
+
+.markdown-body [data-widget="button"] {
+    margin-block: 1.25rem;
+}
+
+.markdown-body [data-widget="button"] > p {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin: 0;
+}
+
+.markdown-body [data-widget="button"] > p + p {
+    margin-top: 0.75rem;
+}
+
+.markdown-body [data-widget="button"] a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1.6rem;
+    border: 1px solid color-mix(in srgb, var(--p-text-color) 15%, transparent);
+    border-radius: 999px;
+    background:
+        radial-gradient(ellipse 70% 140% at 15% 50%, color-mix(in srgb, var(--widget-color) 45%, transparent), transparent 70%),
+        color-mix(in srgb, var(--p-text-color) 6%, transparent);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.25), /* brillo del canto de arriba */
+        inset 0 -1px 2px rgb(0 0 0 / 0.2),     /* sombra del canto de abajo */
+        0 2px 8px rgb(0 0 0 / 0.15);           /* sombra proyectada */
+    backdrop-filter: blur(8px);
+    color: var(--p-text-color);
+    font-size: 1.05em;
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform 0.15s, background-color 0.2s, box-shadow 0.2s;
+}
+
+/* block (solo de este widget): los botones se estiran y se reparten todo el ancho (el widget también ocupa todo
+   el ancho; con full, en cambio, los botones mantienen su tamaño) */
+.markdown-body [data-widget="button"].widget-block {
+    width: auto;
+}
+
+.markdown-body [data-widget="button"].widget-block a {
+    flex: 1;
+    justify-content: center;
+}
+
+/* large (solo de este widget): botones más grandes */
+.markdown-body [data-widget="button"].widget-large a {
+    gap: 0.65rem;
+    padding: 0.95rem 2.2rem;
+    font-size: 1.25em;
+}
+
+.markdown-body [data-widget="button"] a:hover {
+    background-color: color-mix(in srgb, var(--widget-color) 15%, transparent);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.3),
+        inset 0 -1px 2px rgb(0 0 0 / 0.2),
+        0 4px 14px color-mix(in srgb, var(--widget-color) 35%, transparent);
+    text-decoration: none;
+    transform: translateY(-1px);
+}
+
+.markdown-body [data-widget="button"] a:active {
+    transform: translateY(0) scale(0.98);
+}
+
+/* link (solo de este widget): sin cápsula, como un enlace destacado: texto más grande, del color del widget,
+   subrayado al pasar el ratón (el color, calculado aquí para que valga también el de cada enlace con {.color}) */
+.markdown-body [data-widget="button"].widget-link a {
+    padding: 0.2rem 0.1rem;
+    border: none;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    color: color-mix(in srgb, var(--widget-color) 70%, var(--p-text-color));
+    text-decoration: underline 2px transparent;
+    text-underline-offset: 0.25em;
+    transition: text-decoration-color 0.2s;
+}
+
+.markdown-body [data-widget="button"].widget-link:not(.widget-large) a {
+    font-size: 1.15em;
+}
+
+.markdown-body [data-widget="button"].widget-link.widget-large a {
+    font-size: 1.4em;
+}
+
+.markdown-body [data-widget="button"].widget-link a:hover {
+    background: none;
+    box-shadow: none;
+    transform: none;
+    text-decoration-color: currentColor;
+}
+
+/* Icono al final (de PrimeIcons): flecha para webs externas, descarga para archivos */
+.markdown-body [data-widget="button"] a[href^="http"]::after,
+.markdown-body [data-widget="button"] a:is([href*="descargas/"], [href$=".zip" i], [href$=".rar" i], [href$=".7z" i],
+    [href$=".pdf" i], [href$=".exe" i], [href$=".msi" i], [href$=".dmg" i], [href$=".pkg" i], [href$=".deb" i], [href$=".gz" i],
+    [href$=".docx" i], [href$=".xlsx" i], [href$=".pptx" i], [href$=".mp3" i], [href$=".mp4" i])::after {
+    content: "\e93c"; /* pi-external-link */
+    font-family: 'primeicons';
+    font-size: 0.85em;
+    font-weight: normal;
+    opacity: 0.8;
+}
+
+.markdown-body [data-widget="button"] a:is([href*="descargas/"], [href$=".zip" i], [href$=".rar" i], [href$=".7z" i],
+    [href$=".pdf" i], [href$=".exe" i], [href$=".msi" i], [href$=".dmg" i], [href$=".pkg" i], [href$=".deb" i], [href$=".gz" i],
+    [href$=".docx" i], [href$=".xlsx" i], [href$=".pptx" i], [href$=".mp3" i], [href$=".mp4" i])::after {
+    content: "\e956"; /* pi-download */
+}
+
+/* Tiendas de apps: Google Play (Android) y App Store (Apple) */
+.markdown-body [data-widget="button"] a[href*="play.google.com"]::after {
+    content: "\e985"; /* pi-android */
+}
+
+.markdown-body [data-widget="button"] a:is([href*="apps.apple.com"], [href*="itunes.apple.com"])::after {
+    content: "\e987"; /* pi-apple */
+}
+
+/* Icono propio ("pi-algo" al principio del texto; lo pone widgets-markdown.ts delante): sin el automático */
+.markdown-body [data-widget="button"] a.widget-icono-propio::after {
+    content: none;
+}
+
+/* STEPPER CHECKABLE (::: stepper checkable): cada paso se marca y desmarca al pulsarlo (contenido.ts >
+   alternarTarea; no se guarda nada). Marcado: círculo gris con ✓ y el texto atenuado y tachado */
+.markdown-body [data-widget="stepper"].widget-checkable li.widget-tarea {
+    cursor: pointer;
+}
+
+.markdown-body [data-widget="stepper"].widget-checkable li.widget-tarea :is(pre, img) {
+    cursor: auto; /* en el código y las imágenes no se marca */
+}
+
+.markdown-body [data-widget="stepper"].widget-checkable li.widget-tarea-hecha::before {
+    content: "\e909"; /* pi-check */
+    font-family: 'primeicons';
+    font-weight: normal;
+    background-color: color-mix(in srgb, var(--p-text-color) 25%, transparent);
+    color: var(--p-text-color);
+}
+
+.markdown-body [data-widget="stepper"].widget-checkable li.widget-tarea-hecha {
+    color: var(--p-text-muted-color);
+    text-decoration: line-through 1px color-mix(in srgb, var(--p-text-color) 40%, transparent);
 }
 
 /* ================================

@@ -277,7 +277,7 @@ Dentro de un paso puede ir cualquier contenido: imágenes, bloques de código, e
 :::
 ````
 
-### Animado
+### Animado (`animated`)
 
 Con el modificador `animated`, los pasos se van encendiendo uno detrás de otro, en bucle, mientras el ratón está encima. Al quitarlo, el stepper se queda quieto.
 
@@ -294,6 +294,30 @@ Con el modificador `animated`, los pasos se van encendiendo uno detrás de otro,
 2. **Configurar SSH**
 3. **Instalar PocketBase**
 4. **Crear la primera colección**
+:::
+````
+
+### Marcar pasos (`checkable`)
+
+Con `checkable` (solo de este widget), cada paso se marca y desmarca al pulsarlo; debajo salen los botones para marcar o desmarcar todos. No se guarda nada.
+
+::: stepper checkable
+1. **Picar la cebolla**
+   Pon 20 g de cebolla en el vaso y trocea 4 seg/vel 5.
+1. **Sofreír**
+   Añade el aceite y sofríe 5 min a 120 °C.
+1. **Añadir el pimentón**
+   Mezcla 15 seg/vel 1, sin temperatura.
+:::
+
+````markdown
+::: stepper checkable
+1. **Picar la cebolla**
+   Pon 20 g de cebolla en el vaso y trocea 4 seg/vel 5.
+1. **Sofreír**
+   Añade el aceite y sofríe 5 min a 120 °C.
+1. **Añadir el pimentón**
+   Mezcla 15 seg/vel 1, sin temperatura.
 :::
 ````
 
@@ -594,7 +618,7 @@ https://www.youtube.com/watch?v=h8crDF7az_c
 :::
 ````
 
-### Miniaturas
+### Miniaturas (`mini`)
 
 Con `mini`, el vídeo sale en una ventana pequeña; con `inline`, varios en fila.
 
@@ -669,7 +693,7 @@ Ya sabes crear componentes 🎉
 :::
 ````
 
-### Animado
+### Animado (`animated`, `reverse`)
 
 Con `animated`, el titular se desplaza sin parar como un rótulo, de derecha a izquierda (con `reverse`, al revés). 
 
@@ -682,5 +706,230 @@ Se puede arrastrar con el ratón o el dedo y mantiene inercia.
 ````markdown
 ::: jumbotron animated
 ¡Bienvenidos al curso de Angular!
+:::
+````
+
+
+## Rejilla de imágenes
+
+Pon las imágenes una debajo de otra y el widget las reparte en una fila (tantas columnas como imágenes). El texto justo debajo de una imagen es su pie (opcional). En el móvil se ven una debajo de otra.
+
+### Básico
+
+::: grid
+![Debian](img/widgets/logo-debian.png)
+
+![PocketBase](img/widgets/logo-pocketbase.png)
+![Copilot](img/ia/logo-copilot.png)
+
+:::
+
+````markdown
+::: grid
+![Debian](img/widgets/logo-debian.png)
+![PocketBase](img/widgets/logo-pocketbase.png)
+![Copilot](img/ia/logo-copilot.png)
+:::
+````
+
+### Con pie
+
+> [!note]
+>
+> Cada imagen se muestra a su tamaño (como mucho, el ancho de su columna): para que la fila quede pareja, usa imágenes de tamaño y proporción parecidos. Los pies salen siempre alineados a la misma altura, aunque las imágenes midan distinto.
+
+::: grid
+![Debian](img/widgets/logo-debian.png){.img-preview}
+Sistema operativo
+
+![PocketBase](img/widgets/logo-pocketbase.png){.img-preview}
+Base de datos
+:::
+
+````markdown
+::: grid
+![Debian](img/widgets/logo-debian.png){.img-preview}
+Sistema operativo
+
+![PocketBase](img/widgets/logo-pocketbase.png){.img-preview}
+Base de datos
+:::
+````
+
+> [!tip]
+>
+> Se pueden seguir usando las clases `{.img-preview}` y `{.rounded}` como en cualquier imagen de markdown.
+
+### Esquinas redondeadas (`rounded`)
+
+Con `rounded` (solo para este widget), todas las imágenes llevan las esquinas redondeadas, como con `{.rounded-4}`.
+
+::: grid rounded
+![Debian](img/widgets/logo-debian.png)
+![PocketBase](img/widgets/logo-pocketbase.png)
+:::
+
+````markdown
+::: grid rounded
+![Debian](img/widgets/logo-debian.png)
+![PocketBase](img/widgets/logo-pocketbase.png)
+:::
+````
+
+### Con modificadores
+
+::: grid full filled bordered light rounded
+![Debian](img/widgets/logo-debian.png)
+Sistema operativo
+
+![PocketBase](img/widgets/logo-pocketbase.png)
+Base de datos
+:::
+
+````markdown
+::: grid full filled bordered light rounded
+![Debian](img/widgets/logo-debian.png)
+Sistema operativo
+
+![PocketBase](img/widgets/logo-pocketbase.png)
+Base de datos
+:::
+````
+
+
+## Botón
+
+Cada enlace del widget se convierte en un botón.
+
+### Básico
+
+::: button
+[Descargar Node.js](https://nodejs.org/es/download)
+:::
+
+````markdown
+::: button
+[Descargar Node.js](https://nodejs.org/es/download)
+:::
+````
+
+> [!tip]
+>
+> Se pueden poner varios botones juntos: un enlace por línea dentro del mismo widget y salen en fila.
+
+### Icono
+
+> [!important]
+>
+> El icono se pone solo, según adónde lleve el enlace:
+>
+> - **Logo de Android o de Apple**: enlaces a Google Play o a la App Store.
+> - **Descarga**: enlaces a un archivo (`.zip`, `.pdf`, `.exe`, `.msi`…) o a la carpeta `descargas/` del curso.
+> - **Flecha**: cualquier otra web externa.
+> - **Sin icono**: enlaces dentro del curso (por ejemplo, a otro tema).
+
+::: button
+[Web de Node.js](https://nodejs.org/es/download)
+[Instalador](https://nodejs.org/dist/v22.12.0/node-v22.12.0-x64.msi)
+[Google Play](https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2)
+[App Store](https://apps.apple.com/es/app/google-authenticator/id388497605)
+:::
+
+````markdown
+::: button
+[Web de Node.js](https://nodejs.org/es/download)
+[Instalador](https://nodejs.org/dist/v22.12.0/node-v22.12.0-x64.msi)
+[Google Play](https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2)
+[App Store](https://apps.apple.com/es/app/google-authenticator/id388497605)
+:::
+````
+
+Para poner otro, empieza el texto del enlace por el nombre de un [icono de PrimeNG](https://primeng.org/icons) (`pi-…`): sustituye al automático.
+
+::: button
+[pi-folder Material del curso](descargas/material.zip)
+:::
+
+````markdown
+::: button
+[pi-folder Material del curso](descargas/material.zip)
+:::
+````
+
+### Un color por botón
+
+Cada botón puede llevar su propio color añadiendo `{.color}` detrás del enlace (`{.success}`, `{.danger}`…). El que no lo lleve usa el color del widget.
+
+::: button
+[Windows](https://nodejs.org/dist/v22.12.0/node-v22.12.0-x64.msi){.success}
+[macOS](https://nodejs.org/dist/v22.12.0/node-v22.12.0.pkg){.danger}
+[Web oficial](https://nodejs.org/es)
+:::
+
+````markdown
+::: button
+[Windows](https://nodejs.org/dist/v22.12.0/node-v22.12.0-x64.msi){.success}
+[macOS](https://nodejs.org/dist/v22.12.0/node-v22.12.0.pkg){.danger}
+[Web oficial](https://nodejs.org/es)
+:::
+````
+
+### Grande (`large`)
+
+Con `large` (solo de este widget), los botones salen más grandes.
+
+::: button large
+[Descargar Node.js](https://nodejs.org/es/download)
+:::
+
+````markdown
+::: button large
+[Descargar Node.js](https://nodejs.org/es/download)
+:::
+````
+
+### Todo el ancho (`block`)
+
+Con `block` (solo de este widget), los botones se estiran y se reparten todo el ancho (`block` ya incluye `full`, no hace falta ponerlo). Con `full` solo, en cambio, el widget ocupa todo el ancho pero los botones mantienen su tamaño.
+
+::: button block
+[pi-windows Windows](https://nodejs.org/dist/v22.12.0/node-v22.12.0-x64.msi)
+[pi-apple macOS](https://nodejs.org/dist/v22.12.0/node-v22.12.0.pkg)
+:::
+
+````markdown
+::: button block
+[pi-windows Windows](https://nodejs.org/dist/v22.12.0/node-v22.12.0-x64.msi)
+[pi-apple macOS](https://nodejs.org/dist/v22.12.0/node-v22.12.0.pkg)
+:::
+````
+
+### Como enlace (`link`)
+
+Con `link` (solo de este widget), los botones se ven como un enlace destacado: sin cápsula, más grande y del color del widget.
+
+::: button link
+[Documentación oficial de Node.js](https://nodejs.org/docs/latest/api/)
+:::
+
+````markdown
+::: button link
+[Documentación oficial de Node.js](https://nodejs.org/docs/latest/api/)
+:::
+````
+
+### Con modificadores
+
+::: button full filled bordered warning
+[Windows](https://nodejs.org/dist/v22.12.0/node-v22.12.0-x64.msi)
+[macOS](https://nodejs.org/dist/v22.12.0/node-v22.12.0.pkg)
+[Web oficial](https://nodejs.org/es)
+:::
+
+````markdown
+::: button full filled bordered warning
+[Windows](https://nodejs.org/dist/v22.12.0/node-v22.12.0-x64.msi)
+[macOS](https://nodejs.org/dist/v22.12.0/node-v22.12.0.pkg)
+[Web oficial](https://nodejs.org/es)
 :::
 ````

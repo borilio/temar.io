@@ -46,8 +46,9 @@ const CLAVE_SCROLL = 'temario-scroll';
   templateUrl: './contenido.html',
   styleUrls: [
     './contenido.css',     // estilos del componente
-    './contenido-md.css',  // estilos sobrescritos para el markdown
-    './widgets.css'        // estilos de los widgets
+    './contenido-md.css'   // estilos sobrescritos para el markdown
+    // Los estilos de los widgets (widgets.css) van en los estilos globales (angular.json > styles): son muchos
+    // y como estilos del componente pasaban del presupuesto de tamaño del build
   ],
   encapsulation: ViewEncapsulation.None //Es para aplicar los estilos de forma "global", no me gusta, pero parece que no había otra forma
 })
@@ -622,18 +623,23 @@ export class Contenido implements OnInit {
    */
   private alternarTarea(objetivo: HTMLElement): void {
 
+    // Widgets con tareas: la lista de tareas y el stepper con "checkable" (cada paso es una tarea)
+    const widgets = '.markdown-body :is([data-widget="checklist"], [data-widget="stepper"].widget-checkable)';
+
     // Botones "Marcar todo" / "Desmarcar todo" / "Restablecer" (como en el .md): todas las tareas de ese widget
-    const boton = objetivo.closest<HTMLElement>('.markdown-body [data-widget="checklist"] [data-accion]');
+    const boton = objetivo.closest<HTMLElement>(`${widgets} [data-accion]`);
     if (boton) {
       const accion = boton.dataset['accion'];
-      boton.closest('[data-widget="checklist"]')?.querySelectorAll('li.widget-tarea').forEach(tarea => {
+      boton.closest('[data-widget]')?.querySelectorAll('li.widget-tarea').forEach(tarea => {
         const marcar = accion === 'restablecer' ? tarea.hasAttribute('data-hecha') : accion === 'marcar-todo';
         tarea.classList.toggle('widget-tarea-hecha', marcar);
       });
       return;
     }
 
-    const tarea = objetivo.closest('.markdown-body [data-widget="checklist"] li.widget-tarea');
+    // Pulsar en código o en una imagen no marca (para poder copiar el código o ampliar la imagen)
+    if (objetivo.closest('pre, img, p-image')) return;
+    const tarea = objetivo.closest(`${widgets} li.widget-tarea`);
     tarea?.classList.toggle('widget-tarea-hecha');
   }
 

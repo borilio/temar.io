@@ -15,8 +15,11 @@ import contenedor from 'markdown-it-container';
  * Casi todos los widgets son solo CSS. Los que necesitan algo más tienen aquí su función:
  * - details: usa <details> y su título es el <summary> que se pulsa.
  * - checklist: convierte los [ ] / [x] de la lista en casillas.
+ * - stepper checkable: cada paso se puede marcar, como una tarea.
  * - tabs: cada línea solo en negrita abre una pestaña.
  * - youtube: convierte el enlace en el vídeo incrustado.
+ * - grid: junta cada imagen con el texto de debajo (su pie).
+ * - button: icono propio si el texto del enlace empieza por "pi-algo".
  *
  * Uso: mdParser.use(widgets)
  */
@@ -25,12 +28,13 @@ export function widgets(md: Parser): void {
 
   md.use(contenedor, 'widget', {
     validate: (parametros: string) => /^[a-z][\w-]*(\s+[\w-]+)*\s*$/i.test(parametros.trim()),
-    render: (tokens: any[], indice: number) => {
+    render: (tokens: any[], indice: number, opciones: any, entorno: any) => {
       // Cierre del widget
       if (tokens[indice].nesting !== 1) {
         const nombre = abiertos.pop();
         if (nombre === 'details') return '</details>\n';
         if (nombre === 'checklist') return BOTONES_CHECKLIST + '</div>\n';
+        if (nombre === 'stepper-checkable') return BOTONES_PASOS + '</div>\n';
         if (nombre === 'tabs') return '</div>\n</div>\n'; // cierra la última pestaña y el widget
         if (nombre === 'youtube') return '</figure>\n';
         return '</div>\n';
@@ -46,6 +50,12 @@ export function widgets(md: Parser): void {
 
       if (nombre === 'details') return abrirDetails(tokens, indice, atributos, conTitulo);
       if (nombre === 'checklist') marcarTareas(tokens, indice);
+      if (nombre === 'stepper' && modificadores.includes('checkable')) {
+        marcarPasos(tokens, indice);
+        abiertos[abiertos.length - 1] = 'stepper-checkable'; // se cierra con los botones de la lista de tareas
+      }
+      if (nombre === 'grid') prepararRejilla(md, tokens, indice, opciones, entorno);
+      if (nombre === 'button') ponerIconosBotones(tokens, indice);
       if (nombre === 'tabs') {
         const barra = prepararPestanas(md, tokens, indice);
         if (barra) return `<div ${atributos}>\n${barra}`;
@@ -95,6 +105,13 @@ const BOTONES_CHECKLIST =
   '<button type="button" data-accion="marcar-todo"><i class="pi pi-check-square"></i> Marcar todo</button>' +
   '<button type="button" data-accion="desmarcar-todo"><i class="pi pi-stop"></i> Desmarcar todo</button>' +
   '<button type="button" data-accion="restablecer"><i class="pi pi-undo"></i> Restablecer</button>' +
+  '</div>\n';
+
+/** Los mismos botones para el stepper con "checkable", sin "Restablecer" (los pasos siempre empiezan sin marcar) */
+const BOTONES_PASOS =
+  '<div class="widget-acciones">' +
+  '<button type="button" data-accion="marcar-todo"><i class="pi pi-check-square"></i> Marcar todo</button>' +
+  '<button type="button" data-accion="desmarcar-todo"><i class="pi pi-stop"></i> Desmarcar todo</button>' +
   '</div>\n';
 
 /**
@@ -228,3 +245,81 @@ function datosYoutube(enlace: string): { id: string, inicio: number } | null {
   return { id, inicio };
 }
 
+
+/**
+ * Widget "grid" (rejilla de imágenes): en cada párrafo del widget, junta cada imagen con el texto que la sigue
+ * (su pie, opcional) en un <figure class="widget-rejilla-elemento"> con <figcaption>. widgets.css las reparte en
+ * una fila (tantas columnas como imágenes):
+ *   ![](img/a.png)
+ *   Pie de la primera
+ *
+ *   ![](img/b.png)
+ */
+function prepararRejilla(md: Parser, tokens: any[], inicio: number, opciones: any, entorno: any): void {
+  const nivel = tokens[inicio].level + 1; // el primer nivel dentro del widget
+  for (let i = inicio + 1; i < tokens.length; i++) {
+    const token = tokens[i];
+    if (token.type === 'container_widget_close' && token.level === nivel - 1) break; // fin del widget
+    if (token.type !== 'inline' || tokens[i - 1].type !== 'paragraph_open' || tokens[i - 1].level !== nivel) continue;
+    const partes: any[] = token.children ?? [];
+    if (!partes.some(parte => parte.type === 'image')) continue;
+
+    // Grupos: cada imagen con lo que venga detrás hasta la siguiente imagen (sin los saltos de línea de los bordes)
+    const grupos: { imagen: any, pie: any[] }[] = [];
+    for (const parte of partes) {
+      if (parte.type === 'image') grupos.push({ imagen: parte, pie: [] });
+      else grupos.at(-1)?.pie.push(parte);
+    }
+    const html = grupos.map(({ imagen, pie }) => {
+      while (pie.length && /^(softbreak|hardbreak)$/.test(pie[0].type)) pie.shift();
+      while (pie.length && /^(softbreak|hardbreak)$/.test(pie.at(-1).type)) pie.pop();
+      const textoPie = pie.length ? md.renderer.renderInline(pie, opciones, entorno).trim() : '';
+      return '<figure class="widget-rejilla-elemento">' + md.renderer.renderInline([imagen], opciones, entorno) +
+        (textoPie ? `<figcaption>${textoPie}</figcaption>` : '') + '</figure>\n';
+    }).join('');
+
+    // El párrafo desaparece: sus imágenes (con su pie) quedan sueltas dentro de la rejilla
+    tokens[i - 1].hidden = true;
+    tokens[i + 1].hidden = true;
+    token.type = 'html_block';
+    token.content = html;
+  }
+}
+
+/**
+ * Widget "button": si el texto de un enlace empieza por el nombre de un icono de PrimeIcons ("pi-folder Texto"),
+ * quita ese nombre, pone el icono delante del texto y marca el enlace con "widget-icono-propio" (widgets.css le
+ * quita el icono automático). Si el icono no existe, no se ve ninguno.
+ */
+function ponerIconosBotones(tokens: any[], inicio: number): void {
+  const nivel = tokens[inicio].level;
+  for (let i = inicio + 1; i < tokens.length; i++) {
+    if (tokens[i].type === 'container_widget_close' && tokens[i].level === nivel) return; // fin del widget
+    if (tokens[i].type !== 'inline') continue;
+
+    const partes: any[] = tokens[i].children ?? [];
+    partes.forEach((parte, j) => {
+      const texto = partes[j + 1];
+      const icono = parte.type === 'link_open' && texto?.type === 'text' ? /^(pi-[\w-]+)\s+/.exec(texto.content) : null;
+      if (!icono) return;
+      texto.content = texto.content.slice(icono[0].length);
+      parte.attrJoin('class', 'widget-icono-propio');
+      const html = new texto.constructor('html_inline', '', 0);
+      html.content = `<i class="pi ${icono[1]}"></i>`;
+      partes.splice(j + 1, 0, html);
+    });
+  }
+}
+
+/**
+ * Stepper "checkable": marca cada paso (los elementos de la lista de primer nivel) como "widget-tarea", para que
+ * se puedan marcar y desmarcar igual que en la lista de tareas (contenido.ts > alternarTarea). Empiezan sin marcar.
+ */
+function marcarPasos(tokens: any[], inicio: number): void {
+  const nivel = tokens[inicio].level;
+  for (let i = inicio + 1; i < tokens.length; i++) {
+    if (tokens[i].type === 'container_widget_close' && tokens[i].level === nivel) return; // fin del widget
+    // contenedor (nivel) → lista (nivel + 1) → paso (nivel + 2)
+    if (tokens[i].type === 'list_item_open' && tokens[i].level === nivel + 2) tokens[i].attrJoin('class', 'widget-tarea');
+  }
+}
