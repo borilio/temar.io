@@ -50,6 +50,58 @@ Por defecto, los widgets usan el color principal del curso. Se puede elegir otro
 | `light` | ⚪ Claro. |
 | `dark` | ⚫ Oscuro. |
 
+## Iconos
+
+Algunos widgets admiten un [icono de PrimeNG](https://primeng.org/icons): basta con empezar el texto por su nombre (`pi-…`), por ejemplo `**pi-info-circle Más detalles**`. Si el icono no existe, no se ve ninguno.
+
+| Widget | Dónde se pone |
+| --- | --- |
+| Alert, Desplegable, Lista de tareas | En el título (la primera línea en negrita). |
+| Pestañas | En el título de cada pestaña. |
+| Botón | En el texto de cada enlace (sustituye al icono automático). |
+
+Cada uno tiene un ejemplo con icono en su apartado **Con modificadores**.
+
+> [!tip]
+>
+> En lugar de un icono de PrimeNG, también se puede poner un emoji al principio del texto (`**💡 Consejo**`).
+
+## Widgets anidados
+
+Un widget puede ir dentro de otro, por ejemplo un botón dentro de una pestaña. Para que no se cierren los dos a la vez, el de fuera se abre y se cierra con **un `:` más** que el de dentro.
+
+En el siguiente ejemplo, usamos `tabs` y dentro `button` , pues `::::` para las pestañas y `:::` para el botón.
+
+:::: tabs full filled
+
+**Windows**
+::: button
+[Descargar para Windows](https://nodejs.org/dist/v22.12.0/node-v22.12.0-x64.msi)
+:::
+
+**macOS**
+::: button
+[Descargar para macOS](https://nodejs.org/dist/v22.12.0/node-v22.12.0.pkg)
+:::
+
+::::
+
+`````markdown
+:::: tabs
+
+**Windows**
+::: button
+[Descargar para Windows](https://nodejs.org/dist/v22.12.0/node-v22.12.0-x64.msi)
+:::
+
+**macOS**
+::: button
+[Descargar para macOS](https://nodejs.org/dist/v22.12.0/node-v22.12.0.pkg)
+:::
+
+::::
+`````
+
 # Crear un widget nuevo
 
 Un widget nuevo solo necesita su CSS en el archivo `widgets.css` de la app (`src/app/components/pages/contenido/widgets.css`). 
@@ -195,6 +247,22 @@ Texto del cuadro.
 :::
 ````
 
+### Con modificadores
+
+::: alert full bordered warning
+**pi-exclamation-triangle Antes de empezar**
+
+Guarda tu trabajo: en esta práctica vamos a borrar la base de datos.
+:::
+
+````markdown
+::: alert full bordered warning
+**pi-exclamation-triangle Antes de empezar**
+
+Guarda tu trabajo: en esta práctica vamos a borrar la base de datos.
+:::
+````
+
 ## Stepper
 
 El widget **`stepper`** muestra los pasos de un proceso de forma visual y ordenada: cada paso va numerado en un círculo y unido al siguiente por una línea. Se escribe con una **lista numerada normal**; lo primero de cada paso en negrita es su título.
@@ -239,7 +307,7 @@ Debajo del título de cada paso se puede escribir su explicación (con la misma 
 :::
 ````
 
-### Con imágenes y código
+### Con contenido variado
 
 Dentro de un paso puede ir cualquier contenido: imágenes, bloques de código, enlaces…
 
@@ -308,7 +376,7 @@ Con `checkable` (solo de este widget), cada paso se marca y desmarca al pulsarlo
    Añade el aceite y sofríe 5 min a 120 °C.
 1. **Añadir el pimentón**
    Mezcla 15 seg/vel 1, sin temperatura.
-:::
+   :::
 
 ````markdown
 ::: stepper checkable
@@ -323,9 +391,9 @@ Con `checkable` (solo de este widget), cada paso se marca y desmarca al pulsarlo
 
 ### Con modificadores
 
-Un `stepper` con borde, relleno, con estilo warning y a la izquierda.
+Un `stepper` con borde, relleno, con estilo warning, a la izquierda, animado y marcable.
 
-::: stepper bordered filled warning left
+::: stepper bordered filled warning left checkable animated
 1. **Instalar Debian**
    Descarga e instala Debian en la máquina virtual.
 2. **Configurar SSH**
@@ -335,7 +403,7 @@ Un `stepper` con borde, relleno, con estilo warning y a la izquierda.
    :::
 
 ````markdown
-::: stepper bordered filled warning left
+::: stepper bordered filled warning left checkable animated
 1. **Instalar Debian**
    Descarga e instala Debian en la máquina virtual.
 2. **Configurar SSH**
@@ -395,10 +463,10 @@ Usa la CLI para crearlos.
 :::
 ````
 
-### Con color y contenido variado
+### Con modificadores
 
-::: details success
-**✅ Solución del ejercicio**
+::: details full bordered success
+**pi-check-circle Solución del ejercicio**
 
 Se crea con la CLI:
 
@@ -411,8 +479,8 @@ ng generate component saludo
 :::
 
 ````markdown
-::: details success
-**✅ Solución del ejercicio**
+::: details full bordered success
+**pi-check-circle Solución del ejercicio**
 
 Se crea con la CLI:
 
@@ -449,10 +517,10 @@ Casillas del color del widget, marcadas (`[x]`) o sin marcar (`[ ]`). Se marcan 
 :::
 ````
 
-### Con color, modificadores y tareas anidadas
+### Con modificadores
 
 ::: checklist bordered filled danger left
-**💻 Equipo preparado**
+**pi-desktop Equipo preparado**
 
 - [x] Node instalado
 - [ ] VS Code con sus extensiones
@@ -462,7 +530,7 @@ Casillas del color del widget, marcadas (`[x]`) o sin marcar (`[ ]`). Se marcan 
 
 ````markdown
 ::: checklist bordered filled danger left
-**💻 Equipo preparado**
+**pi-desktop Equipo preparado**
 
 - [x] Node instalado
 - [ ] VS Code con sus extensiones
@@ -474,8 +542,6 @@ Casillas del color del widget, marcadas (`[x]`) o sin marcar (`[ ]`). Se marcan 
 ## Pestañas
 
 Cada línea solo en negrita abre una pestaña; lo que va debajo, hasta la siguiente, es su contenido. 
-
-El título puede llevar un emoji o un [icono de PrimeNG](https://primeng.org/icons): basta con empezar por su nombre, por ejemplo `**pi-windows Windows**`.
 
 > [!tip]
 >
@@ -513,10 +579,10 @@ Usa el gestor de paquetes de tu distribución.
 :::
 ````
 
-### Con modificadores varios
+### Con modificadores
 
 ::: tabs full warning filled bordered
-**pi-windows Windows**
+**pi-microsoft Windows**
 
 Descarga el instalador desde [nodejs.org](https://nodejs.org) y sigue los pasos.
 
@@ -536,7 +602,7 @@ brew install node
 
 `````markdown
 ::: tabs full warning filled bordered
-**pi-windows Windows**
+**pi-microsoft Windows**
 
 Descarga el instalador desde [nodejs.org](https://nodejs.org) y sigue los pasos.
 
@@ -661,6 +727,22 @@ https://www.youtube.com/watch?v=h8crDF7az_c
 ````
 
 
+### Con modificadores
+
+::: youtube left success
+**Vídeo alineado a la izquierda**
+
+https://www.youtube.com/watch?v=h8crDF7az_c
+:::
+
+````markdown
+::: youtube left success
+**Vídeo alineado a la izquierda**
+
+https://www.youtube.com/watch?v=h8crDF7az_c
+:::
+````
+
 ## Jumbotron
 
 Un titular a lo grande, para dar la bienvenida, abrir un bloque o destacar una idea clave. La primera línea es el titular; las siguientes, el subtítulo.
@@ -681,18 +763,6 @@ Todo lo que necesitas para empezar
 :::
 ````
 
-### Con color y fondo
-
-::: jumbotron filled success
-Ya sabes crear componentes 🎉
-:::
-
-````markdown
-::: jumbotron filled success
-Ya sabes crear componentes 🎉
-:::
-````
-
 ### Animado (`animated`, `reverse`)
 
 Con `animated`, el titular se desplaza sin parar como un rótulo, de derecha a izquierda (con `reverse`, al revés). 
@@ -709,6 +779,17 @@ Se puede arrastrar con el ratón o el dedo y mantiene inercia.
 :::
 ````
 
+### Con modificadores
+
+::: jumbotron filled bordered success
+Ya sabes crear componentes 🎉
+:::
+
+````markdown
+::: jumbotron filled bordered success
+Ya sabes crear componentes 🎉
+:::
+````
 
 ## Rejilla de imágenes
 
@@ -819,12 +900,14 @@ Cada enlace del widget se convierte en un botón.
 
 ### Icono
 
+#### Automático
+
 > [!important]
 >
-> El icono se pone solo, según adónde lleve el enlace:
+> El icono se elige automáticamente, según adónde lleve el enlace:
 >
 > - **Logo de Android o de Apple**: enlaces a Google Play o a la App Store.
-> - **Descarga**: enlaces a un archivo (`.zip`, `.pdf`, `.exe`, `.msi`…) o a la carpeta `descargas/` del curso.
+> - **Descarga**: enlaces a un archivo de cualquier tipo (`.zip`, `.pdf`, `.iso`…), salvo páginas web (`.html`, `.php`…), o a la carpeta `descargas/` del curso.
 > - **Flecha**: cualquier otra web externa.
 > - **Sin icono**: enlaces dentro del curso (por ejemplo, a otro tema).
 
@@ -844,7 +927,9 @@ Cada enlace del widget se convierte en un botón.
 :::
 ````
 
-Para poner otro, empieza el texto del enlace por el nombre de un [icono de PrimeNG](https://primeng.org/icons) (`pi-…`): sustituye al automático.
+#### Personalizado (`pi-…`)
+
+Con un icono de PrimeNG (ver el apartado **Iconos**), se pone ese en lugar del automático.
 
 ::: button
 [pi-folder Material del curso](descargas/material.zip)
@@ -853,6 +938,50 @@ Para poner otro, empieza el texto del enlace por el nombre de un [icono de Prime
 ````markdown
 ::: button
 [pi-folder Material del curso](descargas/material.zip)
+:::
+````
+
+#### Imagen
+
+Si se escribe una imagen justo debajo del enlace, se usará esa imagen como icono del botón.
+
+::: button
+[Temar.io en GitHub](https://github.com/borilio/temar.io)
+![](img/widgets/logo-temario.png)
+:::
+
+````markdown
+::: button
+[Temar.io en GitHub](https://github.com/borilio/temar.io)
+![](img/widgets/logo-temario.png)
+:::
+````
+
+> [!note]
+>
+> También se puede poner la imagen dentro del texto del enlace, solo que la sintaxis es un poco más enrevesada:
+>
+> ```markdown
+> [![](img/widgets/logo-temario.png) Temar.io en GitHub](https://github.com/borilio/temar.io)
+> ```
+
+#### A la derecha (`icon-right`)
+
+Con `icon-right` (solo de este widget), el icono va en la derecha.
+
+::: button icon-right
+[Web de Node.js](https://nodejs.org/es/download)
+[pi-folder Material del curso](descargas/material.zip)
+[Temar.io en GitHub](https://github.com/borilio/temar.io)
+![](img/widgets/logo-temario.png)
+:::
+
+````markdown
+::: button icon-right
+[Web de Node.js](https://nodejs.org/es/download)
+[pi-folder Material del curso](descargas/material.zip)
+[Temar.io en GitHub](https://github.com/borilio/temar.io)
+![](img/widgets/logo-temario.png)
 :::
 ````
 
@@ -893,13 +1022,13 @@ Con `large` (solo de este widget), los botones salen más grandes.
 Con `block` (solo de este widget), los botones se estiran y se reparten todo el ancho (`block` ya incluye `full`, no hace falta ponerlo). Con `full` solo, en cambio, el widget ocupa todo el ancho pero los botones mantienen su tamaño.
 
 ::: button block
-[pi-windows Windows](https://nodejs.org/dist/v22.12.0/node-v22.12.0-x64.msi)
+[pi-microsoft Windows](https://nodejs.org/dist/v22.12.0/node-v22.12.0-x64.msi)
 [pi-apple macOS](https://nodejs.org/dist/v22.12.0/node-v22.12.0.pkg)
 :::
 
 ````markdown
 ::: button block
-[pi-windows Windows](https://nodejs.org/dist/v22.12.0/node-v22.12.0-x64.msi)
+[pi-microsoft Windows](https://nodejs.org/dist/v22.12.0/node-v22.12.0-x64.msi)
 [pi-apple macOS](https://nodejs.org/dist/v22.12.0/node-v22.12.0.pkg)
 :::
 ````
@@ -921,15 +1050,15 @@ Con `link` (solo de este widget), los botones se ven como un enlace destacado: s
 ### Con modificadores
 
 ::: button full filled bordered warning
-[Windows](https://nodejs.org/dist/v22.12.0/node-v22.12.0-x64.msi)
-[macOS](https://nodejs.org/dist/v22.12.0/node-v22.12.0.pkg)
-[Web oficial](https://nodejs.org/es)
+[pi-microsoft Windows](https://nodejs.org/dist/v22.12.0/node-v22.12.0-x64.msi)
+[pi-apple macOS](https://nodejs.org/dist/v22.12.0/node-v22.12.0.pkg)
+[Web oficial](https://nodejs.org/es){.danger}
 :::
 
 ````markdown
 ::: button full filled bordered warning
-[Windows](https://nodejs.org/dist/v22.12.0/node-v22.12.0-x64.msi)
-[macOS](https://nodejs.org/dist/v22.12.0/node-v22.12.0.pkg)
-[Web oficial](https://nodejs.org/es)
+[pi-microsoft Windows](https://nodejs.org/dist/v22.12.0/node-v22.12.0-x64.msi)
+[pi-apple macOS](https://nodejs.org/dist/v22.12.0/node-v22.12.0.pkg)
+[Web oficial](https://nodejs.org/es){.danger}
 :::
 ````

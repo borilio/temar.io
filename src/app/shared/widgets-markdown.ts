@@ -84,6 +84,24 @@ function marcarTitulo(tokens: any[], indice: number): boolean {
   if (partes.length !== 3 || partes[0].type !== 'strong_open' || partes[2].type !== 'strong_close') return false;
 
   parrafo.attrJoin('class', 'widget-titulo');
+  const hijos: any[] = contenido.children;
+  ponerIcono(hijos, hijos.indexOf(partes[0]) + 1); // "**pi-info-circle Título**": con icono
+  return true;
+}
+
+/**
+ * Icono propio (común a los widgets): si el texto en la posición j empieza por el nombre de un icono de PrimeIcons
+ * ("pi-folder Texto"), quita ese nombre y pone el icono delante. Si el icono no existe, no se ve ninguno.
+ * Devuelve si había icono
+ */
+function ponerIcono(partes: any[], j: number): boolean {
+  const texto = partes[j];
+  const icono = texto?.type === 'text' ? /^(pi-[\w-]+)\s+/.exec(texto.content) : null;
+  if (!icono) return false;
+  texto.content = texto.content.slice(icono[0].length);
+  const html = new texto.constructor('html_inline', '', 0);
+  html.content = `<i class="pi ${icono[1]} widget-icono"></i>`;
+  partes.splice(j, 0, html);
   return true;
 }
 
@@ -298,17 +316,34 @@ function ponerIconosBotones(tokens: any[], inicio: number): void {
     if (tokens[i].type !== 'inline') continue;
 
     const partes: any[] = tokens[i].children ?? [];
+
+    // Una imagen en la línea de debajo de un enlace es su icono: se mete en el enlace, delante del texto
+    // (también vale escribirla ya dentro: [![](img/logo.png) Texto](…))
+    for (let k = 0; k < partes.length; k++) {
+      const salto = partes[k + 1], imagen = partes[k + 2];
+      if (partes[k].type !== 'link_close' || !/^(softbreak|hardbreak)$/.test(salto?.type) || imagen?.type !== 'image') continue;
+      const apertura = partes.slice(0, k).map(parte => parte.type).lastIndexOf('link_open');
+      partes.splice(k + 1, 2);                 // quita el salto de línea y la imagen…
+      partes.splice(apertura + 1, 0, imagen);  // …y la pone dentro del enlace, delante del texto
+    }
+
     partes.forEach((parte, j) => {
-      const texto = partes[j + 1];
-      const icono = parte.type === 'link_open' && texto?.type === 'text' ? /^(pi-[\w-]+)\s+/.exec(texto.content) : null;
-      if (!icono) return;
-      texto.content = texto.content.slice(icono[0].length);
-      parte.attrJoin('class', 'widget-icono-propio');
-      const html = new texto.constructor('html_inline', '', 0);
-      html.content = `<i class="pi ${icono[1]}"></i>`;
-      partes.splice(j + 1, 0, html);
+      if (parte.type !== 'link_open') return;
+      if (esDescarga(parte.attrGet('href') ?? '')) parte.attrJoin('class', 'widget-descarga'); // icono de descarga
+      if (ponerIcono(partes, j + 1)) parte.attrJoin('class', 'widget-icono-propio');
     });
   }
+}
+
+/** Extensiones de páginas web: un enlace que termina en otra extensión (algo.zip, algo.iso…) es una descarga */
+const EXTENSIONES_WEB = ['html', 'htm', 'xhtml', 'shtml', 'php', 'asp', 'aspx', 'jsp', 'cfm', 'cgi', 'do', 'action', 'pl'];
+
+/** El enlace es una descarga: apunta a la carpeta descargas/ del curso o a un archivo (no a una página web) */
+function esDescarga(href: string): boolean {
+  const ruta = href.split(/[?#]/)[0].replace(/^[a-z]+:\/\/[^/]*/i, ''); // sin dominio, parámetros ni ancla (".org" no cuenta)
+  if (ruta.includes('descargas/')) return true;
+  const extension = /\.([a-z0-9]{1,6})$/i.exec(ruta.split('/').pop() ?? '')?.[1].toLowerCase();
+  return !!extension && !EXTENSIONES_WEB.includes(extension);
 }
 
 /**

@@ -115,7 +115,12 @@
    WIDGET - TÍTULO (común)
    Si lo primero de un widget es un párrafo con solo una negrita (**Título**), markdown.service.ts
    le pone la clase "widget-titulo". Cada widget puede darle su estilo.
+   Si empieza por un icono ("**pi-info-circle Título**"), widgets-markdown.ts lo pone delante (.widget-icono)
    ================================ */
+
+.markdown-body .widget-titulo .widget-icono {
+    margin-right: 0.45em;
+}
 
 /* ================================
    WIDGET - ALERT
@@ -875,11 +880,9 @@
     text-decoration-color: currentColor;
 }
 
-/* Icono al final (de PrimeIcons): flecha para webs externas, descarga para archivos */
-.markdown-body [data-widget="button"] a[href^="http"]::after,
-.markdown-body [data-widget="button"] a:is([href*="descargas/"], [href$=".zip" i], [href$=".rar" i], [href$=".7z" i],
-    [href$=".pdf" i], [href$=".exe" i], [href$=".msi" i], [href$=".dmg" i], [href$=".pkg" i], [href$=".deb" i], [href$=".gz" i],
-    [href$=".docx" i], [href$=".xlsx" i], [href$=".pptx" i], [href$=".mp3" i], [href$=".mp4" i])::after {
+/* Icono automático delante del texto (de PrimeIcons): flecha para webs externas y descarga para archivos
+   (widgets-markdown.ts marca como .widget-descarga los enlaces a un archivo o a descargas/) */
+.markdown-body [data-widget="button"] a:is([href^="http"], .widget-descarga)::before {
     content: "\e93c"; /* pi-external-link */
     font-family: 'primeicons';
     font-size: 0.85em;
@@ -887,24 +890,40 @@
     opacity: 0.8;
 }
 
-.markdown-body [data-widget="button"] a:is([href*="descargas/"], [href$=".zip" i], [href$=".rar" i], [href$=".7z" i],
-    [href$=".pdf" i], [href$=".exe" i], [href$=".msi" i], [href$=".dmg" i], [href$=".pkg" i], [href$=".deb" i], [href$=".gz" i],
-    [href$=".docx" i], [href$=".xlsx" i], [href$=".pptx" i], [href$=".mp3" i], [href$=".mp4" i])::after {
+.markdown-body [data-widget="button"] a.widget-descarga::before {
     content: "\e956"; /* pi-download */
 }
 
 /* Tiendas de apps: Google Play (Android) y App Store (Apple) */
-.markdown-body [data-widget="button"] a[href*="play.google.com"]::after {
+.markdown-body [data-widget="button"] a[href*="play.google.com"]::before {
     content: "\e985"; /* pi-android */
 }
 
-.markdown-body [data-widget="button"] a:is([href*="apps.apple.com"], [href*="itunes.apple.com"])::after {
+.markdown-body [data-widget="button"] a:is([href*="apps.apple.com"], [href*="itunes.apple.com"])::before {
     content: "\e987"; /* pi-apple */
 }
 
 /* Icono propio ("pi-algo" al principio del texto; lo pone widgets-markdown.ts delante): sin el automático */
-.markdown-body [data-widget="button"] a.widget-icono-propio::after {
+.markdown-body [data-widget="button"] a.widget-icono-propio::before {
     content: none;
+}
+
+/* Imagen como icono: una imagen dentro del texto del enlace ([![](img/logo.png) Texto](…)), a la altura del texto
+   y en el sitio del icono; quita el automático ([href] solo para ganar a las reglas de los iconos automáticos) */
+.markdown-body [data-widget="button"] a img {
+    display: inline-block;
+    width: auto;
+    height: 1.3em;
+    margin: 0;
+}
+
+.markdown-body [data-widget="button"] a:has(> img)[href]::before {
+    content: none;
+}
+
+/* icon-right (solo de este widget): el icono, automático, personalizado o imagen, detrás del texto */
+.markdown-body [data-widget="button"].widget-icon-right a {
+    flex-direction: row-reverse;
 }
 
 /* STEPPER CHECKABLE (::: stepper checkable): cada paso se marca y desmarca al pulsarlo (contenido.ts >
