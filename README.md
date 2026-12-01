@@ -1,612 +1,252 @@
-# Temar.io — Manual para crear un nuevo temario
+# Temar.io
 
-Esta es tu guía de referencia: cuando vuelvas dentro de meses y necesites replicar la aplicación con un nuevo temario, aquí está todo lo que tienes que saber.
+![Angular](https://img.shields.io/badge/Angular-21-DD0031?logo=angular&logoColor=white)
+![PrimeNG](https://img.shields.io/badge/PrimeNG-21-0F766E)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-7952B3?logo=bootstrap&logoColor=white)
+![markdown-it](https://img.shields.io/badge/markdown--it-15-000000?logo=markdown&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-22-5FA04E?logo=nodedotjs&logoColor=white)
 
-Si quieres ver en funcionamiento este repositorio, ve a https://temario-base.netlify.app
+Visor de temarios en Markdown. Cada curso está en su propio repo, con solo su contenido (JSON, Markdown e imágenes), y se "enchufa" en la app para mostrarlo.
 
-## Clonar y ejecutar localmente
+- Demo (este repo, con el curso `contenido-demo`): <https://temario-demo.netlify.app>
+- Cómo crear un curso: [docs/crear-un-curso.md](docs/crear-un-curso.md)
+- Widgets disponibles en los `.md`: tema "Widgets" del demo (`contenido-demo/temario/widgets.md`)
+
+---
+
+## 1. Ponerla en marcha
+
+### Instalar y arrancar
+
+La app necesita siempre un curso enchufado para arrancar. Recién clonada no tiene ninguno, así que la primera vez, debemos enchufar el curso demo (que viene dentro del repo) antes de poder arrancar la app:
 
 ```bash
-git clone https://github.com/borilio/temar.io
+mkdir mi-carpeta && cd mi-carpeta
+git clone https://github.com/borilio/temar.io.git
 cd temar.io
-# Elimina la referencia al repositorio original para no hacer push allí accidentalmente
-git remote remove origin
 npm install
-npm run start
-```
-
-Abre `http://localhost:4200` en el navegador. La app estará lista para editar.
-
-> [!TIP]
->
-> 1. Abre el proyecto con Visual Studio Code, y ya podrás editarlo localmente.
-> 2. Si quieres subirlo a tu propio repositorio, primero crea un nuevo repo en GitHub y luego añade su remoto:
->    ```bash
->    git remote add origin https://github.com/tu-usuario/tu-repo.git
->    git push -u origin main
->    ```
-> 3. Despliega ese repo en Netlify y ya estaría funcionando. Solo queda editar su contenido.
-## Estructura de carpetas
-
-Solo tocas estos lugares:
-
-```
-src/
-├── assets/
-│   ├── temario/              ← TUS archivos Markdown aquí
-│   │   ├── *.md              ← (ejemplo: intro.md, modulo1.md)
-│   │   └── img/              ← Imágenes del temario
-│   │       ├── intro/        ← (subcarpetas por tema)
-│   │       ├── modulo1/
-│   │       └── ...
-│   ├── json/
-│   │   ├── temario.json      ← EDITAR: estructura y temas
-│   │   └── config.json       ← EDITAR: configuración global
-│   └── themes/
-│       ├── markdown/         ← CSSs de markdown (ya están)
-│       └── highlight/        ← CSSs de código (ya están)
-└── ...
+npm run curso demo          # enchufa el curso demo
+npm start                   # arranca la app (http://localhost:4200)
 ```
 
 > [!IMPORTANT]
-> Las rutas deben ser exactas (mayúsculas, espacios, caracteres especiales importan, especialmente en Linux).
-
-## Paso 1: Añadir contenidos Markdown e imágenes
-
-1. Copia tus archivos `.md` a `src/assets/temario/`:
-   ```
-   src/assets/temario/intro.md
-   src/assets/temario/modulo1.md
-   src/assets/temario/modulo2.md
-   ```
-
-2. Coloca las imágenes en subcarpetas dentro de `src/assets/temario/img/`. Si hiciste el contenido con Typora ya tendrá la estructura adecuada: 
-   ```
-   src/assets/temario/img/intro/logo.png
-   src/assets/temario/img/modulo1/diagrama.png
-   ```
-
-3. En `temario.json` harás referencia a estos nombres de archivo (verás cómo más adelante).
-
-## Paso 2: Editar `temario.json`
-
-Abre `src/assets/json/temario.json`. Este archivo organiza la estructura completa del temario. Los dos JSON trabajan juntos:
-- **`temario.json`**: estructura, temas y archivos MD.
-- **`config.json`**: apariencia, preset, temas visuales, logos, enlaces.
-
-### Estructura base de `temario.json`
-
-```json
-{
-  "tituloGeneral": "Mi Curso",
-  "descripcion": "Descripción corta del curso",
-  "img": "img/logo-general.png",
-  "mostrarBloquesEnMenu": true,
-  "bloques": [
-    {
-      "id": "bloque-1",
-      "orden": 1,
-      "titulo": "Bloque 1: Introducción",
-      "mostrarTitulo": true,
-      "descripcion": "Primera parte del temario",
-      "expandible": true,
-      "contraido": false,
-      "habilitado": true,
-      "temas": [
-        {
-          "id": "intro-1",
-          "orden": 1,
-          "titulo": "Introducción",
-          "descripcion": "Primera lección",
-          "archivoMd": "intro.md",
-          "img": "img/intro/logo.png",
-          "habilitado": true
-        }
-      ]
-    }
-  ]
-}
-```
-
-### Explicación de campos por nivel
-
-**Nivel raíz (`temario.json`)**
-
-| Campo | Tipo | Requerido | Efecto |
-|-------|------|-----------|--------|
-| `tituloGeneral` | string | Sí | Título mostrado en el índice. Si falta, encabezado vacío. |
-| `descripcion` | string | No | Texto descriptivo bajo el título. Si falta/vacío, no se muestra. |
-| `img` | string | No | Imagen general (ruta relativa a `src/assets/temario/`). Si falta/ruta errónea, no se muestra imagen. |
-| `mostrarBloquesEnMenu` | boolean | No | Si `true`: menú agrupa temas por bloques. Si `false` u omitido: menú plano con separadores. |
-| `bloques` | array | Sí | Array de bloques (cada uno contiene temas). |
-
-**Nivel bloque**
-
-| Campo | Tipo | Requerido | Efecto |
-|-------|------|-----------|--------|
-| `id` | string | Sí | Identificador único del bloque. Usado internamente. |
-| `orden` | number | Sí | Número para ordenar bloques en menú e índice. Menor primero. |
-| `titulo` | string | Sí | Texto mostrado en la cabecera del panel del bloque. |
-| `mostrarTitulo` | boolean | Sí | Si `false`: cabecera invisible. Si `true`: se muestra. |
-| `descripcion` | string | Sí | Texto bajo el título en el panel. |
-| `expandible` | boolean | No | Si `true`: bloque se puede colapsar. Si `false` u omitido: no se puede colapsar (siempre abierto). |
-| `contraido` | boolean | No | Si `true`: bloque comienza colapsado. Si `false` u omitido: comienza abierto. (Solo tiene efecto si `expandible: true`.) |
-| `habilitado` | boolean | No | Si `false`: bloque deshabilitado en menú. Si `true` u omitido: habilitado. |
-| `temas` | array | Sí | Array de temas dentro de este bloque. |
-
-**Nivel tema**
-
-| Campo | Tipo | Requerido | Efecto |
-|-------|------|-----------|--------|
-| `id` | string | Sí | Identificador único. Usado en URL `/tema/{id}`. |
-| `orden` | number | Sí | Orden dentro del bloque. |
-| `titulo` | string | Sí | Texto del botón. |
-| `descripcion` | string | No | Aparece en tooltip al pasar ratón. |
-| `archivoMd` | string | **Sí** | Nombre del archivo Markdown (ej: `intro.md`). Debe existir en `src/assets/temario/`. Si falta o es incorrecto: **error al cargar contenido**. |
-| `img` | string | No | Imagen del tema (ruta en `src/assets/temario/`). Si omites: se busca `emoji`, si no: se busca `icon`. |
-| `emoji` | string | No | Emoji alternativo si no hay `img`. |
-| `icon` | string | No | Icono de PrimeNG (ej: `pi pi-star`). Se usa si no hay `img` ni `emoji`. |
-| `severity` | string | No | Color del botón (`primary`, `success`, `warning`, `danger`, etc.). |
-| `outlined` | boolean | No | Si `true`: botón con borde. Si `false` u omitido: botón relleno. **Fallback a `true` si se omite.** |
-| `habilitado` | boolean | No | Si `false`: tema deshabilitado (gris, no navegable). Si `true` u omitido: habilitado. |
-
-> [!CAUTION]
-> **Errores comunes:**
-> - Olvidas `archivoMd` o pones un nombre incorrecto → la app muestra error de carga.
-> - `habilitado` omitido en temas → se muestra deshabilitado por defecto.
-> - Rutas de imágenes con mayúsculas incorrectas → imagen no carga.
-> - `mostrarBloquesEnMenu` omitido → por defecto muestra bloques agrupados.
-
-## Paso 3: Editar `config.json`
-
-Abre `src/assets/json/config.json`. Este archivo controla la apariencia y comportamiento global.
-
-### Estructura base de `config.json`
-
-```json
-{
-  "preset": "MiPresetSky",
-  "defaultThemeId": "github-light",
-  "mostrarLigadurasFuentes": true,
-  "devMode": false,
-  "data": {
-    "copyright": "Copyright 2025 - Mi Curso",
-    "logos": [
-      { "img": "img/logo1.png", "link": "https://ejemplo.com", "alt": "Logo 1" }
-    ]
-  },
-  "themes": [
-    {
-      "id": "github-light",
-      "name": "GitHub Claro",
-      "baseMode": "light",
-      "markdownThemeFile": "github-markdown-light.css",
-      "highlightThemeFile": "github.css"
-    }
-  ],
-  "enlacesExternos": {
-    "texto": "Enlaces útiles del curso",
-    "enlaces": [
-      {
-        "icon": "pi pi-link",
-        "desc": "Documentación",
-        "href": "https://docs.ejemplo.com"
-      }
-    ]
-  },
-  "caducidad": {
-    "fecha": "2099-12-31",
-    "aviso": 30,
-    "mensajeAviso": "El curso cierra pronto",
-    "mensajeCerrado": "El curso ya no está disponible"
-  }
-}
-```
-
-### Explicación de campos
-
-**`preset`** (string)
-- Nombre del preset de colores definido en `src/app/shared/presets-aura/preset-colores.ts`.
-- Si pones un nombre inexistente: la app usa fallback `MiPresetIndigo`.
-- Ejemplos: `MiPresetSky`, `MiPresetNoir`, `MiPresetTeal`.
-
-**`defaultThemeId`** (string)
-- `id` del tema que se carga al abrir la app.
-- Debe coincidir exactamente con algún `themes[].id`.
-- Si es inválido: `ThemeService` falla y la app no carga estilos correctamente.
-- **Asegúrate de que existe.**
-
-**`devMode`** (boolean)
-
-- Muestra opciones extra (Labs) en la configuración, como por ejemplo mostrar u ocultar ligaduras.
-- Si `false` u omitido: modo producción. No se muestra la pestaña Labs.
-
-**`mostrarLigadurasFuentes`** (boolean)
-
-- Si `true`: tipografía con ligaduras por defecto.
-- Si `false`: tipografía sin ligaduras por defecto.
-- Si está `devMode` en true, se podrá modificar en tiempo real en Labs dentro de configuración.
-
-**`data`** (objeto)
-
-- `copyright`: texto mostrado en el footer.
-- `logos`: array de objetos `{img, link, alt}`. Aparecen en pie.
-  - Si vacío: no se muestran logos.
-  - Rutas relativas a `src/assets/temario/`.
-
-**`themes`** (array de objetos)
-- Cada objeto es un tema visual disponible.
-- Campos necesarios:
-  - `id`: identificador único (usado en `defaultThemeId` y selector de temas).
-  - `name`: nombre mostrado en el selector.
-  - `baseMode`: `light` o `dark`.
-  - `markdownThemeFile`: nombre CSS en `src/assets/themes/markdown/`. Es el que aplicará estilo al markdown.
-  - `highlightThemeFile`: nombre CSS en `src/assets/themes/highlight/`. Es el que aplicará estilo al código.
-- Si un archivo CSS no existe: navegador intenta cargar, falla (404), y la UI se ve rota.
-- **Verifica que los archivos CSS existan.**
-
-**`enlacesExternos`** (objeto)
-
-Son los enlaces que se mostrarán en la página de “Enlaces externos” dentro de una tabla.
-
-- `texto`: descripción mostrada en la página de "Enlaces", justo encima de la tabla.
-- `enlaces`: array de objetos `{icon, desc, descLarga?, href, disabled?}`.
-  - `icon`: clase de icono (PrimeNG, ej: `pi pi-link`).
-  - `desc`: descripción corta.
-  - `descLarga`: tooltip (aparece al pasar ratón).
-  - `href`: URL del enlace. Si vacío o `disabled: true`: se muestra deshabilitado.
-  - `disabled`: si `true`: fuerza deshabilitado (botón gris). Es opcional. Para deshabilitar también se puede dejar vacío el `href` (por si quieres deshabilitar sin borrar el `href`).
-
-**`caducidad`** (objeto)
-
-- Usada por `ExpirationGuard` para proteger el temario.
-- `fecha`: fecha de cierre en formato ISO (ej: `2099-12-31`). Si es fecha pasada: acceso bloqueado → redirige a página "/cerrado".
-- `aviso`: número de días antes del cierre para mostrar warning.
-- `mensajeAviso`: mensaje mostrado en el toast de aviso.
-- `mensajeCerrado`: mensaje mostrado en `/cerrado` cuando ya ha caducado.
-- Si `fecha` es inválida: guardia puede fallar. **Define siempre una fecha válida.**
-
-> [!CAUTION]
-> **Errores comunes:**
 >
-> - `defaultThemeId` no existe en `themes[]` → error al inicializar temas.
-> - Archivos CSS (`markdownThemeFile`, `highlightThemeFile`) con rutas incorrectas → 404 en consola, estilos no aplicados.
-> - `caducidad.fecha` en formato incorrecto → El guard no funcionará.
-> - `preset` inexistente → Por defecto se usa `MiPresetIndigo`.
+> Una vez “enchufado”, ya podemos arrancar la app de Angular con `npm start` y se mostrará la app temar.io con el contenido de demo.
 
-## Paso 4: Probar en local
+### Ver otros cursos
 
-1. Asegúrate de que todos los archivos Markdown están en `src/assets/temario/`.
-2. Verifica que las imágenes referenciadas en `temario.json` existen en `src/assets/temario/img/`.
-3. Revisa que `defaultThemeId` existe en `config.json` dentro de `themes[]`.
-4. Abre la consola del navegador (F12) para buscar errores.
+`npm run curso` abre una herramienta en la terminal (↑ ↓ e Intro) con los cursos que ya tienes en el equipo y los que solo están en GitHub. Desde ahí se descarga el que necesites y se enchufa. Cómo funciona por dentro: apartado [2. Scripts](#2-scripts).
 
-Ejecuta:
-```bash
-npm run start
+---
+
+## 2. Scripts
+
+### `npm run curso` — enchufar cursos
+
+![Captura de Temar.io CLI](docs/img/selector-cursos.png)
+
+"Enchufar" un curso es decirle a la app qué curso mostrar. El script crea la carpeta `contenido` de la app como un enlace (junction en Windows) a la carpeta del curso; la app solo lee `contenido`. Está en `.gitignore`.
+
+Los cursos que descarga los clona dentro de una carpeta `cursos/` que crea **al lado** de la app (no dentro):
+
+```text
+mi-carpeta/
+  temar.io/      ← este repo
+  cursos/        ← la crea el script: un repo por curso descargado
 ```
 
-Navega a `http://localhost:4200` y:
-- Ve al índice, verifica que se ve tu `tituloGeneral` y estructura.
-- Haz clic en un tema y comprueba que carga el contenido.
-- Abre la consola: no debe haber errores 404 de imágenes ni CSS.
+Los cursos que ofrece para descargar salen de una lista: ver [Lista de cursos](#lista-de-cursos-listado-cursosmjs).
 
-> [!TIP]
-> **Tips de depuración:**
-> - Si un tema no carga: revisa que `archivoMd` existe y la ruta es exacta.
-> - Si falta una imagen: comprueba mayúsculas y espacios en la ruta.
-> - Si el tema visual es incorrecto: verifica que `markdownThemeFile` y `highlightThemeFile` existen.
-> - Usa el inspector del navegador para ver los errores 404.
+El curso enchufado se queda guardado (no hay que volver a enchufarlo cada vez) y se puede cambiar con `npm start` en marcha, sin reiniciar.
 
-## Checklist final
+| Comando | Qué hace |
+|---|---|
+| `npm run curso` | Menú para elegir curso (↑ ↓, Intro, Esc). Muestra los cursos del equipo y los que solo están en GitHub, con opción de descargarlos. |
+| `npm run curso <carpeta>` | Enchufa `cursos/<carpeta>`. Si está en el listado y no se ha descargado, ofrece clonarlo. |
+| `npm run curso <ruta>` | Enchufa el curso de esa ruta (si empieza por `.` o lleva `/` o `\`). |
+| `npm run curso demo` | Vuelve al curso demo (también `desenchufar`). |
+| `npm run curso descargar` | Clona todos los cursos del listado que falten (no cambia el enchufado). |
+| `npm run curso ayuda` | Muestra la ayuda. |
 
-Antes de publicar:
+- El enlace guarda la ruta completa: si mueves o renombras carpetas, vuelve a enchufar.
+- **No borres `contenido` a mano** (en PowerShell, `Remove-Item -Recurse` podría borrar el curso real). El script se niega a tocarla si es una carpeta de verdad.
+- Los comandos van sin guiones a propósito: npm se come los `-x` y `--x`.
+- En VS Code, abre `mi-carpeta` con un `.vscode/settings.json` que contenga `{ "git.repositoryScanMaxDepth": 2 }`, para que el panel de git muestre la app y cada curso como repos separados.
 
-- [ ] ¿Existen todos los archivos `.md` en `src/assets/temario/`?
-- [ ] ¿Están las imágenes en `src/assets/temario/img/`?
-- [ ] ¿Todos los `archivoMd` en `temario.json` coinciden con nombres reales?
-- [ ] ¿Todos los temas tienen `habilitado: true` si quieres que aparezcan?
-- [ ] ¿`defaultThemeId` existe en `themes[]` de `config.json`?
-- [ ] ¿Los archivos CSS (`markdownThemeFile`, `highlightThemeFile`) existen?
-- [ ] ¿`caducidad.fecha` es una fecha válida (formato ISO)?
-- [ ] ¿Probaste en local y no hay errores en consola?
-- [ ] ¿Las rutas funcionan correctamente (sin errores 404)? 
+### Lista de cursos (`listado-cursos.mjs`)
 
-# Temario.io — Modificar la app base 
+Los cursos que `npm run curso` ofrece para descargar están apuntados **a mano** en `scripts/listado-cursos.mjs`. Cada uno con la carpeta que tendrá dentro de `cursos/` y la URL de su repo:
 
-A continuación se explican algunas cosas que puedes necesitar recordar para editar la app base, sobre todo si hace mucho tiempo que creaste la app y cuando vuelvas ya no te acuerdas de nada. Para eso está tu yo del pasado que te ayuda a recordar ahora que lo tiene todo fresquito.
-
-## Uso de PrimeNG
-
-### Añadir el componente al import compartido
-
-Todas los módulos (componentes) de PrimeNG se van añadiendo al archivo `shared/primeng.imports.ts`. Aquí estarán todos los módulos que usemos de PrimeNG.
-
-```typescript
-import { ButtonModule } from 'primeng/button';
-import { ToastModule } from 'primeng/toast';
-//1. Primero se copia aquí la línea
-
-export const PRIMENG_IMPORTS = [
-    ButtonModule,
-    ToastModule,
-    //2. Luego se añade aquí el módulo
-    
+```javascript
+export default [
+  {
+    carpeta: 'sqlite',
+    repo: 'https://github.com/borilio/curso-sqlite.git',
+  },
+  // …
 ];
 ```
 
-### Añadir el import al componente de Angular
+**Al publicar un curso nuevo en GitHub, añádelo aquí**: si no, en otro equipo no saldrá para descargarlo.
 
-Hacemos el import del archivo `shared/primeng.imports.ts` en el componente que queramos usar los "componentes" de PrimeNG.
+- El selector junta esta lista con lo que ya haya en `cursos/`: los de la lista que no tienes salen en "Solo en GitHub", y los de `cursos/` que no están en la lista salen igual, marcados como "no está en GitHub".
+- El nombre que se ve en el selector no se apunta aquí: se lee del `config.json` de cada curso (`nombreCurso`).
+- Pueden ir repos privados: solo los podrás clonar tú, con tu sesión de GitHub. La URL se ve (la app es pública), pero su contenido no.
+- El archivo es de la app: el cambio se sube con un commit de `temar.io`.
 
-```typescript
-import { Component } from '@angular/core';
-import { PRIMENG_IMPORTS } from '../../shared/primeng.imports';
+### `npm run comprimir` — comprimir imágenes
 
-@Component({
-  selector: 'app-pie',
-  imports: [PRIMENG_IMPORTS],
-  templateUrl: './pie.html',
-  styleUrl: './pie.css'
-})
-export class Pie {
-  
-}
+Comprime todas las imágenes de un curso, para que el repo y la web pesen menos. Antes de cambiar nada, pregunta si aplicar la compresión, y solo sustituye las imágenes que quedan más pequeñas.
+
+![Ejemplo de Script para comprimir imágenes de un curso completo](docs/img/comprimir.png)
+
+```bash
+npm run comprimir sqlite        # el nombre de su carpeta en cursos/, una ruta o demo
 ```
 
-Hay que importarlo en todos los componentes que tenga nuestra aplicación y que queramos usar componentes de primeNG.
+- Mismo nombre y formato. PNG con paleta (~70 % menos), GIF animados conservando duración y bucle, JPG con mozjpeg. WebP y SVG no se tocan.
+- Comprime **antes del primer commit** de un curso: si no, los originales se quedan para siempre en el historial de git.
+- Recomprimir algo ya comprimido apenas ahorra y puede bajar la calidad (el resumen lo avisa).
+- Usa **sharp-cli instalado de forma global** (no es dependencia de la app). Si falta, el script ofrece instalarlo: `npm install -g sharp-cli@6`.
 
-## Uso de json internos de configuración
+---
 
-Es la idea principal sobre la que se basa la aplicación. No tener que tocar código, solo archivos json.
+## 3. Qué hace la app
 
-De esta forma, puedo editar fácilmente el contenido y funcionamiento de la aplicación sin tener que tocar código. Por ejemplo, el footer mostrará tantas imágenes haya en el JSON.
+Todo esto funciona con cualquier curso enchufado. Lo que se configura por curso está en la [guía de cursos](docs/crear-un-curso.md).
 
-Para usar la información de los JSON en el código, se añadió una línea al `tsconfig.app.json`, concretamente la de `"resolveJsonModule": true`.
+### Navegación
 
-```json
+- **Índice del curso** con bloques y temas (botones con imagen, emoji o icono). Los bloques se pueden plegar.
+- **Menú "Contenidos"** en la barra de navegación, agrupado por bloques o seguido.
+- **Anterior / siguiente** en la cabecera y el pie de cada tema, y con las flechas ← → del teclado. En pantallas medianas el título se corta con "…"; en el móvil, solo la flecha.
+- **Temas en construcción, deshabilitados u ocultos**, según el `temario.json`: con su pantalla propia en lugar del contenido.
+
+### Página del tema
+
+- **Índice lateral** (si el `.md` tiene `[TOC]`): botón flotante de la brújula o `Ctrl+I`. Buscador y marca de "estás aquí". En pantallas anchas (≥ 1200 px) puede quedarse **fijo a la izquierda**.
+- **Cabecera y pie** con el color del curso y un patrón decorativo propio de cada tema (siempre el mismo para el mismo tema).
+- **Bloques de código** con resaltado (todos los lenguajes de highlight.js), cabecera con el lenguaje y botón de copiar.
+- **Markdown ampliado:** notas `> [!note]` (y `tip`, `important`, `warning`, `caution`, con el título en español), fórmulas con KaTeX, atributos `{.clase}`, imágenes ampliables al pulsar (`{.img-preview}`) o en línea con el texto (`{.img-inline}`).
+- **Widgets** con la sintaxis `::: nombre modificadores … :::`: alert, stepper, desplegable, lista de tareas, pestañas, vídeo de YouTube, jumbotron, rejilla de imágenes y botón. Documentados con ejemplos en el tema "Widgets" del demo.
+- **Al recargar** (F5 o al guardar el `.md`) se vuelve a la misma posición.
+- **"Ver código fuente"**: muestra el `.md` en bruto del tema, manteniendo la posición y con el índice funcionando. Solo si el curso lo permite (`permitirCodigoFuente`) y tras un truco: **7 toques seguidos en el título del tema**. Aparece un botón flotante `</>` abajo a la derecha; dura mientras la pestaña esté abierta.
+
+### Configuración y otras páginas
+
+- **Ventana de configuración** (barra de navegación): tema visual, índice fijo y "Restaurar predeterminadas". Con `devMode`, además, el panel **Labs** (ligaduras de la fuente).
+- **Preferencias:** por defecto **no se guardan** (aulas con ordenadores compartidos: la app arranca siempre igual). Con `guardarPreferencias: true` se guardan en el navegador.
+- **7 temas visuales:** Claro, Sepia, Oscuro, GitHub Oscuro, Cervantes, Retro Gaming y HUD.
+- **Acerca de** (con la versión de la app), **Enlaces externos** y **Compartir curso** (`/qr`): QR animado para abrir el curso en el móvil, o el `img/qrcode.png` del curso si existe.
+- **Caducidad:** a partir de una fecha, la página de "curso cerrado" (con aviso unos días antes).
+
+---
+
+## 4. Versiones y despliegue
+
+### Sacar una versión nueva
+
+1. En `package.json`, cambia `version` (por ejemplo `0.4.0b`), `codename` (el nombre de la versión) y `date` (`AAAA-MM-DD`).
+2. Haz commit y push de `temar.io` con ese cambio. El demo se publica y en su "Acerca de" ya sale la versión nueva.
+3. Crea el tag de la versión (`v` + la versión) y súbelo. El tag no es otro commit: es una etiqueta que se pone al último commit, el del cambio de versión. Se sube aparte porque el push normal no sube los tags:
+
+   ```bash
+   git tag -a v0.4.0b -m "Descripción de la versión"
+   git push origin v0.4.0b
+   ```
+
+4. Cada curso elige la versión de la app en `TEMARIO_VERSION`, dentro de su `netlify.toml`, y la coge al hacer push del curso:
+
+   ```toml
+   # netlify.toml de cada curso (una de las dos líneas)
+   TEMARIO_VERSION = "v0.4.0b"   # anclado a esa versión: no cambia aunque saques versiones nuevas
+   TEMARIO_VERSION = "master"    # siempre la última versión de la app
+   ```
+
+### Cómo se publica
+
+Cada curso está en **su propio repo** de GitHub, separado de la app, y tiene **su propio sitio** en Netlify. En su repo hay un archivo `netlify.toml` que le dice a Netlify cómo construir la web del curso cada vez que se hace push:
+
+1. Descarga esta app (`temar.io`) en la versión de `TEMARIO_VERSION` (ver el paso 4 de arriba).
+2. Le enchufa el curso, igual que `npm run curso` en local.
+3. Construye la app y publica el resultado.
+
+Lo único que se suele tocar de ese archivo es `TEMARIO_VERSION` (el archivo completo está en la [guía de cursos](docs/crear-un-curso.md)):
+
+```toml
+[build.environment]
+  TEMARIO_REPO = "https://github.com/borilio/temar.io.git"   # de dónde se descarga la app
+  TEMARIO_VERSION = "master"                                  # qué versión de la app (master o un tag)
+```
+
+Así, el repo del curso solo guarda contenido, y la app se coge de aquí al construir. El demo funciona igual: este repo también tiene su `netlify.toml`, que enchufa `contenido-demo` y construye.
+
+- **Push a un curso:** se publica ese curso, con la versión de la app que diga su `TEMARIO_VERSION`.
+- **Push a la app:** solo se publica el demo. **No reconstruye ningún curso**: los que usan `master` cogen la app nueva en su siguiente push o con *Trigger deploy* en su sitio de Netlify.
+- **Este repo tiene que ser público**, porque Netlify lo descarga al construir cada curso. Los repos de los cursos pueden ser privados.
+
+---
+
+## 5. Modificar la app
+
+### Dónde está cada cosa
+
+| Qué | Dónde |
+|---|---|
+| Lectura del curso enchufado | `src/app/shared/constantes.ts` importa `contenido/json/config.json` y `temario.json` |
+| Valores por defecto del `config.json` | `src/app/models/config.model.ts` (comentados) y `src/app/services/config.service.ts` |
+| Bloques y temas (estado, anterior/siguiente) | `src/app/services/temario.service.ts` |
+| Markdown (plugins de markdown-it) | `src/app/services/markdown.service.ts` |
+| Widgets: sintaxis `:::` y HTML que generan | `src/app/shared/widgets-markdown.ts` |
+| Widgets: aspecto | `src/app/components/pages/contenido/widgets.css` (estilos **globales**, en `angular.json`) |
+| Página del tema (índice, navegación, widgets interactivos, código fuente…) | `src/app/components/pages/contenido/` |
+| Preferencias del usuario | `src/app/services/preferencias.service.ts` |
+| Catálogo de temas visuales | `src/app/shared/temas.ts` |
+| Presets de color | `src/app/shared/presets-aura/preset-colores.ts` |
+| Caducidad | `src/app/guards/caducidad.guard.ts` |
+| Imágenes propias de la app (en construcción, no existe, no disponible…) | `src/assets/img/` (se sustituyen por otras con el mismo nombre) |
+
+### Componentes de PrimeNG
+
+Todos los módulos de PrimeNG que se usan están en `src/app/shared/primeng.imports.ts`. Para usar uno nuevo:
+
+1. Añade su import y su módulo a `PRIMENG_IMPORTS` en ese archivo.
+2. En el componente, importa `PRIMENG_IMPORTS` en su `imports: [...]`.
+
+### Añadir un tema visual
+
+Un tema visual es la combinación de dos CSS que ya están en la app: uno para el contenido (`src/assets/themes/markdown/`) y otro para los bloques de código (`src/assets/themes/highlight/`). Para crear uno, basta con añadirlo a `CATALOGO_TEMAS` en `src/app/shared/temas.ts`:
+
+```typescript
 {
-  "extends": "./tsconfig.json",
-  "compilerOptions": {
-    "outDir": "./out-tsc/app",
-    "types": [],
-    "resolveJsonModule": true
-  },
-  "include": [
-    "src/**/*.ts"
-  ],
-  "exclude": [
-    "src/**/*.spec.ts"
-  ]
+    id: "mi-tema",                             // el que se usa en el config.json
+    name: "Mi tema",                           // el nombre en el selector
+    baseMode: "dark",                          // la interfaz, en "light" o "dark"
+    markdownThemeFile: "github-markdown-dark.css",
+    highlightThemeFile: "monokai.css"
 }
 ```
 
-Ahora ya podemos volcar archivos json externos en memoria de una forma simple sin hacer peticiones http ni funciones asíncronas.
+Ya sale en el selector de todos los cursos (o solo en los que lo incluyan en `temasDisponibles`).
 
-1️⃣En el archivo `shared/constantes.ts` tenemos el siguiente contenido:
+Si quieres un CSS que no está en esas carpetas:
 
-```typescript
-import configJson from "../../../public/assets/json/config.json";
-import { ConfigModel } from "../models/config.model";
+- **De código:** highlight.js trae más de 160 estilos en `node_modules/highlight.js/styles/`. Copia el que quieras a `src/assets/themes/highlight/`.
+- **De contenido:** crea el tuyo en `src/assets/themes/markdown/`, con todas sus reglas dentro de `.markdown-body`.
 
-// Creamos una constante de tipo ConfigModel con el contenido del json
-// Para usarla, simplemente importa la constante CONFIG en donde quieras
-export const CONFIG: ConfigModel = configJson;
-```
+### Añadir un preset de color
 
-2️⃣En el componente que deseemos usarlo importamos la constante:
+1. En `src/app/shared/presets-aura/preset-colores.ts`, crea el preset con `definePreset(Aura, …)` y su escala de colores (50 a 950; el 500 es el principal). Una IA te genera la escala a partir de un color.
+2. Añádelo al objeto `PRESETS`, al final del mismo archivo. Ya se puede usar en el `preset` del `config.json`.
 
-````typescript
-import { Component } from '@angular/core';
-import { ConfigModel } from '../../models/config.model';
-import { CONFIG } from '../../shared/constantes';
+### Crear un widget nuevo
 
-@Component({
-  selector: 'app-pie',
-  imports: [],
-  templateUrl: './pie.html',
-  styleUrl: './pie.css'
-})
-export class Pie {
-  // Objeto de configuración que incluye información del footer (entre otras)
-  public config: ConfigModel = CONFIG ;
+- Si es solo aspecto: su CSS en `widgets.css` (con `.markdown-body [data-widget="nombre"]` delante). La sintaxis `::: nombre` ya funciona para cualquier nombre.
+- Si necesita generar HTML propio: una función en `widgets-markdown.ts`.
+- Si necesita responder al ratón: en `contenido.ts` (como pestañas, tareas o el rótulo del jumbotron).
+- Documéntalo con ejemplos en `contenido-demo/temario/widgets.md`.
 
-}
-````
+### Build y dependencias
 
-3️⃣En el HTML, podemos usar el contenido de esa constante para crear contenido “dinámico”. Por ejemplo, se generan tantas imágenes como elementos haya en el array del JSON. O bien mostramos un simple string en el último div. 
-
-```html
-<div class="row justify-content-center">
-
-    @for (logo of config.footer.logos; track logo) {
-    <div class="col mb-2">
-        <a [href]="logo.link">
-            <img [src]="logo.img" [alt]="logo.alt" class="footer-logo img-fluid" />
-        </a>
-    </div>
-    }
-</div>
-
-<div class="row text-center p-2">
-    <span><i class="bi bi-c-circle"></i> {{config.footer.copyright}}</span>
-</div>
-```
-
-> [!tip]
->
-> Así no tenemos que editar archivos `html` de un temario a otro, si no solo editar archivos `json`.
-
-## Temas
-
-La aplicación te permite elegir un tema prediseñado desde el selector de temas.
-
-En el `config.json`se puede ver la siguiente estructura:
-
-```json
-// config.json
-{
-    "preset": "MiPresetTeal",
-    "defaultThemeId": "github-light",
-    "footer": {...},
-    "themes": [
-        {
-            "id": "github-light",
-            "name": "GitHub Claro",
-            "baseMode": "light",
-            "markdownThemeFile": "github-markdown-light.css",
-            "highlightThemeFile": "github.css"
-        },
-        {
-            "id": "github-dark",
-            "name": "GitHub Oscuro",
-            "baseMode": "dark",
-            "markdownThemeFile": "github-markdown-dark.css",
-            "highlightThemeFile": "github-dark.css"
-        },
-        {...}       
-    ]
-}
-```
-
-En `themes`, hay un array de objetos. Cada objeto representa un tema de la aplicación.
-
-Los atributos sirven para lo siguiente:
-
-- `id`: El nombre interno que se usará. 
-
-- `name`: El nombre que se mostrará al usuario.
-
-- `baseMode`: Indica si la interfaz completa se mostrará en claro u oscuro. Sus posibles valores son `dark` o `light`.
-
-- `markdownThemeFile`: El css que se aplicará al contenido generado desde el archivo markdown, independientemente del `baseMode`.
-
-- `highlightThemeFile`: El css que se aplicará a los bloques de código, independientemente del `baseMode`.
-
-- En `defaultThemeId` se indicará la `id` del tema por defecto que se aplicará al iniciar.
-
-### Crear un tema
-
-El proyecto tiene la siguiente estructura:
-
-```
-/src
-└── assets/
-    └── themes/
-        ├── highlight/
-        │   └── ... (archivos css)
-        └── markdown/
-            ├── github-markdown-dark.css
-            └── github-markdown-light.css
-```
-
-Puedes crear nuevos temas a elegir siguiendo los siguientes pasos:
-
-1️⃣Copia los archivos css en su respectiva carpeta (una para el Mark Down y otra para los bloques de código). 
-
-> [!important]
->
-> Asegúrate que el css del Mark Down esté todo encapsulado con la clase `.markdown-body`, si no no funcionará. Así funciona la librería del markdown-it.
-
-> [!note]
->
-> La librería `highlight.js` ya contiene más de 500 archivos css para aplicar a los bloques, no creo que necesites más. En el repositorio habrá unas cuantas, pero en `node_modules/highlight.js` están todas. 
-
-
-
-2️⃣ Crea un objeto en el `config.json`. El atributo `themes` contiene un array con los temas. Solo tienes que crear un objeto más con la combinación que quieras y ya aparecerá automáticamente en el selector de temas.
-
-```json
-"themes": [
-    {
-        "id": "github-light",
-        "name": "GitHub Claro",
-        "baseMode": "light",
-        "markdownThemeFile": "github-markdown-light.css",
-        "highlightThemeFile": "github.css"
-    },
-]
-```
-
-> [!note]
->
-> En `baseMode` solo puede poner `light` o `dark`.
-
-> [!tip]
->
-> No tienes que editar nada de código, tan solo copiar el css a su sitio, y crear el tema en el `config.json`.
-
-### Presets de colores de un tema
-
-Ya se han predefinido 18 presets de colores distintos, por lo que no creo que necesites añadir más, de todas formas, está todo documentado por si necesitas añadir o modificar presets nuevos.
-
-#### Crear un nuevo preset
-
-1️⃣ Crea el nuevo preset:
-
-Abre el archivo de presets `src/app/shared/presets-aura/preset-colores.ts` y genera una nueva constante por cada preset nuevo:
-
-```typescript
-// Estos dos import ya deberían estar en el archivo
-import { definePreset } from '@primeuix/themes';
-import Aura from '@primeuix/themes/aura';
-
-// -------------->
-// Esto es lo que hay que generar.
-export const MiPresetTurquesa = definePreset(Aura, {
-  semantic: {
-    primary: {
-      50:  '#e0fcf9',
-      100: '#b3f7ef',
-      200: '#80f2e5',
-      300: '#4deedb',
-      400: '#1ae9d1',
-      500: '#00cfb7', // Color principal
-      600: '#00a393',
-      700: '#00776f',
-      800: '#004b4b',
-      900: '#002f2f',
-      950: '#001a1a'
-    }
-  }
-});
-```
-
-Puedes elegir un color central (el 500) y pídele a alguna IA que te genere el preset como el de arriba, pero con un color concreto.
-
-2️⃣ Añade el preset al objeto PRESETS, que está en el mismo archivo `src/app/shared/presets-aura/preset-colores.ts`, abajo del todo.
-
-```typescript
-export const PRESETS = {
-  MiPresetLight,
-  MiPresetBlue,
-  MiPresetNoir,
-  MiPresetViolet,
-  MiPresetEmerald,
-  MiPresetOrange,
-  MiPresetTeal,
-  MiPresetSky,
-  MiPresetIndigo,
-  MiPresetPurple,
-  MiPresetFuchsia,
-  MiPresetPink,
-  MiPresetRose,
-  MiPresetTurquesa // <-- Añade aquí tu nuevo preset
-};
-```
-
-3️⃣ Y listo. Ya hemos hecho que el `app.config.ts` cargue automáticamente el preset indicado en el `config.json` o el `MiPresetIndigo` por defecto, por lo que no hay que modificar nada más.
-
-#### Elegir un preset
-
-En el archivo `public/assets/json/config.json` , escribir el nombre del preset existente en el campo `preset` y listo. Todo se cargará automáticamente.
-
-```json
-{
-  "preset": "MiPresetTurquesa",
-  "footer": {
-    // ...
-  }
-}
-```
-
+- **No actualizar a PrimeNG 22 ni a primeicons 8**: dejan la licencia MIT (piden una clave anual; sin ella muestran un aviso). Angular 22 pide TypeScript 6 y Node ≥ 22.22.3.

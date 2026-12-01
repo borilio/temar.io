@@ -4,9 +4,9 @@
 // - Si el curso no está descargado, el selector ofrece clonarlo (git clone).
 // - "npm run curso descargar" clona todos los que falten.
 // - El nombre del curso NO se pone aquí: se lee de su json/config.json (nombreCurso).
-// - Solo cursos con repo PÚBLICO (este archivo está en el repo público de la app).
-//   Un curso privado no se pone aquí: se clona a mano en cursos/ y el selector
-//   lo mostrará igual, como "solo local".
+// - Pueden ir cursos con repo privado: solo los podrá clonar quien tenga acceso
+//   (tú, con tu sesión de GitHub). La URL del repo se ve, porque este archivo está
+//   en el repo público de la app, pero su contenido no.
 // - Los cursos que estén en cursos/ y no aparezcan aquí también salen en el selector.
 
 export default [
