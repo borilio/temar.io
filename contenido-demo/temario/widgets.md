@@ -26,6 +26,7 @@ Todos los widgets aceptan estos modificadores, que se pueden combinar entre sí:
 | --- | --- |
 | *(ninguno)* | El widget mide lo que su contenido y va **centrado**. |
 | `left` | Lo alinea a la izquierda, como el texto. |
+| `center` | Lo centra. Solo hace falta en los que van a la izquierda por defecto (como la lista). |
 | `right` | Lo alinea a la derecha. |
 | `full` | Ocupa todo el ancho de la página. |
 | `inline` | En línea: varios seguidos se ponen uno junto al otro. |
@@ -56,7 +57,7 @@ Algunos widgets admiten un [icono de PrimeNG](https://primeng.org/icons): basta 
 
 | Widget | Dónde se pone |
 | --- | --- |
-| Alert, Desplegable, Lista de tareas | En el título (la primera línea en negrita). |
+| Alert, Desplegable, Lista de tareas, Lista, Terminal | En el título (la primera línea en negrita). |
 | Pestañas | En el título de cada pestaña. |
 | Botón | En el texto de cada enlace (sustituye al icono automático). |
 
@@ -260,6 +261,227 @@ Guarda tu trabajo: en esta práctica vamos a borrar la base de datos.
 **pi-exclamation-triangle Antes de empezar**
 
 Guarda tu trabajo: en esta práctica vamos a borrar la base de datos.
+:::
+````
+
+## Jumbotron
+
+Un titular a lo grande, para dar la bienvenida, abrir un bloque o destacar una idea clave. La primera línea es el titular; las siguientes, el subtítulo.
+
+### Básico
+
+::: jumbotron
+¡Bienvenidos al curso!
+
+Todo lo que necesitas para empezar
+:::
+
+````markdown
+::: jumbotron
+¡Bienvenidos al curso!
+
+Todo lo que necesitas para empezar
+:::
+````
+
+### Animado (`animated`, `reverse`)
+
+Con `animated`, el titular se desplaza sin parar como un rótulo, de derecha a izquierda (con `reverse`, al revés). 
+
+Se puede arrastrar con el ratón o el dedo y mantiene inercia.
+
+::: jumbotron animated
+¡Bienvenidos al curso de Angular!
+:::
+
+````markdown
+::: jumbotron animated
+¡Bienvenidos al curso de Angular!
+:::
+````
+
+### Panel LED (`led`)
+
+Con `led` (solo de este widget), el jumbotron es un panel LED: letras de puntos luminosos del color del widget. Con `animated`, un rótulo LED en movimiento.
+
+::: jumbotron led animated
+¡Bienvenidos al curso!
+:::
+
+````markdown
+::: jumbotron led animated
+¡Bienvenidos al curso!
+:::
+````
+
+### Con modificadores
+
+::: jumbotron filled bordered success
+Ya sabes crear componentes 🎉
+:::
+
+````markdown
+::: jumbotron filled bordered success
+Ya sabes crear componentes 🎉
+:::
+````
+
+## Lista
+
+Una lista normal con otro tipo de viñeta o de número, del color del widget. Va a la izquierda por defecto. Las sublistas (las que van dentro de otra lista) llevan la misma viñeta o numeración.
+
+Para listas con viñetas (`-`):
+
+| Modificador | Viñeta |
+| --- | --- |
+| `circle` | ○ |
+| `square` | ■ |
+| `check` | ✓ |
+| `arrow` | → |
+| `dash` | – |
+| un emoji, p. ej. `🍎` | 🍎 |
+
+Para listas numeradas (`1.`):
+
+| Modificador | Números |
+| --- | --- |
+| `alpha` | a, b, c |
+| `alpha-upper` | A, B, C |
+| `roman` | i, ii, iii |
+| `roman-upper` | I, II, III |
+| `zero` | 01, 02, 03 |
+
+### Listas no numeradas
+
+::: list check
+- Instalar Node.js
+- Instalar VS Code
+- Clonar el repositorio
+:::
+
+````markdown
+::: list check
+- Instalar Node.js
+- Instalar VS Code
+- Clonar el repositorio
+:::
+````
+
+### Listas numeradas
+
+::: list alpha-upper
+1. Introducción
+2. Desarrollo
+3. Conclusiones
+:::
+
+````markdown
+::: list alpha-upper
+1. Introducción
+2. Desarrollo
+3. Conclusiones
+:::
+````
+
+### Con emojis
+
+En lugar de un modificador de viñeta, se puede poner un emoji. Se pueden poner hasta tres, uno por nivel: el primero para la lista, el segundo para las sublistas y el tercero para las de dentro de estas (con menos, el último vale para los niveles que faltan):
+
+::: list 🟩 🟢
+- Frutas de temporada
+  - Manzana
+  - Pera
+- Frutas tropicales
+  - Plátano
+  :::
+
+````markdown
+::: list 🟩 🟢
+- Frutas de temporada
+  - Manzana
+  - Pera
+- Frutas tropicales
+  - Plátano
+:::
+````
+
+> [!note]
+>
+> Los emojis pueden ir en cualquier orden respecto a los demás modificadores; estas tres líneas hacen lo mismo:
+>
+> ```markdown
+> ::: list 🟩 🟢 bordered success
+> ::: list bordered 🟩 success 🟢
+> ::: list bordered success 🟩 🟢
+> ```
+>
+> Lo único que importa es el orden entre los emojis.
+
+### Con modificadores
+
+::: list arrow center bordered filled success
+**pi-check-circle Antes de empezar**
+
+- Revisa los requisitos
+- Descarga los materiales
+  - Enunciados
+  - Plantillas
+  :::
+
+````markdown
+::: list arrow center bordered filled success
+**pi-check-circle Antes de empezar**
+
+- Revisa los requisitos
+- Descarga los materiales
+  - Enunciados
+  - Plantillas
+:::
+````
+
+## Lista de tareas
+
+Casillas del color del widget, marcadas (`[x]`) o sin marcar (`[ ]`). Se marcan y desmarcan pulsando, una a una o todas con los botones de abajo. No se guarda: **Restablecer** o recargar la página, las deja como están en el `.md`.
+
+### Básico
+
+::: checklist
+**Antes de entregar**
+
+- [x] El proyecto compila
+- [x] Los nombres no tienen tildes ni espacios
+- [ ] Has subido el `.zip`
+:::
+
+````markdown
+::: checklist
+**Antes de entregar**
+
+- [x] El proyecto compila
+- [x] Los nombres no tienen tildes ni espacios
+- [ ] Has subido el `.zip`
+:::
+````
+
+### Con modificadores
+
+::: checklist bordered filled danger left
+**pi-desktop Equipo preparado**
+
+- [x] Node instalado
+- [ ] VS Code con sus extensiones
+  - [x] Angular Language Service
+  - [ ] Prettier
+  :::
+
+````markdown
+::: checklist bordered filled danger left
+**pi-desktop Equipo preparado**
+
+- [x] Node instalado
+- [ ] VS Code con sus extensiones
+  - [x] Angular Language Service
+  - [ ] Prettier
 :::
 ````
 
@@ -493,52 +715,6 @@ ng generate component saludo
 :::
 ````
 
-## Lista de tareas
-
-Casillas del color del widget, marcadas (`[x]`) o sin marcar (`[ ]`). Se marcan y desmarcan pulsando, una a una o todas con los botones de abajo. No se guarda: **Restablecer** o recargar la página, las deja como están en el `.md`.
-
-### Básico
-
-::: checklist
-**Antes de entregar**
-
-- [x] El proyecto compila
-- [x] Los nombres no tienen tildes ni espacios
-- [ ] Has subido el `.zip`
-:::
-
-````markdown
-::: checklist
-**Antes de entregar**
-
-- [x] El proyecto compila
-- [x] Los nombres no tienen tildes ni espacios
-- [ ] Has subido el `.zip`
-:::
-````
-
-### Con modificadores
-
-::: checklist bordered filled danger left
-**pi-desktop Equipo preparado**
-
-- [x] Node instalado
-- [ ] VS Code con sus extensiones
-  - [x] Angular Language Service
-  - [ ] Prettier
-  :::
-
-````markdown
-::: checklist bordered filled danger left
-**pi-desktop Equipo preparado**
-
-- [x] Node instalado
-- [ ] VS Code con sus extensiones
-  - [x] Angular Language Service
-  - [ ] Prettier
-:::
-````
-
 ## Pestañas
 
 Cada línea solo en negrita abre una pestaña; lo que va debajo, hasta la siguiente, es su contenido. 
@@ -621,6 +797,190 @@ brew install node
 :::
 `````
 
+## Tabla
+
+Una tabla normal de Markdown con otro aspecto: cabecera y filas alternas del color del widget, esquinas redondeadas y solo líneas horizontales.
+
+| Modificador | Qué hace |
+| --- | --- |
+| `flat` | Sin filas alternas: todas las filas con el mismo fondo. |
+| `hover` | Resalta la fila al pasar el ratón (útil para señalar al proyectar). |
+| `compact` | Menos espacio en las celdas, para tablas con muchas filas. |
+| `first-bold` | Primera columna en negrita, para tablas de "concepto → explicación". |
+
+### Básico
+
+::: table
+| Comando | Qué hace |
+| --- | --- |
+| `git init` | Crea un repositorio |
+| `git add` | Prepara los cambios |
+| `git commit` | Guarda los cambios |
+| `git push` | Los sube a GitHub |
+:::
+
+````markdown
+::: table
+| Comando | Qué hace |
+| --- | --- |
+| `git init` | Crea un repositorio |
+| `git add` | Prepara los cambios |
+| `git commit` | Guarda los cambios |
+| `git push` | Los sube a GitHub |
+:::
+````
+
+### Sin filas alternas y con la fila resaltada (`flat`, `hover`)
+
+::: table flat hover
+| Comando | Qué hace |
+| --- | --- |
+| `git init` | Crea un repositorio |
+| `git add` | Prepara los cambios |
+| `git commit` | Guarda los cambios |
+| `git push` | Los sube a GitHub |
+:::
+
+````markdown
+::: table flat hover
+| Comando | Qué hace |
+| --- | --- |
+| `git init` | Crea un repositorio |
+| `git add` | Prepara los cambios |
+| `git commit` | Guarda los cambios |
+| `git push` | Los sube a GitHub |
+:::
+````
+
+### Compacta y primera columna en negrita (`compact`, `first-bold`)
+
+::: table compact first-bold
+| Comando | Qué hace |
+| --- | --- |
+| `git init` | Crea un repositorio |
+| `git add` | Prepara los cambios |
+| `git commit` | Guarda los cambios |
+| `git push` | Los sube a GitHub |
+:::
+
+````markdown
+::: table compact first-bold
+| Comando | Qué hace |
+| --- | --- |
+| `git init` | Crea un repositorio |
+| `git add` | Prepara los cambios |
+| `git commit` | Guarda los cambios |
+| `git push` | Los sube a GitHub |
+:::
+````
+
+### Con modificadores
+
+::: table full hover first-bold success
+| Comando | Qué hace |
+| --- | --- |
+| `git init` | Crea un repositorio |
+| `git add` | Prepara los cambios |
+| `git commit` | Guarda los cambios |
+| `git push` | Los sube a GitHub |
+:::
+
+````markdown
+::: table full hover first-bold success
+| Comando | Qué hace |
+| --- | --- |
+| `git init` | Crea un repositorio |
+| `git add` | Prepara los cambios |
+| `git commit` | Guarda los cambios |
+| `git push` | Los sube a GitHub |
+:::
+````
+
+## Rejilla de imágenes
+
+Pon las imágenes una debajo de otra y el widget las reparte en una fila (tantas columnas como imágenes). El texto justo debajo de una imagen es su pie (opcional). En el móvil se ven una debajo de otra.
+
+### Básico
+
+::: grid
+![Debian](img/widgets/logo-debian.png)
+
+![PocketBase](img/widgets/logo-pocketbase.png)
+![Copilot](img/widgets/logo-copilot.png)
+
+:::
+
+````markdown
+::: grid
+![Debian](img/widgets/logo-debian.png)
+![PocketBase](img/widgets/logo-pocketbase.png)
+![Copilot](img/widgets/logo-copilot.png)
+:::
+````
+
+### Con pie
+
+> [!note]
+>
+> Cada imagen se muestra a su tamaño (como mucho, el ancho de su columna): para que la fila quede pareja, usa imágenes de tamaño y proporción parecidos. Los pies salen siempre alineados a la misma altura, aunque las imágenes midan distinto.
+
+::: grid
+![Debian](img/widgets/logo-debian.png){.img-preview}
+Sistema operativo
+
+![PocketBase](img/widgets/logo-pocketbase.png){.img-preview}
+Base de datos
+:::
+
+````markdown
+::: grid
+![Debian](img/widgets/logo-debian.png){.img-preview}
+Sistema operativo
+
+![PocketBase](img/widgets/logo-pocketbase.png){.img-preview}
+Base de datos
+:::
+````
+
+> [!tip]
+>
+> Se pueden seguir usando las clases `{.img-preview}` y `{.rounded}` como en cualquier imagen de markdown.
+
+### Esquinas redondeadas (`rounded`)
+
+Con `rounded` (solo para este widget), todas las imágenes llevan las esquinas redondeadas, como con `{.rounded-4}`.
+
+::: grid rounded
+![Debian](img/widgets/logo-debian.png)
+![PocketBase](img/widgets/logo-pocketbase.png)
+:::
+
+````markdown
+::: grid rounded
+![Debian](img/widgets/logo-debian.png)
+![PocketBase](img/widgets/logo-pocketbase.png)
+:::
+````
+
+### Con modificadores
+
+::: grid full filled bordered light rounded
+![Debian](img/widgets/logo-debian.png)
+Sistema operativo
+
+![PocketBase](img/widgets/logo-pocketbase.png)
+Base de datos
+:::
+
+````markdown
+::: grid full filled bordered light rounded
+![Debian](img/widgets/logo-debian.png)
+Sistema operativo
+
+![PocketBase](img/widgets/logo-pocketbase.png)
+Base de datos
+:::
+````
 
 ## Vídeo de YouTube
 
@@ -746,141 +1106,6 @@ https://www.youtube.com/watch?v=jNQXAC9IVRw
 https://www.youtube.com/watch?v=jNQXAC9IVRw
 :::
 ````
-
-## Jumbotron
-
-Un titular a lo grande, para dar la bienvenida, abrir un bloque o destacar una idea clave. La primera línea es el titular; las siguientes, el subtítulo.
-
-### Básico
-
-::: jumbotron
-¡Bienvenidos al curso!
-
-Todo lo que necesitas para empezar
-:::
-
-````markdown
-::: jumbotron
-¡Bienvenidos al curso!
-
-Todo lo que necesitas para empezar
-:::
-````
-
-### Animado (`animated`, `reverse`)
-
-Con `animated`, el titular se desplaza sin parar como un rótulo, de derecha a izquierda (con `reverse`, al revés). 
-
-Se puede arrastrar con el ratón o el dedo y mantiene inercia.
-
-::: jumbotron animated
-¡Bienvenidos al curso de Angular!
-:::
-
-````markdown
-::: jumbotron animated
-¡Bienvenidos al curso de Angular!
-:::
-````
-
-### Con modificadores
-
-::: jumbotron filled bordered success
-Ya sabes crear componentes 🎉
-:::
-
-````markdown
-::: jumbotron filled bordered success
-Ya sabes crear componentes 🎉
-:::
-````
-
-## Rejilla de imágenes
-
-Pon las imágenes una debajo de otra y el widget las reparte en una fila (tantas columnas como imágenes). El texto justo debajo de una imagen es su pie (opcional). En el móvil se ven una debajo de otra.
-
-### Básico
-
-::: grid
-![Debian](img/widgets/logo-debian.png)
-
-![PocketBase](img/widgets/logo-pocketbase.png)
-![Copilot](img/widgets/logo-copilot.png)
-
-:::
-
-````markdown
-::: grid
-![Debian](img/widgets/logo-debian.png)
-![PocketBase](img/widgets/logo-pocketbase.png)
-![Copilot](img/widgets/logo-copilot.png)
-:::
-````
-
-### Con pie
-
-> [!note]
->
-> Cada imagen se muestra a su tamaño (como mucho, el ancho de su columna): para que la fila quede pareja, usa imágenes de tamaño y proporción parecidos. Los pies salen siempre alineados a la misma altura, aunque las imágenes midan distinto.
-
-::: grid
-![Debian](img/widgets/logo-debian.png){.img-preview}
-Sistema operativo
-
-![PocketBase](img/widgets/logo-pocketbase.png){.img-preview}
-Base de datos
-:::
-
-````markdown
-::: grid
-![Debian](img/widgets/logo-debian.png){.img-preview}
-Sistema operativo
-
-![PocketBase](img/widgets/logo-pocketbase.png){.img-preview}
-Base de datos
-:::
-````
-
-> [!tip]
->
-> Se pueden seguir usando las clases `{.img-preview}` y `{.rounded}` como en cualquier imagen de markdown.
-
-### Esquinas redondeadas (`rounded`)
-
-Con `rounded` (solo para este widget), todas las imágenes llevan las esquinas redondeadas, como con `{.rounded-4}`.
-
-::: grid rounded
-![Debian](img/widgets/logo-debian.png)
-![PocketBase](img/widgets/logo-pocketbase.png)
-:::
-
-````markdown
-::: grid rounded
-![Debian](img/widgets/logo-debian.png)
-![PocketBase](img/widgets/logo-pocketbase.png)
-:::
-````
-
-### Con modificadores
-
-::: grid full filled bordered light rounded
-![Debian](img/widgets/logo-debian.png)
-Sistema operativo
-
-![PocketBase](img/widgets/logo-pocketbase.png)
-Base de datos
-:::
-
-````markdown
-::: grid full filled bordered light rounded
-![Debian](img/widgets/logo-debian.png)
-Sistema operativo
-
-![PocketBase](img/widgets/logo-pocketbase.png)
-Base de datos
-:::
-````
-
 
 ## Botón
 
@@ -1064,5 +1289,75 @@ Con `link` (solo de este widget), los botones se ven como un enlace destacado: s
 [pi-microsoft Windows](https://nodejs.org/dist/v22.12.0/node-v22.12.0-x64.msi)
 [pi-apple macOS](https://nodejs.org/dist/v22.12.0/node-v22.12.0.pkg)
 [Web oficial](https://nodejs.org/es){.danger}
+:::
+````
+
+## Terminal
+
+Un bloque de código con aspecto de ventana de terminal, para los comandos que hay que escribir. Es oscura también en los temas claros y conserva el botón de copiar.
+
+### Básico
+
+::: terminal
+```bash
+npm install
+npm start
+```
+:::
+
+````markdown
+::: terminal
+```bash
+npm install
+npm start
+```
+:::
+````
+
+### Con título
+
+La línea en negrita sale en el centro de la barra (puede llevar un icono, como en los demás widgets):
+
+::: terminal
+**pi-microsoft PowerShell**
+
+```powershell
+# Comprueba la versión de Node.js
+node --version
+```
+:::
+
+````markdown
+::: terminal
+**pi-microsoft PowerShell**
+
+```powershell
+# Comprueba la versión de Node.js
+node --version
+```
+:::
+````
+
+### Con modificadores
+
+La ventana es siempre oscura. Con un color (`success`, `info`…), el texto de la terminal sale de ese color; y con `filled` o `bordered`, se añade un marco del color alrededor de la ventana:
+
+::: terminal full filled bordered success
+**bash**
+
+```bash
+git clone https://github.com/usuario/proyecto.git
+cd proyecto
+```
+:::
+
+````markdown
+::: terminal full filled bordered success
+**bash**
+
+```bash
+git clone https://github.com/usuario/proyecto.git
+cd proyecto
+```
 :::
 ````

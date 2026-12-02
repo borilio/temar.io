@@ -117,6 +117,22 @@ También se pueden añadir imágenes especiales con preview si le añadimos la c
 > [!tip] 
 > Se pueden añadir las clases `img-inline` o `img-preview` usando la sintaxis de html `<img src='...' class='img-inline' />` o con markdown `![Alt](ruta){.img-preview}`.
 
+También se puede elegir el tamaño de una imagen con el atributo `width`, en píxeles o en porcentaje del ancho, y combinarlo con clases (aquí `rounded-4`, de Bootstrap, para redondear las esquinas):
+
+![¿Dónde está Wally?](img/wally.jpg){width=300}
+
+![¿Dónde está Wally?](img/wally.jpg){.rounded-4 width="50%"}
+
+```markdown
+![¿Dónde está Wally?](img/wally.jpg){width=300}
+
+![¿Dónde está Wally?](img/wally.jpg){.rounded-4 width="50%"}
+```
+
+> [!tip]
+>
+> No combines `img-preview` con otros atributos o clases (como `width`): al convertirse en una imagen ampliable, se pierden.
+
 # 7. Tablas
 
 | Nombre    | Lenguaje favorito | Github           |

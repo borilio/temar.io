@@ -74,6 +74,12 @@
     margin-inline: 0 auto;
 }
 
+/* center: centrado. Es lo normal en casi todos los widgets; sirve en los que van a la izquierda por defecto
+   (como la lista) */
+.markdown-body [data-widget].widget-center {
+    margin-inline: auto;
+}
+
 /* right: alineado a la derecha */
 .markdown-body [data-widget].widget-right {
     margin-inline: auto 0;
@@ -551,6 +557,251 @@
 }
 
 /* ================================
+   WIDGET - LIST (listas)
+   Una lista normal con otro tipo de número o de viñeta, del color del widget. A la izquierda por defecto:
+     ::: list check            (viñetas: circle, square, check, arrow, dash, o un emoji: ::: list 🍎)
+     - Elemento
+     :::
+     ::: list roman            (números: alpha, alpha-upper, roman, roman-upper, zero)
+     1. Elemento
+     :::
+   El estilo vale también para las listas de dentro
+   ================================ */
+
+.markdown-body [data-widget="list"] {
+    margin-block: 1rem;
+    margin-inline: 0 auto;
+}
+
+/* Sin margen sobrante dentro (con bordered o filled, el espacio interior queda igual arriba y abajo) */
+.markdown-body [data-widget="list"] > :first-child {
+    margin-top: 0;
+}
+
+.markdown-body [data-widget="list"] > :last-child {
+    margin-bottom: 0;
+}
+
+.markdown-body [data-widget="list"] li::marker {
+    color: var(--widget-color-texto);
+    font-weight: 700;
+}
+
+/* Números */
+.markdown-body [data-widget="list"].widget-alpha ol { list-style-type: lower-alpha; }
+.markdown-body [data-widget="list"].widget-alpha-upper ol { list-style-type: upper-alpha; }
+.markdown-body [data-widget="list"].widget-roman ol { list-style-type: lower-roman; }
+.markdown-body [data-widget="list"].widget-roman-upper ol { list-style-type: upper-roman; }
+.markdown-body [data-widget="list"].widget-zero ol { list-style-type: decimal-leading-zero; }
+
+/* Viñetas */
+.markdown-body [data-widget="list"].widget-circle ul { list-style-type: circle; }
+.markdown-body [data-widget="list"].widget-square ul { list-style-type: square; }
+.markdown-body [data-widget="list"].widget-check ul > li::marker { content: "✓  "; }
+.markdown-body [data-widget="list"].widget-arrow ul > li::marker { content: "→  "; }
+.markdown-body [data-widget="list"].widget-dash ul > li::marker { content: "–  "; }
+
+/* Un emoji como viñeta (::: list 🍎): widgets-markdown.ts lo deja en la variable --lista-marca.
+   Hasta tres, uno por nivel (--lista-marca-2 para las sublistas y --lista-marca-3 para las de dentro de
+   estas); si falta alguno, se usa el del nivel anterior */
+.markdown-body [data-widget="list"].widget-marca ul > li::marker {
+    content: var(--lista-marca);
+}
+
+.markdown-body [data-widget="list"].widget-marca ul ul > li::marker {
+    content: var(--lista-marca-2, var(--lista-marca));
+}
+
+.markdown-body [data-widget="list"].widget-marca ul ul ul > li::marker {
+    content: var(--lista-marca-3, var(--lista-marca-2, var(--lista-marca)));
+}
+
+/* ================================
+   WIDGET - TABLE (tablas)
+   Una tabla normal de Markdown con otro aspecto: cabecera con fondo suave y texto del color del widget,
+   esquinas redondeadas y solo líneas horizontales. Modificadores propios:
+     flat (sin filas alternas), hover (resalta la fila bajo el ratón), compact (celdas más apretadas),
+     first-bold (primera columna en negrita). Con full, la tabla ocupa todo el ancho
+   ================================ */
+
+.markdown-body [data-widget="table"] {
+    margin-block: 1rem;
+    overflow-x: auto; /* en el móvil, una tabla ancha se desplaza en vez de salirse */
+    border: 1px solid color-mix(in srgb, var(--widget-color) 30%, transparent);
+    border-radius: 0.5rem;
+}
+
+.markdown-body [data-widget="table"] table {
+    display: table;
+    width: 100%;
+    margin: 0;
+    border-collapse: collapse;
+}
+
+.markdown-body [data-widget="table"] :is(th, td) {
+    border-width: 1px 0;
+    border-color: color-mix(in srgb, var(--p-text-color) 12%, transparent);
+}
+
+.markdown-body [data-widget="table"] tr:first-child th {
+    border-top: 0;
+}
+
+.markdown-body [data-widget="table"] tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.markdown-body [data-widget="table"] thead th {
+    background-color: color-mix(in srgb, var(--widget-color) 25%, transparent); /* bastante más que las filas alternas (8 %) */
+    color: var(--widget-color-texto);
+    font-weight: 700;
+}
+
+/* Filas alternas propias, con un fondo suave del color del widget (las de los temas visuales apenas se ven en
+   los claros); flat las quita. "table … tr" para pesar más que la regla de los temas
+   (.markdown-body table tr:nth-child(2n)), que se carga después */
+.markdown-body [data-widget="table"] table tr {
+    background-color: transparent;
+}
+
+.markdown-body [data-widget="table"] table tbody tr:nth-child(2n) {
+    background-color: color-mix(in srgb, var(--widget-color) 8%, transparent);
+}
+
+.markdown-body [data-widget="table"].widget-flat table tbody tr:nth-child(2n) {
+    background-color: transparent;
+}
+
+.markdown-body [data-widget="table"].widget-hover table tbody tr {
+    transition: background-color 0.15s;
+}
+
+.markdown-body [data-widget="table"].widget-hover table tbody tr:hover {
+    background-color: color-mix(in srgb, var(--widget-color) 16%, transparent);
+}
+
+.markdown-body [data-widget="table"].widget-compact :is(th, td) {
+    padding: 0.25rem 0.6rem;
+}
+
+.markdown-body [data-widget="table"].widget-first-bold tbody td:first-child {
+    font-weight: 700;
+}
+
+/* ================================
+   WIDGET - TERMINAL
+   Un bloque de código con aspecto de ventana de terminal (oscura también en los temas claros):
+     ::: terminal
+     **PowerShell**          (título opcional, en el centro de la barra)
+
+     ```bash
+     npm install
+     ```
+     :::
+   La barra es la cabecera normal de los bloques de código (code-header) disfrazada: tres puntos de colores en
+   lugar de la etiqueta del lenguaje, y el botón de copiar a la derecha. Texto claro, sin los colores del resaltado.
+   (Algunas reglas llevan !important porque los bloques de código normales también lo usan, en contenido-md.css)
+   ================================ */
+
+/* El widget es solo el contenedor; la ventana es el bloque de código de dentro. Así, filled y bordered
+   ponen un marco alrededor (fondo suave y espacio de 1rem, de los modificadores comunes) sin tocar la ventana */
+.markdown-body [data-widget="terminal"] {
+    --terminal-barra: 2.5rem;
+    --terminal-marco-y: 0px; /* espacio entre el borde del widget y la ventana (arriba y abajo) */
+    --terminal-marco-x: 0px; /* (a los lados) */
+    position: relative;
+    min-width: min(36rem, 100%);
+    margin-block: 1rem;
+}
+
+.markdown-body [data-widget="terminal"]:is(.widget-filled, .widget-bordered) {
+    --terminal-marco-y: 1.5rem;
+    --terminal-marco-x: 1rem;
+    padding: var(--terminal-marco-y) var(--terminal-marco-x);
+    border-radius: 0.75rem;
+}
+
+/* El título, en el centro de la barra */
+.markdown-body [data-widget="terminal"] > .widget-titulo {
+    position: absolute;
+    inset: var(--terminal-marco-y) var(--terminal-marco-x) auto;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--terminal-barra);
+    margin: 0;
+    color: #a9a9b4;
+    font-size: 0.85rem;
+    pointer-events: none;
+}
+
+/* La ventana */
+.markdown-body [data-widget="terminal"] .code-block-wrapper {
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid #2c2c33 !important;
+    border-radius: 0.6rem;
+    background-color: #141418;
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.3);
+}
+
+/* La barra: tres puntos a la izquierda y el botón de copiar a la derecha (sin la etiqueta del lenguaje) */
+.markdown-body [data-widget="terminal"] .code-header-shell {
+    height: var(--terminal-barra);
+    padding: 0 0.75rem !important;
+    background: #25252b;
+}
+
+.markdown-body [data-widget="terminal"] .code-header-shell::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: #ff5f57;
+    box-shadow: 20px 0 #febc2e, 40px 0 #28c840;
+}
+
+.markdown-body [data-widget="terminal"] .code-header-shell p-tag {
+    display: none;
+}
+
+.markdown-body [data-widget="terminal"] .code-header-shell .p-button {
+    width: 1.9rem;
+    height: 1.9rem;
+    border-color: transparent;
+    color: #9a9aa6;
+}
+
+/* El texto: claro, sin colores del resaltado; los comentarios, más apagados */
+.markdown-body [data-widget="terminal"] pre {
+    padding: 1rem 1.25rem;
+    border-top: 0 !important;
+    background: transparent;
+}
+
+.markdown-body [data-widget="terminal"] pre code,
+.markdown-body [data-widget="terminal"] pre code span {
+    background: transparent;
+    color: #e4e4ea;
+}
+
+.markdown-body [data-widget="terminal"] pre code .hljs-comment {
+    color: #7c7c88;
+}
+
+/* Con un color (success, info…), el texto de ese color, aclarado para que se lea sobre el negro
+   (con dark no: el gris oscuro no se leería). Los comentarios, del mismo color pero más apagados */
+.markdown-body [data-widget="terminal"]:is(.widget-primary, .widget-info, .widget-success, .widget-warning, .widget-danger, .widget-light) pre code,
+.markdown-body [data-widget="terminal"]:is(.widget-primary, .widget-info, .widget-success, .widget-warning, .widget-danger, .widget-light) pre code span {
+    color: color-mix(in srgb, var(--widget-color), #fff 25%);
+}
+
+.markdown-body [data-widget="terminal"]:is(.widget-primary, .widget-info, .widget-success, .widget-warning, .widget-danger, .widget-light) pre code .hljs-comment {
+    color: color-mix(in srgb, var(--widget-color) 55%, #141418);
+}
+
+/* ================================
    WIDGET - YOUTUBE (vídeo)
    El enlace del vídeo y, si se quiere, un pie en negrita:
      ::: youtube
@@ -701,6 +952,48 @@
     margin: 1rem 0 0;
     font-size: clamp(1.1rem, 1.2vw + 0.7rem, 1.6rem);
     color: var(--p-text-muted-color);
+}
+
+/* led (solo de este widget): panel LED. Fondo casi negro con marco y una rejilla de LED apagados; las letras
+   (fuente VT323, cargada en styles.css) hechas de puntos que brillan con el color del widget. Combina con animated */
+.markdown-body [data-widget="jumbotron"].widget-led {
+    --led-punto: 5px; /* tamaño de cada LED */
+    padding: 1rem 2rem;
+    border: 3px solid #26262b;
+    border-radius: 0.75rem;
+    background-color: #0c0c0f;
+    background-image: radial-gradient(circle, rgb(255 255 255 / 0.05) 35%, transparent 40%);
+    background-size: var(--led-punto) var(--led-punto);
+    box-shadow: inset 0 0 24px rgb(0 0 0 / 0.9), 0 6px 20px rgb(0 0 0 / 0.35);
+}
+
+.markdown-body [data-widget="jumbotron"].widget-led > * {
+    font-family: 'VT323', monospace;
+    font-weight: normal;
+    letter-spacing: 0.06em;
+    color: color-mix(in srgb, var(--widget-color), #fff 25%);
+    text-shadow: 0 0 6px var(--widget-color), 0 0 16px color-mix(in srgb, var(--widget-color) 60%, transparent);
+    /* cada letra, hecha de puntos */
+    mask-image: radial-gradient(circle, #000 45%, transparent 50%);
+    mask-size: var(--led-punto) var(--led-punto);
+}
+
+.markdown-body [data-widget="jumbotron"].widget-led > :first-child {
+    font-size: clamp(4rem, 8vw + 1rem, 9rem); /* VT323 es una fuente baja: necesita más tamaño para llenar el panel */
+    line-height: 0.9;
+}
+
+.markdown-body [data-widget="jumbotron"].widget-led > :not(:first-child) {
+    opacity: 0.75;
+}
+
+/* Con animated: los puntos y, encima, el difuminado de los lados del rótulo (las dos máscaras a la vez) */
+.markdown-body [data-widget="jumbotron"].widget-led > .widget-rotulo {
+    mask-image:
+        radial-gradient(circle, #000 45%, transparent 50%),
+        linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+    mask-size: var(--led-punto) var(--led-punto), 100% 100%;
+    mask-composite: intersect;
 }
 
 /* ================================

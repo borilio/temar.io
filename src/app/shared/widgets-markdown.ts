@@ -27,7 +27,8 @@ export function widgets(md: Parser): void {
   const abiertos: string[] = []; // Widgets abiertos, para saber cómo cerrar cada uno
 
   md.use(contenedor, 'widget', {
-    validate: (parametros: string) => /^[a-z][\w-]*(\s+[\w-]+)*\s*$/i.test(parametros.trim()),
+    // El nombre del widget y sus modificadores (palabras); el widget "list" admite además un emoji como viñeta
+    validate: (parametros: string) => /^[a-z][\w-]*(\s+\S+)*\s*$/i.test(parametros.trim()),
     render: (tokens: any[], indice: number, opciones: any, entorno: any) => {
       // Cierre del widget
       if (tokens[indice].nesting !== 1) {
@@ -41,11 +42,20 @@ export function widgets(md: Parser): void {
       }
 
       // Apertura del widget
-      const [nombre, ...modificadores]: string[] = tokens[indice].info.trim().split(/\s+/);
+      const [nombre, ...partes]: string[] = tokens[indice].info.trim().split(/\s+/);
       abiertos.push(nombre);
       const escapar = md.utils.escapeHtml;
+      // Los modificadores son palabras (clases widget-<modificador>). Lo que no es una palabra (un emoji) solo vale
+      // en "list": es su viñeta (variables CSS --lista-marca, --lista-marca-2 y --lista-marca-3, que usa
+      // widgets.css). Hasta tres emojis, uno por nivel (lista, sublistas y las de dentro de estas)
+      const modificadores = partes.filter(parte => /^[\w-]+$/.test(parte));
+      const marcas = nombre === 'list' ? partes.filter(parte => !/^[\w-]+$/.test(parte)).slice(0, 3) : [];
+      if (marcas.length) modificadores.push('marca');
       const clases = modificadores.map(modificador => `widget-${modificador}`).join(' ');
-      const atributos = `data-widget="${escapar(nombre)}"${clases ? ` class="${escapar(clases)}"` : ''}`;
+      const variables = marcas.map((marca, n) =>
+        `--lista-marca${n ? `-${n + 1}` : ''}: &quot;${escapar(marca.replace(/["\\]/g, ''))} &quot;`);
+      const estilo = variables.length ? ` style="${variables.join('; ')}"` : '';
+      const atributos = `data-widget="${escapar(nombre)}"${clases ? ` class="${escapar(clases)}"` : ''}${estilo}`;
       const conTitulo = marcarTitulo(tokens, indice);
 
       if (nombre === 'details') return abrirDetails(tokens, indice, atributos, conTitulo);
