@@ -612,8 +612,21 @@ export class Contenido implements OnInit {
   /** Salta al apartado elegido y cierra el índice */
   public irAEntrada(evento: Event, entrada: EntradaIndice): void {
     evento.preventDefault(); // El enlace tiene href solo para que se vea la URL al pasar el ratón
-    this.titulosVisibles[this.entradasIndice.indexOf(entrada)]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    this.irAApartado(entrada.id);
     this.mostrarDrawer = false;
+  }
+
+  /**
+   * Baja al apartado (título) con ese id. La usan el índice y los enlaces internos del tema ([texto](#id)).
+   * En "Ver código fuente", a la línea del .md donde está ese título
+   */
+  private irAApartado(id: string): void {
+    // Los ids de los títulos van codificados (ñ, tildes… como %C3%B1): vale escribir el enlace con o sin codificar
+    let codificado = id;
+    try { codificado = encodeURIComponent(decodeURIComponent(id)); } catch { /* un % suelto: se busca tal cual */ }
+    const titulo = document.getElementById(id) ?? document.getElementById(codificado);
+    const destino = this.verCodigoFuente ? this.lineaCodigo(titulo?.dataset['linea']) : titulo;
+    destino?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   /** Intro en el buscador: salta al resultado elegido con ↑ ↓ (si no se ha movido, al primero) */
@@ -737,7 +750,15 @@ export class Contenido implements OnInit {
   @HostListener('click', ['$event'])
   alPulsarWidget(evento: MouseEvent): void {
     const objetivo = evento.target as HTMLElement;
-    if (objetivo.closest('a')) return; // los enlaces, a lo suyo
+
+    // Enlace interno del tema ([texto](#apartado)): baja al apartado. Si no, el navegador iría a la portada
+    const interno = objetivo.closest<HTMLAnchorElement>('.markdown-body a[href^="#"]');
+    if (interno) {
+      evento.preventDefault();
+      this.irAApartado(interno.getAttribute('href')!.slice(1));
+      return;
+    }
+    if (objetivo.closest('a')) return; // los demás enlaces, a lo suyo
     this.cambiarPestana(objetivo);
     this.alternarTarea(objetivo);
   }
