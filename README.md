@@ -190,6 +190,33 @@ Así, el repo del curso solo guarda contenido, y la app se coge de aquí al cons
 
 ## 5. Modificar la app
 
+### Estructura de carpetas
+
+```text
+temar.io/
+├── contenido/              ← enlace al curso enchufado (no está en git)
+├── contenido-demo/         ← curso demo
+├── docs/                   ← guía de cursos e imágenes del README
+├── scripts/                ← curso, comprimir y listado de cursos
+├── src/
+│   ├── app/
+│   │   ├── components/
+│   │   │   ├── layout/     ← barra, pie, configuración…
+│   │   │   └── pages/      ← índice, tema, acerca de, QR…
+│   │   ├── guards/         ← caducidad
+│   │   ├── models/         ← forma de config.json y temario.json
+│   │   ├── services/       ← configuración, temario, Markdown…
+│   │   ├── shared/         ← temas visuales, presets, widgets…
+│   │   ├── app.config.ts   ← arranque (preset de color)
+│   │   └── app.routes.ts   ← rutas
+│   ├── assets/
+│   │   ├── img/            ← imágenes de la app
+│   │   └── themes/         ← CSS de los temas visuales
+│   └── styles.css          ← estilos globales
+├── angular.json            ← build
+└── netlify.toml            ← despliegue del demo
+```
+
 ### Dónde está cada cosa
 
 | Qué | Dónde |
@@ -237,8 +264,51 @@ Si quieres un CSS que no está en esas carpetas:
 
 ### Añadir un preset de color
 
-1. En `src/app/shared/presets-aura/preset-colores.ts`, crea el preset con `definePreset(Aura, …)` y su escala de colores (50 a 950; el 500 es el principal). Una IA te genera la escala a partir de un color.
-2. Añádelo al objeto `PRESETS`, al final del mismo archivo. Ya se puede usar en el `preset` del `config.json`.
+Un preset es el color principal de la app (barra, botones, cabecera de los temas, widgets…). Cada curso elige uno en su `config.json` (`"preset": "MiPresetTeal"`). Ya hay bastantes a elegien `src/app/shared/presets-aura/preset-colores.ts`; para crear otro:
+
+1. **Crea el preset** en ese archivo, con `definePreset(Aura, …)`. Es una escala de 11 tonos del mismo color, del 50 (muy claro) al 950 (muy oscuro); el **500 es el color principal**:
+
+   ```typescript
+   export const MiPresetTurquesa = definePreset(Aura, {
+       semantic: {
+           primary: {
+               50: '#e0fcf9',   // muy claro
+               100: '#b3f7ef',
+               200: '#80f2e5',
+               300: '#4deedb',
+               400: '#1ae9d1',
+               500: '#00cfb7',  // color principal
+               600: '#00a393',
+               700: '#00776f',
+               800: '#004b4b',
+               900: '#002f2f',
+               950: '#001a1a'   // muy oscuro
+           }
+       }
+   });
+   ```
+
+   Lo más cómodo: elige el color del 500 y pide a una IA que te genere la escala completa con este formato.
+
+2. **Añádelo al objeto `PRESETS`**, al final del mismo archivo. La app solo conoce los presets que están aquí:
+
+   ```typescript
+   export const PRESETS = {
+     MiPresetLight,
+     MiPresetBlue,
+     // …
+     MiPresetNeon,
+     MiPresetTurquesa   // ← el nuevo
+   };
+   ```
+
+3. **Úsalo en el `config.json`** del curso que quieras:
+
+   ```json
+   "preset": "MiPresetTurquesa"
+   ```
+
+   No hay que tocar nada más: `src/app/app.config.ts` carga el preset que diga el `config.json` (y si el nombre no existe en `PRESETS`, usa `MiPresetIndigo`).
 
 ### Crear un widget nuevo
 

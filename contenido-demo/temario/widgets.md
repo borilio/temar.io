@@ -87,7 +87,7 @@ En el siguiente ejemplo, usamos `tabs` y dentro `button` , pues `::::` para las 
 ::::
 
 `````markdown
-:::: tabs
+:::: tabs full filled
 
 **Windows**
 ::: button
