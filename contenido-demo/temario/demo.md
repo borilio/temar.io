@@ -1,20 +1,22 @@
 [TOC]
 
-# Ejemplo de Markdown completo
-
 ¡Aquí tienes un pequeño “cóctel” con todo lo básico y avanzado que puedes usar en Markdown! Puedes copiar este trozo y probarlo donde quieras.
 
----
+# 1. Encabezados
 
-## 1. Encabezados
+<h1>Título principal</h1>
+<h2>Subtítulo</h2>
+<h3>Tercer nivel</h3>
 
+```markdown
 # Título principal
 ## Subtítulo
 ### Tercer nivel
+```
 
----
+Los ejemplos de arriba están escritos en HTML para que no salgan en el índice del tema; en un tema normal se escriben con `#`, como en el código.
 
-## 2. Listas
+# 2. Listas
 
 - Fruta
     - Manzana
@@ -26,9 +28,7 @@
 1. Primer paso
 2. Segundo paso
 
----
-
-## 3. Texto en negrita y cursiva
+# 3. Texto en negrita y cursiva
 
 **Este texto está en negrita**
 
@@ -36,17 +36,26 @@
 
 ***Negrita y cursiva a la vez***
 
----
+~~Este texto está tachado~~
 
-## 4. Citas
+Para saltar de línea dentro del mismo párrafo, se termina la línea con `\` (o con dos espacios):
+
+Primera línea del párrafo\
+segunda línea del mismo párrafo
+
+```markdown
+Primera línea del párrafo\
+segunda línea del mismo párrafo
+```
+
+# 4. Citas
 
 > Esto es una cita bonita estándar.  
 > —Markdown Lover
 
 > [!important]
 >
-> Cita de tipo important, con un trozo de código en línea. 
-> Si ejecuta `npm install -g json-server` sin indicar la versión concreta, pero no tendrás la opción de retraso.
+> Cita de tipo important, con un trozo de código en línea: `npm install`.
 
 > [!note]
 > En esta cita también aprovechamos a meter un kbd. Pulsa <kbd>Intro</kbd> para probarlo.
@@ -58,21 +67,46 @@
 > Cita de tipo warning
 
 > [!caution]
-> Cita de tipo warning
+> Cita de tipo caution
 
+Cada tipo de cita lleva su título por defecto (Nota, Consejo, Importante, Aviso, Precaución). Para poner otro, se escribe detrás del tipo: cambia el texto, pero se mantienen el color y el icono.
 
----
+> [!tip] Sugerencia
+> Esta cita es de tipo tip, pero con su propio título.
 
-## 5. Enlaces y referencia rápida
+```markdown
+> [!tip] Sugerencia
+> Esta cita es de tipo tip, pero con su propio título.
+```
 
-Puedes visitar [Google](https://www.google.com) o hacer una referencia a [Section 1](#encabezados).
+# 5. Enlaces y referencia rápida
 
----
+Puedes visitar [Google](https://www.google.com) o enlazar a otro apartado de este mismo tema, como [1. Encabezados](#1.-encabezados).
 
-## 6. Imágenes
+Una dirección suelta se convierte sola en enlace, y también si va entre `< >`:
 
-Todas las imágenes se ven por defecto en bloque y centradas verticalmente como la siguiente:
-![Logo Markdown](https://markdown-here.com/img/icon256.png "Ejemplo de imagen")
+Documentación de Angular: https://angular.dev y de PrimeNG: <https://primeng.org>
+
+```markdown
+Documentación de Angular: https://angular.dev y de PrimeNG: <https://primeng.org>
+```
+
+Con los enlaces de referencia, la dirección se escribe aparte (en cualquier sitio del `.md`) y se usa con un nombre corto. Es cómodo si una URL larga se repite:
+
+Consulta la [guía de Angular][angular] o el [tutorial][angular].
+
+[angular]: https://angular.dev/tutorials
+
+```markdown
+Consulta la [guía de Angular][angular] o el [tutorial][angular].
+
+[angular]: https://angular.dev/tutorials
+```
+
+# 6. Imágenes
+
+Todas las imágenes se ven por defecto en bloque y centradas horizontalmente como la siguiente:
+![Logo Markdown](img/demo/logo-markdown.png "Ejemplo de imagen")
 
 Y así es como se vería una imagen en línea con el texto, por ejemplo para indicar una barra de zoom que se ve así ![Otra imagen](img/01 - word/barra_zoom.gif){.img-inline} entre otro texto que le siga al párrafo.
 
@@ -83,10 +117,7 @@ También se pueden añadir imágenes especiales con preview si le añadimos la c
 > [!tip] 
 > Se pueden añadir las clases `img-inline` o `img-preview` usando la sintaxis de html `<img src='...' class='img-inline' />` o con markdown `![Alt](ruta){.img-preview}`.
 
-
----
-
-## 7. Tablas
+# 7. Tablas
 
 | Nombre    | Lenguaje favorito | Github           |
 |-----------|------------------|------------------|
@@ -94,9 +125,7 @@ También se pueden añadir imágenes especiales con preview si le añadimos la c
 | Bob       | Python           | [@bobdev](https://github.com/bobdev)     |
 | Claudia   | Go               | [@godev](https://github.com/godev)       |
 
----
-
-## 8. Código
+# 8. Código
 
 Veamos bloques de código:
 
@@ -115,26 +144,12 @@ async convertirMarkdownHTML(url: string): Promise<string> {
 
 ```json
 {
-    "preset": "MiPresetTeal",
-    "defaultThemeId": "github-light",
-    "footer": {
-        "copyright": "Temar.io by ExprimeAndroid",
-        "logos": [
-            {
-                "img": "img/logo1.png",
-                "link": "http://www.enlace1.com",
-                "alt": "Logo1"
-            }
-        ]
-    },
-    "themes": [
-        {
-            "id": "github-light",
-            "name": "GitHub Claro",
-            "baseMode": "light",
-            "markdownThemeFile": "github-markdown-light.css",
-            "highlightThemeFile": "github.css"
-        }
+    "curso": "Programación web",
+    "horas": 60,
+    "presencial": true,
+    "temas": [
+        { "id": 1, "titulo": "HTML" },
+        { "id": 2, "titulo": "CSS" }
     ]
 }
 ```
@@ -143,11 +158,11 @@ async convertirMarkdownHTML(url: string): Promise<string> {
 SELECT * FROM clientes WHERE nombre='Pepe';
 ```
 
-Y también veamos como se ve el código en línea, por ejemplo `System.out.println(“Hola Mundo!!!”);`. Se ve distinto que `int a=5;`.
+Y también veamos como se ve el código en línea, por ejemplo `System.out.println("Hola Mundo!!!");`. Se ve distinto que `int a=5;`.
 
-## 9. Fórmulas
+# 9. Fórmulas
 
-Los trozos de fórmulas usando la sintáxis Latex. Tanto en bloques de código como en línea.
+Los trozos de fórmulas usando la sintaxis LaTeX. Tanto en bloques de código como en línea.
 
 Por ejemplo, una función en matemáticas, se puede definir así:
 $$
@@ -155,60 +170,49 @@ f(x) = x + 1
 $$
 Estamos indicando que la función recibe un valor $x$, y retorna dicho valor sumándole un $1$.
 
-> [!IMPORTANT]
->
-> Hay que tener claro que todavía no estamos usando la función ni ejecutándola, tan solo estamos **definiendo su comportamiento**, los valores que debe recibir y retornar (si es que los recibe o retorna).
+Así se escribe en el `.md`: entre `$$` (en su propia línea) para una fórmula en bloque, y entre `$` para una en línea:
 
-## 10. Tareas/todo
+```markdown
+$$
+f(x) = x + 1
+$$
+Estamos indicando que la función recibe un valor $x$, y retorna dicho valor sumándole un $1$.
+```
 
-- [x] Escribir ejemplo
-- [ ] Probar en visor Markdown
-- [ ] Compartir con amigos
+# 10. HTML con estilos propios
 
----
-
-## 11. Bloques personalizados con html y css
-
-Bloques listos para usar en Markdown con HTML embebido, usando colores contextuales y texto con contraste adecuado.
-
-
-<div style="padding: 1rem; background-color: #d1ecf1; border: 1px solid #bee5eb; border-radius: 4px; color: #0b3e48; margin: 1rem 0;">
-💡 <span style="font-weight: bold; color: #0b3e48;">Info:</span> Este es un bloque de tipo `info`. Puedes usarlo para lo que necesites.
-</div>
-
-
-<div style="padding: 1rem; background-color: #fff3cd; border: 1px solid #ffeeba; border-radius: 4px; color: #7b5e00; margin: 1rem 0;">
-⚠️ <span style="font-weight: bold; color: #7b5e00;">Aviso:</span> Este es un bloque de tipo `warning`. Puedes usarlo para lo que necesites.
-</div>
-
-<div style="padding: 1rem; background-color: #f8d7da; border: 1px solid #f5c6cb; border-radius: 4px; color: #721c24; margin: 1rem 0;">
-🚨 <span style="font-weight: bold; color: #721c24;">Importante:</span> Este es un bloque de tipo `danger`. Puedes usarlo para lo que necesites.
-</div>
-
-<div style="padding: 1rem; background-color: #d4edda; border: 1px solid #c3e6cb; border-radius: 4px; color: #155724; margin: 1rem 0;">
-✅ <span style="font-weight: bold; color: #155724;">Correcto:</span> Este es un bloque de tipo `success`. Puedes usarlo para lo que necesites.
-</div>
-
-<div style="padding: 1rem; background-color: #e2e3e5; border: 1px solid #d6d8db; border-radius: 4px; color: #2f3133; margin: 1rem 0;">
-ℹ️ <span style="font-weight: bold; color: #2f3133;">Nota:</span> Este es un bloque de tipo `secondary`. Puedes usarlo para lo que necesites.
-</div>
-
-<div style="padding: 1rem; background-color: #fefefe; border: 1px solid #fdfdfe; border-radius: 4px; color: #818182; margin: 1rem 0;">
-🌕 <span style="font-weight: bold; color: #818182;">Claro:</span> Este es un bloque de tipo `light`. Puedes usarlo para lo que necesites.
-</div>
-
-<div style="padding: 1rem; background-color: #d6d8d9; border: 1px solid #c6c8ca; border-radius: 4px; color: #1b1e21; margin: 1rem 0;">
-🌑 <span style="font-weight: bold; color: #1b1e21;">Oscuro:</span> Este es un bloque de tipo `dark`. Puedes usarlo para lo que necesites.
-</div>
+En un `.md` también se puede escribir HTML con su propio CSS, por ejemplo un cuadro de aviso:
 
 <div style="padding: 1rem; background-color: #ede3f7; border: 1px solid #d6c3f1; border-radius: 4px; color: #5b2a86; margin: 1rem 0;">
-🟣 <span style="font-weight: bold; color: #5b2a86;">Morado:</span> Este es un bloque de tipo `purple`. Puedes usarlo para lo que necesites.
+🟣 <b>Nota:</b> Este cuadro está hecho con un <code>div</code> y estilos propios.
 </div>
-
-He dejado solo los bloques divs, para comprobar como se renderiza un divs con css propio, y un ejemplo del código.
 
 ```html
 <div style="padding: 1rem; background-color: #ede3f7; border: 1px solid #d6c3f1; border-radius: 4px; color: #5b2a86; margin: 1rem 0;">
-🟣 <span style="font-weight: bold; color: #5b2a86;">Morado:</span> Este es un bloque de tipo `purple`. Puedes usarlo para lo que necesites.
+🟣 <b>Nota:</b> Este cuadro está hecho con un <code>div</code> y estilos propios.
 </div>
 ```
+
+> [!tip]
+>
+> Para este tipo de cuadros es mejor usar los widgets (por ejemplo `::: alert`, ver el tema **Widgets**): se escriben en Markdown, se adaptan a los colores del curso y al tema claro u oscuro, y dentro admiten Markdown normal (dentro de un bloque HTML, no).
+
+# 11. Atributos
+
+Con `{…}` al final de un elemento se le añaden atributos HTML. Por ejemplo, una clase de Bootstrap para centrar un párrafo, o que un enlace se abra en otra pestaña:
+
+Este párrafo está centrado y en gris.
+{.text-center .text-secondary}
+
+Este [enlace se abre en otra pestaña](https://angular.dev){target="_blank"}.
+
+```markdown
+Este párrafo está centrado y en gris.
+{.text-center .text-secondary}
+
+Este [enlace se abre en otra pestaña](https://angular.dev){target="_blank"}.
+```
+
+> [!warning]
+>
+> No pongas un id propio a un título (`# Apartado {#mi-id}`): el índice del tema sigue usando el id automático y ese apartado desaparecería de él.

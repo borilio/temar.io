@@ -31,30 +31,44 @@
         "texto": "Aquí se mostrarán todos los enlaces externos que usaremos durante el curso, tales como ejercicios, calendarios, plataforma educativa, plataforma de mensajería, etc.",
         "enlaces": [
             {
-                "icon": "pi pi-folder-open",
-                "desc": "Ejercicios resueltos",
-                "descLarga": "Carpeta en mega con todos los ejercicios realizados en directo durante el curso",
-                "href": "https://docs.google.com/document/d/1jPZfcXDulo9aGIQiA5WFM3Kk-hXhe5qtO1H-zMJSVfU/edit?tab=t.0"
+                "icon": "pi pi-globe",
+                "desc": "Enlace básico (solo icono, texto y dirección)",
+                "href": "https://www.google.com/"
             },
             {
-                "icon": "pi pi-folder-open",
-                "desc": "Ejercicios resueltos (con botón personalizado)",
-                "descLarga": "Carpeta externa con todos los ejercicios realizados en directo durante el curso",
-                "botonText": "Abrir en Google Docs",
-                "botonIcon": "pi pi-folder-open",
-                "href": "https://docs.google.com/document/d/1jPZfcXDulo9aGIQiA5WFM3Kk-hXhe5qtO1H-zMJSVfU/edit?tab=t.0"
-            },
-            {
-                "icon": "pi pi-discord",
-                "desc": "Acceso al servidor de Discord",
+                "icon": "pi pi-comment",
+                "desc": "Enlace con tooltip",
+                "descLarga": "Este texto sale al dejar el ratón encima del enlace (descLarga)",
                 "href": "https://discord.com/"
             },
             {
+                "icon": "pi pi-folder-open",
+                "desc": "Enlace con botón personalizado",
+                "descLarga": "El botón lleva su propio texto (botonText) e icono (botonIcon)",
+                "botonText": "Abrir en Drive",
+                "botonIcon": "pi pi-folder-open",
+                "href": "https://drive.google.com/"
+            },
+            {
+                "icon": "pi pi-envelope",
+                "desc": "Correo del profesor",
+                "descLarga": "Con mailto: se abre el programa de correo para escribir",
+                "botonText": "Escribir",
+                "botonIcon": "pi pi-envelope",
+                "href": "mailto:profesor@ejemplo.com"
+            },
+            {
                 "icon": "pi pi-ban",
-                "desc": "Ejemplo de enlace deshabilitado",
-                "descLarga": "Un enlace externo se mostrará deshabilitado cuando su href esté vacío o esté explícitamente deshabilitado",
-                "href": "https://discord.com/",
+                "desc": "Enlace deshabilitado (disabled: true)",
+                "descLarga": "Tiene dirección, pero está deshabilitado a mano",
+                "href": "https://www.google.com/",
                 "disabled": true
+            },
+            {
+                "icon": "pi pi-clock",
+                "desc": "Enlace sin dirección (href vacío)",
+                "descLarga": "Sin dirección también sale deshabilitado: útil para algo que se publicará más adelante",
+                "href": ""
             }
         ]
     },

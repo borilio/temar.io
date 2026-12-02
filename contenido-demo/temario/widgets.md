@@ -626,6 +626,10 @@ brew install node
 
 Basta con pegar el enlace del vídeo (vale cualquier forma: `watch?v=`, `youtu.be/`, `shorts/`…; si lleva tiempo, como `&t=90`, empieza ahí).
 
+> [!tip]
+>
+> El vídeo de los ejemplos es *Me at the zoo*, el primer vídeo que se subió a YouTube (abril de 2005).
+
 > [!warning]
 >
 > En el móvil, el tamaño normal, `full` y `mini` se ven casi igual: todos ocupan prácticamente el ancho de la pantalla.
@@ -633,24 +637,24 @@ Basta con pegar el enlace del vídeo (vale cualquier forma: `watch?v=`, `youtu.b
 ### Básico
 
 ::: youtube
-https://www.youtube.com/watch?v=h8crDF7az_c
+https://www.youtube.com/watch?v=jNQXAC9IVRw
 :::
 
 ````markdown
 ::: youtube
-https://www.youtube.com/watch?v=h8crDF7az_c
+https://www.youtube.com/watch?v=jNQXAC9IVRw
 :::
 ````
 
 ### Todo el ancho
 
 ::: youtube full
-https://www.youtube.com/watch?v=h8crDF7az_c
+https://www.youtube.com/watch?v=jNQXAC9IVRw
 :::
 
 ````markdown
 ::: youtube full
-https://www.youtube.com/watch?v=h8crDF7az_c
+https://www.youtube.com/watch?v=jNQXAC9IVRw
 :::
 ````
 
@@ -661,11 +665,11 @@ Una línea en negrita hace de título: si va **antes** del enlace, sale **arriba
 ::: youtube
 **Título arriba**
 
-https://www.youtube.com/watch?v=h8crDF7az_c
+https://www.youtube.com/watch?v=jNQXAC9IVRw
 :::
 
 ::: youtube
-https://www.youtube.com/watch?v=h8crDF7az_c
+https://www.youtube.com/watch?v=jNQXAC9IVRw
 
 **Título abajo**
 :::
@@ -674,11 +678,11 @@ https://www.youtube.com/watch?v=h8crDF7az_c
 ::: youtube
 **Título arriba**
 
-https://www.youtube.com/watch?v=h8crDF7az_c
+https://www.youtube.com/watch?v=jNQXAC9IVRw
 :::
 
 ::: youtube
-https://www.youtube.com/watch?v=h8crDF7az_c
+https://www.youtube.com/watch?v=jNQXAC9IVRw
 
 **Título abajo**
 :::
@@ -689,38 +693,38 @@ https://www.youtube.com/watch?v=h8crDF7az_c
 Con `mini`, el vídeo sale en una ventana pequeña; con `inline`, varios en fila.
 
 ::: youtube mini inline success
-https://www.youtube.com/watch?v=h8crDF7az_c
+https://www.youtube.com/watch?v=jNQXAC9IVRw
 
 **Parte 1**
 :::
 
 ::: youtube mini inline warning
-https://www.youtube.com/watch?v=h8crDF7az_c
+https://www.youtube.com/watch?v=jNQXAC9IVRw
 
 **Parte 2**
 :::
 
 ::: youtube mini inline danger
-https://www.youtube.com/watch?v=h8crDF7az_c
+https://www.youtube.com/watch?v=jNQXAC9IVRw
 
 **Parte 3**
 :::
 
 ````markdown
 ::: youtube mini inline success
-https://www.youtube.com/watch?v=h8crDF7az_c
+https://www.youtube.com/watch?v=jNQXAC9IVRw
 
 **Parte 1**
 :::
 
 ::: youtube mini inline warning
-https://www.youtube.com/watch?v=h8crDF7az_c
+https://www.youtube.com/watch?v=jNQXAC9IVRw
 
 **Parte 2**
 :::
 
 ::: youtube mini inline danger
-https://www.youtube.com/watch?v=h8crDF7az_c
+https://www.youtube.com/watch?v=jNQXAC9IVRw
 
 **Parte 3**
 :::
@@ -732,14 +736,14 @@ https://www.youtube.com/watch?v=h8crDF7az_c
 ::: youtube left success
 **Vídeo alineado a la izquierda**
 
-https://www.youtube.com/watch?v=h8crDF7az_c
+https://www.youtube.com/watch?v=jNQXAC9IVRw
 :::
 
 ````markdown
 ::: youtube left success
 **Vídeo alineado a la izquierda**
 
-https://www.youtube.com/watch?v=h8crDF7az_c
+https://www.youtube.com/watch?v=jNQXAC9IVRw
 :::
 ````
 
@@ -801,7 +805,7 @@ Pon las imágenes una debajo de otra y el widget las reparte en una fila (tantas
 ![Debian](img/widgets/logo-debian.png)
 
 ![PocketBase](img/widgets/logo-pocketbase.png)
-![Copilot](img/ia/logo-copilot.png)
+![Copilot](img/widgets/logo-copilot.png)
 
 :::
 
@@ -809,7 +813,7 @@ Pon las imágenes una debajo de otra y el widget las reparte en una fila (tantas
 ::: grid
 ![Debian](img/widgets/logo-debian.png)
 ![PocketBase](img/widgets/logo-pocketbase.png)
-![Copilot](img/ia/logo-copilot.png)
+![Copilot](img/widgets/logo-copilot.png)
 :::
 ````
 
