@@ -47,8 +47,50 @@
             ]
         },
         {
-            "id": "botones",
+            "id": "documentacion",
             "orden": 2,
+            "titulo": "Documentación",
+            "mostrarTitulo": true,
+            "descripcion": "Documentación oficial de Temar.io.",
+            "emoji": "📖",
+            "icon": "pi pi-question-circle",
+            "img": "",
+            "expandible": true,
+            "contraido": false,
+            "habilitado": true,
+            "temas": [
+                {
+                    "id": "readme-app",
+                    "orden": 1,
+                    "titulo": "README de la app",
+                    "descripcion": "Instalar la app, scripts, versiones y cómo modificarla (en GitHub)",
+                    "archivoMd": "readme-app.md",
+                    "img": "",
+                    "emoji": "",
+                    "icon": "pi pi-github",
+                    "severity": "success",
+                    "outlined": false,
+                    "habilitado": true
+                },
+                {
+                    "id": "crear-un-curso",
+                    "orden": 2,
+                    "titulo": "Crear un curso",
+                    "descripcion": "Guía para crear, probar y publicar un curso nuevo",
+                    "archivoMd": "crear-un-curso.md",
+                    "img": "",
+                    "emoji": "",
+                    "icon": "pi pi-graduation-cap",
+                    "severity": "success",
+                    "outlined": false,
+                    "habilitado": true
+                }
+            ],
+            "color": "color-mix(in srgb, #22c55e 12%, transparent)"
+        },
+        {
+            "id": "botones",
+            "orden": 3,
             "titulo": "Botones del índice",
             "mostrarTitulo": true,
             "descripcion": "Los tres tipos de botón de un tema: con imagen, con emoji o con icono. Están en construcción: solo sirven para verlos.",
@@ -106,7 +148,7 @@
         },
         {
             "id": "colores",
-            "orden": 3,
+            "orden": 4,
             "titulo": "Colores de los botones",
             "mostrarTitulo": true,
             "descripcion": "Los colores de los botones (severity), aquí solo con borde (outlined: true). Están en construcción: solo sirven para verlos.",
@@ -234,7 +276,7 @@
         },
         {
             "id": "bloque-construccion",
-            "orden": 4,
+            "orden": 5,
             "titulo": "Bloque en construcción",
             "mostrarTitulo": true,
             "descripcion": "Bloque con enConstruccion: sus temas lo heredan sin ponerlo en cada uno.",
@@ -277,7 +319,7 @@
         },
         {
             "id": "bloque-deshabilitado",
-            "orden": 5,
+            "orden": 6,
             "titulo": "Bloque deshabilitado",
             "mostrarTitulo": true,
             "descripcion": "Bloque con habilitado: false: todos sus temas salen desactivados.",

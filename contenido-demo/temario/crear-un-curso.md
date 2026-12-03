@@ -1,0 +1,448 @@
+[TOC]
+
+# Crear un curso para Temar.io
+
+Un curso es **solo contenido** (JSON, Markdown e imágenes) en su propio repo. La app `temar.io` es común a todos: se le "enchufa" un curso y lo muestra.
+
+Se parte siempre de la **plantilla** (`cursos/plantilla`): un curso vacío con todos los archivos que hacen falta y los JSON con **todos los atributos posibles**.
+
+---
+
+## 1. Crear el curso
+
+1. Copia la carpeta `cursos/plantilla` entera dentro de `cursos/`, con el nombre del curso nuevo en minúsculas y sin espacios ni tildes. Por ejemplo, `cursos/mi-curso`.
+2. Edita `json/config.json`. Como mínimo, cambia `nombreCurso`, `preset` y `caducidad` (apartado 5).
+3. Edita `json/temario.json` con el título del curso, los bloques y los temas (apartado 6).
+4. Crea los `.md` de los temas en `temario/` (apartado 4).
+5. Sustituye los logos de prueba de `img/` por los del curso, o deja `logos` vacío.
+6. Reescribe el `README.md` con lo propio del curso.
+
+## 2. Probarlo en local
+
+Desde la carpeta de la app (`temar.io/`):
+
+```bash
+npm run curso mi-curso    # enchufa el curso (se queda guardado)
+npm start                 # arranca la app con el curso enchufado
+```
+
+- `npm run curso` sin nada abre el menú con todos los cursos (↑ ↓ e Intro).
+- Se puede cambiar de curso con la app arrancada, sin reiniciar `npm start`.
+- **Al guardar un `.md`** (por ejemplo, desde Typora), la página se recarga sola y vuelve al mismo sitio del tema. Pulsar F5 también vuelve al mismo sitio.
+- **Mientras editas:** pon `"retardoCarga": false` en el `config.json` para quitar los 2 s de la pantalla de carga. Vuelve a poner `retardoCarga` a `true` antes del push.
+
+## 3. Estructura de carpetas
+
+```text
+mi-curso/
+├── json/
+│   ├── config.json            ← configuración del curso
+│   └── temario.json           ← bloques y temas
+├── temario/
+│   ├── 01-primer-tema.md      ← contenidos (un archivo por tema)
+│   ├── 02-segundo-tema.md
+│   └── img/                   ← imágenes de los .md
+│       ├── 01-primer-tema/
+│       └── 02-segundo-tema/
+├── img/                       ← logos e imágenes generales (banner, logos del pie, QR...)
+├── descargas/                 ← (opcional) archivos para descargar: apartado 8
+├── netlify.toml               ← cómo construir la web en Netlify: apartado 11
+└── README.md
+```
+
+**Rutas de las imágenes:** `temario/img/` e `img/` se publican las dos en la misma ruta, `img/`:
+
+- En un `.md`, `![texto](img/02-segundo-tema/imagen.png)` apunta a `temario/img/02-segundo-tema/imagen.png`.
+- En los JSON, `"img": "img/logo1.png"` apunta a `img/logo1.png`.
+
+Guarda las imágenes de cada tema en una subcarpeta con el nombre del tema. 
+
+> [!CAUTION]
+>
+> **No repitas nombres** entre `img/` y `temario/img/`: acaban en la misma ruta y uno pisa al otro.
+
+> [!TIP]
+>
+> **Nombres de archivos y carpetas:** sin espacios ni tildes, con el formato `NN-nombre` (`01-introduccion.md`).
+
+**Typora:** configúralo para que, al pegar una imagen, la copie a `./img/${filename}`. Así queda en `temario/img/` con la ruta correcta.
+
+## 4. Escribir los temas
+
+Cada tema es un `.md` normal (Markdown con fórmulas, tablas, código...). Además:
+
+- **Índice del tema:** pon `[TOC]` al principio del `.md`. La app no lo pinta en el texto: con él construye el índice lateral (botón flotante, o `Ctrl+I`) y el índice fijo a la izquierda en pantallas anchas. Sin `[TOC]`, el tema no tiene índice.
+- **Widgets:** la app añade al Markdown sus propios widgets. La guía completa, con ejemplos y su código, es el tema "Widgets" del curso demo (`contenido-demo/temario/widgets.md`). Todo lo demás de Markdown está en el tema principal del demo (`demo.md`).
+- **Widgets automáticos:** con `widgetsAutomaticos` (apartado 5), las tablas y listas sueltas se ven con el estilo de su widget sin escribir `:::`. Para una que deba verse normal, `::: none`. Detalles en el apartado "Widgets automáticos" de `widgets.md`.
+- **Ver el `.md` en bruto ("Ver código fuente"):** con `"permitirCodigoFuente": true`, al pulsar 7 veces seguidas en el título de un tema aparece un botón `</>` abajo a la derecha. Ese botón alterna entre la vista normal y el Markdown en bruto. Sirve para enseñar en clase cómo está escrito algo.
+
+---
+
+## 5. Referencia de `config.json`
+
+El `config.json` configura **cómo se comporta y cómo se ve la app** con este curso: nombre, color, temas visuales, opciones de la ventana de configuración, logos, enlaces externos y caducidad. No dice nada del contenido.
+
+**Todos los campos son opcionales:** si falta alguno, se usa el valor por defecto. La plantilla los trae todos.
+
+```json
+{
+    "nombreCurso": "Mi curso",
+    "preset": "MiPresetTeal",
+    "defaultThemeId": "typora",
+    "temasDisponibles": ["typora", "github-light", "hud"],
+    "guardarPreferencias": false,
+    "widgetsAutomaticos": ["table", "list"],
+    "data": {
+        "copyright": "",
+        "logos": [
+            { "img": "img/logo1.png", "link": "https://www.ejemplo.com", "alt": "Logo del centro" }
+        ]
+    },
+    "enlacesExternos": {
+        "texto": "Enlaces que usaremos durante el curso.",
+        "enlaces": [
+            { "icon": "pi pi-folder-open", "desc": "Carpeta de materiales", "href": "https://www.ejemplo.com" }
+        ]
+    },
+    "caducidad": {
+        "fecha": "2027-06-30",
+        "aviso": 30,
+        "mensajeAviso": "Los contenidos de este curso se cerrarán próximamente.",
+        "mensajeCerrado": "Lo sentimos, este curso ya no está disponible."
+    }
+}
+```
+
+| Campo | Por defecto | Qué hace |
+|---|---|---|
+| `nombreCurso` | sin nombre | Nombre en la pestaña del navegador (`Temar.io - {nombreCurso}`) y en la página del QR. |
+| `preset` | `MiPresetIndigo` | Color principal de la app. Ver [presets](#presets-de-color). |
+| `defaultThemeId` | el primero de `temasDisponibles` | Tema visual con el que se abre el curso. |
+| `temasDisponibles` | todos | Ids de los temas visuales del selector, **en ese orden**. Ver [temas visuales](#temas-visuales). |
+| `mostrarLigadurasFuentes` | `true` | Ligaduras en la fuente del código (`=>` o `!=` dibujados como un solo símbolo). |
+| `devMode` | `false` | `true` muestra el panel "Labs" en la ventana de configuración, con opciones avanzadas. Con `false`, la ventana queda más sencilla (para cursos en los que esas opciones no aportan nada). |
+| `permitirCodigoFuente` | `false` | `true` permite activar "Ver código fuente" con los 7 toques (apartado 4). |
+| `guardarPreferencias` | `false` | `true` guarda en el navegador las preferencias que el usuario cambie en la ventana de configuración. Con `false`, la app arranca siempre igual (mejor en aulas con ordenadores compartidos). |
+| `retardoCarga` | `true` | Pantalla de carga de 2 s al abrir cada tema. `false` mientras se edita (apartado 2). |
+| `widgetsAutomaticos` | ninguno | Widgets que se aplican solos, sin escribir `:::`: `"table"` (todas las tablas sueltas) y `"list"` (todas las listas sueltas). Por ejemplo `["table", "list"]`. El usuario puede cambiarlo en la ventana de configuración. |
+| `data.copyright` | sin texto | Texto adicional en "Acerca de". |
+| `data.logos[]` | sin logos | Logos del pie de página. Cada uno con `img` (ruta `img/...`, 50 px de alto como máximo), `link` (se abre en otra pestaña) y `alt`. |
+| `enlacesExternos.texto` | sin texto | Introducción de la página "Enlaces". |
+| `enlacesExternos.enlaces[]` | sin enlaces | Lista de enlaces (tabla siguiente). |
+| `caducidad.fecha` | no caduca | Fecha de cierre (`AAAA-MM-DD`). Desde ese día se muestra la página de "curso cerrado". |
+| `caducidad.aviso` | `30` | Cuántos días antes del cierre empieza a salir el aviso. |
+| `caducidad.mensajeAviso` | uno genérico | Texto del aviso de cierre próximo. |
+| `caducidad.mensajeCerrado` | uno genérico | Texto de la página de curso cerrado. |
+
+Cada enlace de `enlacesExternos.enlaces[]`:
+
+| Campo | ¿Obligatorio? | Qué hace |
+|---|---|---|
+| `icon` | Sí | Icono de PrimeIcons, por ejemplo `"pi pi-envelope"`. |
+| `desc` | Sí | Texto del enlace. |
+| `href` | Sí | Dirección (`https://...`, `mailto:...` o `descargas/...`). Vacía: el enlace sale deshabilitado. |
+| `descLarga` | No | Tooltip al dejar el ratón encima. |
+| `botonText` | No | Texto del botón (por defecto, `Abrir`). |
+| `botonIcon` | No | Icono del botón (por defecto, `pi pi-external-link`). |
+| `disabled` | No | `true` muestra el enlace deshabilitado. |
+
+> [!WARNING]
+>
+> La caducidad solo se comprueba en el navegador: los `.md` siguen accesibles para quien conozca su URL.
+
+
+
+## 6. Referencia de `temario.json`
+
+El `temario.json` describe **el contenido del curso**: el título y la portada del índice, los bloques y, dentro de cada bloque, sus temas con el `.md` de cada uno. De él salen el índice, el menú "Contenidos" y la navegación anterior/siguiente.
+
+```json
+{
+    "tituloGeneral": "Mi curso",
+    "descripcion": "Texto bajo el título del índice.",
+    "bloques": [
+        {
+            "id": "basico",
+            "orden": 1,
+            "titulo": "Nivel básico",
+            "mostrarTitulo": true,
+            "descripcion": "",
+            "icon": "pi pi-book",
+            "habilitado": true,
+            "temas": [
+                {
+                    "id": "introduccion",
+                    "orden": 1,
+                    "titulo": "Introducción",
+                    "archivoMd": "01-introduccion.md",
+                    "emoji": "🚀",
+                    "habilitado": true
+                },
+                {
+                    "id": "instalacion",
+                    "orden": 2,
+                    "titulo": "Instalación",
+                    "archivoMd": "02-instalacion.md",
+                    "icon": "pi pi-download",
+                    "habilitado": true,
+                    "enConstruccion": true
+                }
+            ]
+        }
+    ]
+}
+```
+
+### Datos generales
+
+| Campo | ¿Obligatorio? | Qué hace |
+|---|---|---|
+| `tituloGeneral` | Sí | Título grande del índice. |
+| `descripcion` | No | Texto bajo el título del índice. |
+| `img` | No | Imagen (banner) del índice, por ejemplo `img/banner.png`. |
+| `mostrarBloquesEnMenu` | No | Menú "Contenidos": `true` (por defecto) agrupa los temas por bloques; `false`, todos seguidos. |
+| `bloques[]` | Sí | Lista de bloques. |
+
+### Bloques
+
+| Campo | ¿Obligatorio? | Qué hace |
+|---|---|---|
+| `id` | Sí | Identificador único del bloque. |
+| `orden` | Sí | Posición del bloque (1, 2, 3...). |
+| `titulo` | Sí | Título del bloque. |
+| `mostrarTitulo` | Sí | `false` oculta la cabecera del bloque en el índice. |
+| `descripcion` | Sí | Texto del bloque. Puede ser `""`. |
+| `emoji` | No | Emoji delante del título (si hay emoji, no se muestra el `icon`). |
+| `icon` | No | Icono de PrimeIcons delante del título y en el menú. |
+| `color` | No | Color de fondo del bloque (cualquier color CSS). |
+| `img` | No | Imagen dentro del bloque. |
+| `expandible` | No | `true` permite plegar y desplegar el bloque. |
+| `contraido` | No | `true` hace que el bloque empiece plegado. |
+| `habilitado` | **Ponlo siempre** | Ver [estados](#estados-de-temas-y-bloques). |
+| `enConstruccion` | No | Ver [estados](#estados-de-temas-y-bloques). |
+| `visible` | No | Ver [estados](#estados-de-temas-y-bloques). |
+| `temas[]` | Sí | Lista de temas del bloque. |
+
+### Temas
+
+| Campo | ¿Obligatorio? | Qué hace |
+|---|---|---|
+| `id` | Sí | Identificador único. Es la URL del tema (`/tema/{id}`): no lo cambies una vez publicado. |
+| `orden` | Sí | Posición dentro del bloque (también marca anterior/siguiente). |
+| `titulo` | Sí | Título del tema. |
+| `descripcion` | No | Descripción corta (tooltip del botón en el índice). |
+| `archivoMd` | Sí | Archivo en `temario/`, por ejemplo `01-primer-tema.md`. |
+| `img` / `emoji` / `icon` | No | Lo que se dibuja en el botón del índice. Prioridad: `img`, luego `emoji`, luego `icon`. En el menú de la cabecera se usa siempre `icon`. |
+| `severity` | No | Color del botón (por defecto, `primary`). Ver [valores](#valores-de-severity). |
+| `outlined` | No | `true` (por defecto): botón solo con borde; `false`: relleno. |
+| `habilitado` | **Ponlo siempre** | Ver [estados](#estados-de-temas-y-bloques). |
+| `enConstruccion` | No | Ver [estados](#estados-de-temas-y-bloques). |
+| `visible` | No | Ver [estados](#estados-de-temas-y-bloques). |
+
+### Estados de temas y bloques
+
+| Atributo | En el índice y el menú | Al abrirlo | Anterior/siguiente |
+|---|---|---|---|
+| `"habilitado": true` | normal | el tema | pasa por él |
+| `habilitado` ausente o `false` | desactivado (no se puede pulsar) | pantalla "🔒 no disponible" (también por URL) | lo salta |
+| `"enConstruccion": true` | se puede pulsar; etiqueta `🚧 En construcción` en el índice y `🚧` en el menú | pantalla "en construcción" | pasa por él |
+| `"visible": false` | no aparece | el tema, si se entra por URL | lo salta |
+
+- **Un tema hereda el estado de su bloque:** un bloque deshabilitado, en construcción u oculto lo es con todos sus temas.
+- **Deshabilitado gana a en construcción:** si un tema es las dos cosas, sale "no disponible".
+- **En construcción o deshabilitado, el `.md` no se descarga,** así que el archivo puede no existir todavía. Útil para enseñar el temario completo antes de escribirlo.
+- **Uso típico de `visible: false`:** un tema que solo se comparte por enlace (la solución de un ejercicio, por ejemplo).
+
+---
+
+## 7. Valores posibles
+
+> [!note]
+>
+> Las listas de presets y temas visuales pueden cambiar con el tiempo. Las que valen de verdad están en los archivos indicados bajo cada lista.
+
+### Presets de color
+
+`MiPresetLight`, `MiPresetBlue`, `MiPresetCyan`, `MiPresetNoir`, `MiPresetViolet`, `MiPresetEmerald`, `MiPresetOrange`, `MiPresetTeal`, `MiPresetSky`, `MiPresetIndigo`, `MiPresetPurple`, `MiPresetFuchsia`, `MiPresetPink`, `MiPresetRose`, `MiPresetAmber`, `MiPresetYellow`, `MiPresetWine`, `MiPresetNeon`.
+
+(Definidos en `src/app/shared/presets-aura/preset-colores.ts`).
+
+### Temas visuales
+
+| id | Nombre en el selector |
+|---|---|
+| `typora` | Oscuro |
+| `github-light` | Claro |
+| `hud` | HUD |
+| `retro` | Retro Gaming |
+| `github-dark` | GitHub Oscuro |
+| `github-sepia` | Sepia |
+
+(Definidos en `src/app/shared/temas.ts`).
+
+### Valores de `severity`
+
+`primary`, `secondary`, `success`, `info`, `warn`, `help`, `danger`, `contrast`.
+
+### Iconos
+
+PrimeIcons: <https://primeng.org/icons>. En los JSON van con el prefijo `pi`, por ejemplo `"pi pi-book"`.
+
+---
+
+## 8. Descargas
+
+Los archivos para descargar (PDF, Word, ZIP...) van en la carpeta `descargas/` del curso, y la app los publica en la ruta `descargas/`. Se enlazan siempre con una **ruta relativa** (sin dominio), para que funcione igual en local y en Netlify:
+
+- Desde el `config.json` (página "Enlaces"): `"href": "descargas/certificado.pdf"`, con `"icon": "pi pi-download"` y `"botonText": "Descargar"`.
+- Desde un `.md`: `[Descargar el certificado](descargas/certificado.pdf)`, o con el widget de botón.
+
+Si el curso no tiene descargas, borra la carpeta: la app funciona igual sin ella. Los PDF suelen abrirse en el navegador en vez de descargarse.
+
+## 9. Compartir el curso (QR)
+
+En "Acerca de", el botón **"Compartir curso"** abre una página con un QR de la dirección de la web, generado automáticamente con el color del curso.
+
+Para usar un QR propio, guárdalo como `img/qrcode.png`.
+
+> [!warning]
+>
+> Si cambia la dirección del sitio, un QR propio se queda desfasado; el generado no.
+
+---
+
+## 10. Repositorio git del curso
+
+Cada curso es **su propio repo**, separado del de la app.
+
+- **Nombre:** `curso-<carpeta>`, por ejemplo `curso-sqlite`. Opcional: en GitHub, añade al repo la etiqueta (*topic*) `temario-curso` (en el engranaje de *About*). Así, buscando `topic:temario-curso` en tus repositorios, salen todos los cursos juntos.
+- **Público o privado:** el del curso puede ser privado (Netlify lo despliega igual). Pero la web publicada sigue siendo pública: privado solo impide clonar o navegar el repo. El que tiene que ser público es `temar.io`.
+- **Comprime las imágenes antes del primer commit:** `npm run comprimir mi-curso` (desde `temar.io/`). Si se hace después, los originales se quedan para siempre en el historial.
+
+### Crearlo y subirlo desde VS Code
+
+1. En la terminal, inicializa el repo dentro de la carpeta del curso:
+
+   ```bash
+   cd cursos/mi-curso
+   git init
+   ```
+
+2. En el panel de git (`Ctrl+Shift+G`) → **Repositories**, selecciona el curso, escribe el mensaje y pulsa **Commit**.
+3. Pulsa **Publish Branch**, cambia el nombre a `curso-<carpeta>` y elige público o privado.
+4. Añade el curso a `temar.io/scripts/listado-cursos.mjs` (`{ carpeta, repo }`), para que `npm run curso` lo ofrezca en otros equipos.
+
+A partir de ahí, cada cambio es: seleccionar el repo del curso, **Commit** y **Sync Changes**.
+
+> [!warning]
+>
+> - Un push al curso **lo publica**.
+> - **No inicialices nunca un repo en la carpeta que contiene la app y los cursos**, aunque VS Code lo ofrezca: lo mezclaría todo.
+> - Antes de cada commit, mira en el panel de qué repo es, para no hacerlo en el que no es.
+
+> [!tip]
+>
+> Si el curso no aparece en *Repositories*, `.vscode/settings.json` de la carpeta padre necesita `{ "git.repositoryScanMaxDepth": 2 }`.
+
+## 11. Despliegue en Netlify
+
+### El archivo `netlify.toml`
+
+Ya viene en la plantilla y no hay que rellenar nada en el panel de Netlify. Le dice a Netlify que:
+
+1. descargue la app (`TEMARIO_REPO`) en la versión `TEMARIO_VERSION`;
+2. le enchufe este curso;
+3. la construya y publique el resultado.
+
+Normalmente solo se toca **`TEMARIO_VERSION`**, en la parte final del archivo:
+
+```toml
+[build.environment]
+  TEMARIO_REPO = "https://github.com/borilio/temar.io.git"
+  TEMARIO_VERSION = "master"     # o un tag para anclar el curso, p. ej. "v0.4.0b"
+  NODE_VERSION = "22"
+```
+
+| Valor | Para qué | Comportamiento |
+|---|---|---|
+| `"master"` | Cursos **en desarrollo** | La última versión de la app, en cada construcción. |
+| Un tag, por ejemplo `"v0.4.0b"` | Cursos **terminados** | Anclado a esa versión: los cambios de la app no le llegan hasta que cambies el tag. |
+
+El tag tiene que existir en `temar.io` (pestaña *Tags* en GitHub).
+
+### Crear el sitio
+
+1. En [app.netlify.com](https://app.netlify.com): **Add new project → Import an existing project → GitHub**.
+2. Si Netlify solo tiene permiso para algunos repos, añade el del curso (GitHub → *Settings → Applications → Netlify → Repository access*).
+3. Elige el repo `curso-<carpeta>`. Comprueba que el *publish directory* es `.temario/dist/temar.io/browser`.
+4. **Project name:** `temario-<carpeta>`; la dirección será `temario-<carpeta>.netlify.app`.
+5. Pulsa **Deploy** y espera a que el log termine en verde.
+
+Después:
+
+- Quita el botón "Powered by Netlify" en *Project configuration → General → Powered by Netlify badge*. Hay que hacerlo a mano en cada sitio.
+- Abre la web y comprueba la versión de la app en **"Acerca de"**.
+
+---
+
+## 12. Preguntas frecuentes
+
+::: details full
+**pi-question-circle Cambio un `.md` y hago push. ¿Qué pasa?**
+
+Netlify reconstruye ese curso y lo publica en un par de minutos, con la misma versión de la app.
+:::
+
+::: details full
+**pi-question-circle Actualizo la app (push a `temar.io`). ¿Se actualizan los cursos?**
+
+No: solo el demo. Los anclados a un tag no cambian nunca solos. Los de `master` cogen la app nueva en su siguiente construcción, que llega con el próximo push al curso o con *Trigger deploy* en Netlify.
+:::
+
+::: details full
+**pi-question-circle ¿Cómo paso un curso a otra versión de la app, o vuelvo atrás si algo se rompe?**
+
+Pon el tag que quieras en `TEMARIO_VERSION` y haz push. Alternativa rápida: en Netlify, *Deploys*, elige un despliegue anterior y pulsa *Publish deploy*.
+:::
+
+::: details full
+**pi-question-circle ¿Cómo pruebo la app nueva con mi curso sin publicar nada?**
+
+En local: `npm run curso <carpeta>` y `npm start` usan siempre la app de tu equipo.
+:::
+
+::: details full
+**pi-question-circle Edito un `.md` y no veo el cambio.**
+
+Comprueba que `npm start` está en marcha y que el curso enchufado es el correcto (`npm run curso` lo marca con `●`).
+:::
+
+::: details full
+**pi-question-circle He movido la carpeta o cambiado de ordenador y no funciona.**
+
+Vuelve a enchufar el curso: el enlace guarda la ruta completa.
+:::
+
+::: details full
+**pi-question-circle Mi curso no sale en `npm run curso`.**
+
+Le falta `json/config.json` o `json/temario.json`.
+:::
+
+::: details full
+**pi-question-circle El build falla en Netlify.**
+
+Mira el log. Causas típicas: un `TEMARIO_VERSION` que no existe en `temar.io` o un JSON mal escrito (una coma de más o de menos).
+:::
+
+::: details full
+**pi-question-circle La web dice "curso cerrado".**
+
+Ha pasado la `caducidad.fecha`.
+:::
+
+::: details full
+**pi-question-circle He renombrado un `.md` o una imagen y ya no sale.**
+
+Revisa también los `img` y `archivoMd` de `temario.json` y los logos de `config.json`, no solo los enlaces de los `.md`.
+:::

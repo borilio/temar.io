@@ -10,7 +10,7 @@
 Visor de temarios en Markdown. Cada curso está en su propio repo, con solo su contenido (JSON, Markdown e imágenes), y se "enchufa" en la app para mostrarlo.
 
 - Demo (este repo, con el curso `contenido-demo`): <https://temario-demo.netlify.app>
-- Cómo crear un curso: [docs/crear-un-curso.md](docs/crear-un-curso.md)
+- Cómo crear un curso: [contenido-demo/temario/crear-un-curso.md](contenido-demo/temario/crear-un-curso.md) (también en la web del demo, bloque "Documentación")
 - Widgets disponibles en los `.md`: tema "Widgets" del demo (`contenido-demo/temario/widgets.md`)
 
 ---
@@ -114,7 +114,7 @@ npm run comprimir sqlite        # el nombre de su carpeta en cursos/, una ruta o
 
 ## 3. Qué hace la app
 
-Todo esto funciona con cualquier curso enchufado. Lo que se configura por curso está en la [guía de cursos](docs/crear-un-curso.md).
+Todo esto funciona con cualquier curso enchufado. Lo que se configura por curso está en la [guía de cursos](contenido-demo/temario/crear-un-curso.md).
 
 ### Navegación
 
@@ -172,7 +172,7 @@ Cada curso está en **su propio repo** de GitHub, separado de la app, y tiene **
 2. Le enchufa el curso, igual que `npm run curso` en local.
 3. Construye la app y publica el resultado.
 
-Lo único que se suele tocar de ese archivo es `TEMARIO_VERSION` (el archivo completo está en la [guía de cursos](docs/crear-un-curso.md)):
+Lo único que se suele tocar de ese archivo es `TEMARIO_VERSION` (más detalles en la [guía de cursos](contenido-demo/temario/crear-un-curso.md)):
 
 ```toml
 [build.environment]
