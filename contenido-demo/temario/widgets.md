@@ -104,6 +104,34 @@ En el siguiente ejemplo, usamos `tabs` y dentro `button` , pues `::::` para las 
 ::::
 `````
 
+## Widgets automáticos
+
+Las tablas y las listas pueden verse con el estilo de su widget (`table` y `list`) sin escribir `:::` en el `.md`: la app las envuelve en su widget de forma implícita, sin modificadores. Se decide en dos sitios:
+
+- **El curso**, en su `config.json`: `"widgetsAutomaticos": ["table", "list"]` (las dos, una o ninguna). Si no está, ninguna.
+- **Cada usuario**, en la ventana de configuración, apartado **Widgets automáticos**. El cambio se ve al momento y solo se recuerda si el curso guarda las preferencias.
+
+Solo se envuelven las tablas y listas **sueltas**: las que ya están dentro de un widget, de una cita o de otra lista se quedan como están. Por eso:
+
+- Para dar a una tabla o lista concreta **otro aspecto**, se escribe su widget a mano con sus modificadores (`::: table flat`): lo escrito a mano manda.
+- Para que se vea **normal, sin widget**, se mete dentro de `::: none`. Vale para varias tablas y listas seguidas.
+
+::: none
+| Comando | Qué hace |
+| --- | --- |
+| `git init` | Crea un repositorio |
+| `git push` | Sube los cambios |
+:::
+
+````markdown
+::: none
+| Comando | Qué hace |
+| --- | --- |
+| `git init` | Crea un repositorio |
+| `git push` | Sube los cambios |
+:::
+````
+
 # Crear un widget nuevo
 
 Un widget nuevo solo necesita su CSS en el archivo `widgets.css` de la app (`src/app/components/pages/contenido/widgets.css`). 
@@ -330,6 +358,8 @@ Ya sabes crear componentes 🎉
 ## Lista
 
 Una lista normal con otro tipo de viñeta o de número, del color del widget. Va a la izquierda por defecto. Las sublistas (las que van dentro de otra lista) llevan la misma viñeta o numeración.
+
+Puede aplicarse sola a todas las listas del curso, sin escribir `::: list` (ver **Widgets automáticos**, al principio de este tema).
 
 Para listas con viñetas (`-`):
 
@@ -801,6 +831,8 @@ brew install node
 ## Tabla
 
 Una tabla normal de Markdown con otro aspecto: cabecera y filas alternas del color del widget, esquinas redondeadas y solo líneas horizontales.
+
+Puede aplicarse sola a todas las tablas del curso, sin escribir `::: table` (ver **Widgets automáticos**, al principio de este tema).
 
 | Modificador | Qué hace |
 | --- | --- |

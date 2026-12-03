@@ -118,6 +118,20 @@
 
 
 /* ================================
+   WIDGET - NONE (sin widget)
+   Lo de dentro se ve como Markdown normal, aunque estén activados los widgets automáticos (tablas y listas):
+     ::: none
+     | a | b |
+     :::
+   La caja desaparece de la maquetación (display: contents): no centra ni añade márgenes
+   ================================ */
+
+.markdown-body [data-widget="none"] {
+    display: contents;
+}
+
+
+/* ================================
    WIDGET - TÍTULO (común)
    Si lo primero de un widget es un párrafo con solo una negrita (**Título**), markdown.service.ts
    le pone la clase "widget-titulo". Cada widget puede darle su estilo.

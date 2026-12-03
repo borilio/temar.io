@@ -135,7 +135,7 @@ Todo esto funciona con cualquier curso enchufado. Lo que se configura por curso 
 
 ### Configuración y otras páginas
 
-- **Ventana de configuración** (barra de navegación): tema visual, índice fijo y "Restaurar predeterminadas". Con `devMode`, además, el panel **Labs** (ligaduras de la fuente).
+- **Ventana de configuración** (barra de navegación): tema visual, índice fijo, widgets automáticos (tablas y listas con el estilo de su widget sin escribir `:::`; por defecto, lo del `config.json > widgetsAutomaticos`) y "Restaurar predeterminadas". Con `devMode`, además, el panel **Labs** (ligaduras de la fuente).
 - **Preferencias:** por defecto **no se guardan** (aulas con ordenadores compartidos: la app arranca siempre igual). Con `guardarPreferencias: true` se guardan en el navegador.
 - **6 temas visuales:** Oscuro, Claro, HUD, Retro Gaming, GitHub Oscuro y Sepia.
 - **Acerca de** (con la versión de la app), **Enlaces externos** y **Compartir curso** (`/qr`): QR animado para abrir el curso en el móvil, o el `img/qrcode.png` del curso si existe.
@@ -315,6 +315,7 @@ Un preset es el color principal de la app (barra, botones, cabecera de los temas
 - Si es solo aspecto: su CSS en `widgets.css` (con `.markdown-body [data-widget="nombre"]` delante). La sintaxis `::: nombre` ya funciona para cualquier nombre.
 - Si necesita generar HTML propio: una función en `widgets-markdown.ts`.
 - Si necesita responder al ratón: en `contenido.ts` (como pestañas, tareas o el rótulo del jumbotron).
+- Para que se aplique solo a un elemento de Markdown (widgets automáticos, como `table` y `list`): una fila en `AUTOMATICOS` de `widgets-markdown.ts` (tipo de token de markdown-it → widget) y su casilla en `components/layout/config/config.ts`.
 - Documéntalo con ejemplos en `contenido-demo/temario/widgets.md`.
 
 ### Build y dependencias
