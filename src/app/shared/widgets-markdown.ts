@@ -128,14 +128,17 @@ function envolverAutomaticos(estado: any): void {
 /**
  * Título del widget (común a todos): si lo primero es un párrafo con solo una negrita (**Título**), se marca con la
  * clase "widget-titulo" (cada widget le da su estilo). Así no hace falta un ### que saldría en el índice.
+ * Dentro de la negrita puede haber de todo (código, cursiva, enlaces…); dos negritas separadas (**a** y **b**) no son título.
  * Devuelve si el widget tiene título.
  */
 function marcarTitulo(tokens: any[], indice: number): boolean {
   const parrafo = tokens[indice + 1], contenido = tokens[indice + 2];
   if (parrafo?.type !== 'paragraph_open' || contenido?.type !== 'inline') return false;
 
+  // Empieza y termina por la misma negrita: la primera que se cierra es la última pieza del párrafo
   const partes = (contenido.children ?? []).filter((t: any) => !(t.type === 'text' && t.content.trim() === ''));
-  if (partes.length !== 3 || partes[0].type !== 'strong_open' || partes[2].type !== 'strong_close') return false;
+  const primerCierre = partes.findIndex((t: any) => t.type === 'strong_close');
+  if (partes[0]?.type !== 'strong_open' || primerCierre < 1 || primerCierre !== partes.length - 1) return false;
 
   parrafo.attrJoin('class', 'widget-titulo');
   const hijos: any[] = contenido.children;
