@@ -18,6 +18,7 @@ import contenedor from 'markdown-it-container';
  * - stepper checkable: cada paso se puede marcar, como una tarea.
  * - tabs: cada línea solo en negrita abre una pestaña.
  * - youtube: convierte el enlace en el vídeo incrustado.
+ * - code: envuelve un bloque de código (colores, posición, marco…); "pi-algo" es el icono de su barra.
  * - grid: junta cada imagen con el texto de debajo (su pie).
  * - button: icono propio si el texto del enlace empieza por "pi-algo".
  *
@@ -48,14 +49,17 @@ export function widgets(md: Parser): void {
       // Los modificadores son palabras (clases widget-<modificador>). Lo que no es una palabra (un emoji) solo vale
       // en "list": es su viñeta (variables CSS --lista-marca, --lista-marca-2 y --lista-marca-3, que usa
       // widgets.css). Hasta tres emojis, uno por nivel (lista, sublistas y las de dentro de estas)
-      const modificadores = partes.filter(parte => /^[\w-]+$/.test(parte));
+      // En "code", un modificador "pi-algo" es el icono del bloque de código (data-icono; lo usa code-header)
+      const icono = nombre === 'code' ? partes.find(parte => /^pi-[\w-]+$/.test(parte)) : undefined;
+      const modificadores = partes.filter(parte => /^[\w-]+$/.test(parte) && parte !== icono);
       const marcas = nombre === 'list' ? partes.filter(parte => !/^[\w-]+$/.test(parte)).slice(0, 3) : [];
       if (marcas.length) modificadores.push('marca');
       const clases = modificadores.map(modificador => `widget-${modificador}`).join(' ');
       const variables = marcas.map((marca, n) =>
         `--lista-marca${n ? `-${n + 1}` : ''}: &quot;${escapar(marca.replace(/["\\]/g, ''))} &quot;`);
       const estilo = variables.length ? ` style="${variables.join('; ')}"` : '';
-      const atributos = `data-widget="${escapar(nombre)}"${clases ? ` class="${escapar(clases)}"` : ''}${estilo}`;
+      const atributos = `data-widget="${escapar(nombre)}"${clases ? ` class="${escapar(clases)}"` : ''}${estilo}` +
+        (icono ? ` data-icono="${escapar(icono)}"` : '');
       const conTitulo = marcarTitulo(tokens, indice);
 
       if (nombre === 'details') return abrirDetails(tokens, indice, atributos, conTitulo);

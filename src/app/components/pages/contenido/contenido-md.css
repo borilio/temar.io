@@ -62,43 +62,36 @@ Aquí añadiremos estilos para forzar algunos estilos contenido html generado po
 }
 
 /* ==============================================
-   ESTILOS PARA BLOQUES DE CÓDIGO (Versión Simplificada Final)
+   BLOQUES DE CÓDIGO: con aspecto de ventana
+   La barra es la cabecera (components/layout/code-header). El cuerpo conserva el fondo del tema de
+   resaltado (highlight.js), para que los colores del código se lean igual en los temas claros y oscuros
    ============================================== */
 
-/* --- Estructura --- */
 .code-block-wrapper app-code-header {
   display: block;
 }
 
 .code-block-wrapper {
-  margin-bottom: 1.5rem;
-  border-radius: 8px;
+  /* Del ancho del contenido y centrado (con ::: code full, a todo el ancho); un mínimo para que quepa la barra */
+  width: fit-content;
+  min-width: min(24rem, 100%);
+  max-width: 100%;
+  margin: 0 auto 1.5rem;
   overflow: hidden;
-  /* Se define el grosor y estilo, pero no el color */
-  border: 1px solid;
+  border: 1px solid color-mix(in srgb, var(--widget-color, var(--p-primary-500)) 30%, transparent);
+  border-radius: 0.6rem;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
+}
+
+/* Dentro de una lista (o un paso del stepper), a la izquierda, con su texto */
+li .code-block-wrapper {
+  margin-inline: 0 auto;
 }
 
 .code-block-wrapper pre {
   margin: 0 !important;
   border: none !important;
   border-radius: 0 !important;
-  /* Se define el grosor y estilo, pero no el color */
-  border-top: 1px solid !important;
-}
-
-
-/* --- Colores de borde por Tema --- */
-
-/* Tema Claro */
-[data-theme="light"] .code-block-wrapper,
-[data-theme="light"] .code-block-wrapper pre {
-  border-color: var(--p-surface-300) !important;
-}
-
-/* Tema Oscuro */
-[data-theme="dark"] .code-block-wrapper,
-[data-theme="dark"] .code-block-wrapper pre {
-  border-color: var(--p-surface-700) !important;
 }
 
 /******* TOC *******/

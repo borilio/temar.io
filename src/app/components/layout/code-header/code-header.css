@@ -1,16 +1,92 @@
 /**************************************
-Recuerda que este componente está dentro de ContenidoComponent, que tiene la encapsulación deshabilitada,
-por lo que cualquier estilo que se aplique aquí SE VUELVE GLOBAL
-Aunque ahora lo hemos "solucionado" por encapsular el estilo del p-tag solo a lo que tenga la clase .code-header-shell
+Estilos aislados en este componente (encapsulación normal de Angular). Para lo de fuera se usa :host-context
+(el modo oscuro de la página) y para lo de dentro de PrimeNG, ::ng-deep (el botón de copiar)
 ***************************************/
 
-/* Para hacer la etiqueta un poco más pequeña */
-
-.code-header-shell .p-tag.p-tag-sm {
-  font-size: 0.75rem;
-  padding: 0.2rem 0.5rem;
+/* La barra de la ventana: tres puntos a la izquierda, el lenguaje en el centro y copiar a la derecha.
+   Del color del tema (del curso), con el texto del mismo color, para que se vea en claro y en oscuro */
+.code-header-shell {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.5rem;
+  padding: 0.3rem 0.75rem;
+  /* --widget-color: el color del widget si el bloque va dentro de uno (::: code success…); si no, el del curso */
+  background: color-mix(in srgb, var(--widget-color, var(--p-primary-500)) 18%, var(--p-content-background));
+  color: color-mix(in srgb, var(--widget-color, var(--p-primary-500)) 70%, var(--p-text-color));
 }
 
-.code-header-shell {
-  background: color-mix(in srgb, var(--p-primary-500) 10%, transparent);
+/* Los tres puntos (rojo, amarillo y verde). Ocupan lo mismo que el botón de copiar, para que el título
+   quede centrado */
+.code-header-shell .ventana-puntos {
+  flex: 0 0 auto;
+  /* solo el primer punto ocupa sitio (los otros dos son su sombra, 40px a la derecha): se reserva el resto
+     para que mida lo mismo que el botón de copiar (3.25rem) */
+  margin-right: calc(3.25rem - 12px);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: #ff5f57;
+  box-shadow: 20px 0 #febc2e, 40px 0 #28c840;
+}
+
+/* Icono y nombre del lenguaje */
+.code-header-shell .ventana-titulo {
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* El icono y el nombre del lenguaje no se encogen: lo que se corta, si falta sitio, es el nombre del archivo */
+.code-header-shell :is(.ventana-icono, .ventana-nombre) {
+  flex-shrink: 0;
+}
+
+.code-header-shell img.ventana-icono {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0; /* sin el margin: auto que el contenido pone a todas las imágenes */
+}
+
+.code-header-shell i.ventana-icono {
+  font-size: 1rem;
+}
+
+/* El nombre del archivo, en una píldora; si es muy largo, con "…" (completo en el tooltip) */
+.code-header-shell .ventana-archivo {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--widget-color, var(--p-primary-500)) 22%, transparent);
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: default;
+  outline: none; /* sin el recuadro del foco al tocarla */
+}
+
+/* Logos de un solo color oscuro (JSON, Markdown): en el tema oscuro, en blanco */
+:host-context(.dark-mode) .code-header-shell img.invertir-en-oscuro {
+  filter: invert(1);
+}
+
+/* El botón de copiar, discreto y a la derecha */
+.code-header-shell .ventana-copiar {
+  flex: 0 0 3.25rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.code-header-shell .ventana-copiar ::ng-deep .p-button {
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  color: inherit;
 }

@@ -143,36 +143,113 @@ También se puede elegir el tamaño de una imagen con el atributo `width`, en p�
 
 # 8. Código
 
-Veamos bloques de código:
+Los bloques de código se escriben entre ```` ``` ````, con el lenguaje detrás. Salen como una ventana: en la barra, el icono y el nombre del lenguaje, y el botón para copiar el código. Se adaptan al ancho del código y van centrados por defecto (se pueden envolver en un widget y usar modificadores).
 
-```typescript
-async convertirMarkdownHTML(url: string): Promise<string> {
-    const markdown = await firstValueFrom(this.http.get(url, { responseType: "text" }));
+````markdown
+```java
+System.out.println("Hola, mundo");
+```
+````
 
-    //Añadimos un retardo artificial a la consulta, para probar barras de progreso
-    if (this.retardoActivo) {
-      await new Promise(resolve => setTimeout(resolve, 2000)); // 2 segundos de espera
-    }
+Detrás del lenguaje se puede poner el nombre del archivo, que sale en la barra junto al lenguaje:
 
-    return this.mdParser.render(markdown);
+```ts app.component.ts
+export class AppComponent {
+    titulo = "Mi primera app";
 }
 ```
 
-```json
-{
-    "curso": "Programación web",
-    "horas": 60,
-    "presencial": true,
-    "temas": [
-        { "id": 1, "titulo": "HTML" },
-        { "id": 2, "titulo": "CSS" }
-    ]
+````markdown
+```ts app.component.ts
+export class AppComponent {
+    titulo = "Mi primera app";
 }
+```
+````
+
+> [!note] Lenguajes reconocidos automáticamente
+>
+> Estos salen con su nombre y su icono (en cualquiera de sus formas). Los demás salen con el nombre tal cual se escriba y un icono genérico; sin lenguaje, como "Código".
+>
+> | Lenguaje | Se escribe |
+> | --- | --- |
+> | HTML | `html`, `htm` |
+> | CSS | `css` |
+> | SCSS | `scss`, `sass` |
+> | JavaScript | `js`, `javascript` |
+> | TypeScript | `ts`, `typescript` |
+> | Java | `java` |
+> | Python | `py`, `python` |
+> | SQL | `sql` |
+> | Bash | `sh`, `bash`, `shell`, `zsh` |
+> | PowerShell | `ps1`, `powershell`, `pwsh` |
+> | JSON | `json` |
+> | Markdown | `md`, `markdown` |
+> | YAML | `yml`, `yaml` |
+> | XML | `xml` |
+> | HTTP | `http`, `https` |
+> | URL | `url` |
+> | Texto | `texto`, `text`, `plaintext`, `txt` |
+
+Los lenguajes más habituales salen con su logo:
+
+```html
+<h1 class="titulo">Hola, mundo</h1>
+```
+
+```css
+.titulo { color: teal; }
+```
+
+```javascript
+const suma = (a, b) => a + b;
+```
+
+```java
+System.out.println("Hola, mundo");
+```
+
+```python
+print("Hola, mundo")
 ```
 
 ```sql
-SELECT * FROM clientes WHERE nombre='Pepe';
+SELECT * FROM clientes WHERE nombre = 'Pepe';
 ```
+
+```bash
+npm install
+```
+
+```powershell
+Get-ChildItem -Path C:\cursos
+```
+
+```json
+{ "curso": "Programación web", "horas": 60 }
+```
+
+```http
+GET /api/alumnos HTTP/1.1
+Host: localhost:3000
+Accept: application/json
+```
+
+```url
+https://www.google.es
+```
+
+```
+# Sin lenguaje indicado
+```
+
+```texto
+Este es un texto normal, sin resaltado: para escribir texto plano en un bloque.
+```
+
+> [!tip]
+>
+> Para cambiar el color o la posición de un bloque, o ponerle un icono propio, se envuelve con el widget `code` (ver el tema **Widgets**).
 
 Y también veamos como se ve el código en línea, por ejemplo `System.out.println("Hola Mundo!!!");`. Se ve distinto que `int a=5;`.
 

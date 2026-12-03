@@ -57,7 +57,8 @@ Algunos widgets admiten un [icono de PrimeNG](https://primeng.org/icons): basta 
 
 | Widget | Dónde se pone |
 | --- | --- |
-| Alert, Desplegable, Lista de tareas, Lista, Terminal | En el título (la primera línea en negrita). |
+| Alert, Desplegable, Lista de tareas, Lista | En el título (la primera línea en negrita). |
+| Código | En la línea de apertura del widget (`::: code pi-server`): sustituye al icono del lenguaje. |
 | Pestañas | En el título de cada pestaña. |
 | Botón | En el texto de cada enlace (sustituye al icono automático). |
 
@@ -1292,72 +1293,107 @@ Con `link` (solo de este widget), los botones se ven como un enlace destacado: s
 :::
 ````
 
-## Terminal
+## Código
 
-Un bloque de código con aspecto de ventana de terminal, para los comandos que hay que escribir. Es oscura también en los temas claros y conserva el botón de copiar.
+Los bloques de código normales de Markdown (```` ``` ```` con su lenguaje) ya salen como una ventana, sin widget: barra con el icono y el nombre del lenguaje y botón de copiar. Se adaptan al ancho del código y van centrados. El widget `code` solo hace falta para cambiar su color, posición o tamaño (con `full`, a todo el ancho), ponerle un marco o un icono propio.
 
-### Básico
+### Básico (sin widget)
 
-::: terminal
+```ts
+const saludo: string = "Hola";
+```
+
+`````markdown
+```ts
+const saludo: string = "Hola";
+```
+`````
+
+Los lenguajes más habituales salen con su nombre y su logo: HTML, CSS, SCSS, JavaScript, TypeScript, Java, Python, SQL, Bash, PowerShell, JSON, Markdown, YAML, XML, HTTP (peticiones), URL y Texto (texto normal, sin resaltado) (valen también sus abreviaturas: `ts`, `js`, `sh`, `py`…). Los demás, con el nombre tal cual y un icono genérico.
+
+### Nombre de archivo
+
+Detrás del lenguaje, separado por un espacio, se puede poner el nombre del archivo: sale en la barra en una píldora, junto al lenguaje.
+
+```ts app.component.ts
+export class AppComponent { }
+```
+
+`````markdown
+```ts app.component.ts
+export class AppComponent { }
+```
+`````
+
+### Con color e icono propio
+
+Envolviendo el bloque con `::: code`, el color cambia la barra y el borde (el código sigue con los colores del resaltado), y un icono de PrimeNG (`pi-…`) sustituye al del lenguaje.
+
+::: code success pi-server
 ```bash
-npm install
 npm start
 ```
 :::
 
-````markdown
-::: terminal
+`````markdown
+::: code success pi-server
 ```bash
-npm install
 npm start
 ```
 :::
-````
+`````
 
-### Con título
+### Solo el código (`plain`)
 
-La línea en negrita sale en el centro de la barra (puede llevar un icono, como en los demás widgets):
+Con `plain` (solo de este widget), el bloque se queda sin la ventana: solo el recuadro con el código, sin barra, icono, nombre ni botón de copiar.
 
-::: terminal
-**pi-microsoft PowerShell**
-
-```powershell
-# Comprueba la versión de Node.js
-node --version
+::: code plain
+```bash
+npm start
 ```
 :::
 
-````markdown
-::: terminal
-**pi-microsoft PowerShell**
-
-```powershell
-# Comprueba la versión de Node.js
-node --version
+`````markdown
+::: code plain
+```bash
+npm start
 ```
 :::
-````
+`````
+
+### Sin resaltado (`mono`)
+
+Con `mono` (solo de este widget), el código sale sin los colores del resaltado, todo del mismo color.
+
+::: code mono
+```ts
+const saludo: string = "Hola";
+```
+:::
+
+`````markdown
+::: code mono
+```ts
+const saludo: string = "Hola";
+```
+:::
+`````
 
 ### Con modificadores
 
-La ventana es siempre oscura. Con un color (`success`, `info`…), el texto de la terminal sale de ese color; y con `filled` o `bordered`, se añade un marco del color alrededor de la ventana:
+Con `filled` o `bordered`, el color se usa en un marco alrededor de la ventana.
 
-::: terminal full filled bordered success
-**bash**
-
-```bash
-git clone https://github.com/usuario/proyecto.git
-cd proyecto
+::: code full filled bordered warning pi-table
+```sql
+SELECT * FROM alumnos WHERE nota >= 5;
 ```
 :::
 
-````markdown
-::: terminal full filled bordered success
-**bash**
-
-```bash
-git clone https://github.com/usuario/proyecto.git
-cd proyecto
+`````markdown
+::: code full filled bordered warning pi-table
+```sql
+SELECT * FROM alumnos WHERE nota >= 5;
 ```
 :::
-````
+`````
+

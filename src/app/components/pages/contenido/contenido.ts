@@ -494,8 +494,12 @@ export class Contenido implements OnInit {
 
       const componentRef = this.viewContainerRef.createComponent(CodeHeader);
       const languageClass = Array.from(code.classList).find(c => c.startsWith('language-'));
-      componentRef.instance.lenguaje = languageClass ? languageClass.replace('language-', '') : 'shell';
+      componentRef.instance.lenguaje = languageClass ? languageClass.replace('language-', '') : ''; // sin lenguaje: "Código"
+      componentRef.instance.archivo = code.dataset['archivo'] ?? ''; // ```ts app.component.ts
+      componentRef.instance.icono = pre.closest<HTMLElement>('[data-widget="code"]')?.dataset['icono'] ?? ''; // ::: code pi-server
       componentRef.instance.codeToCopy = code.innerText;
+      // Fondo y color base del tema de resaltado (el plugin no siempre pone la clase si el bloque lleva atributos)
+      code.classList.add('hljs');
 
       const wrapper = this.renderer.createElement('div');
       this.renderer.addClass(wrapper, 'code-block-wrapper');

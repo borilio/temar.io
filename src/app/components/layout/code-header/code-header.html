@@ -1,16 +1,29 @@
-<div class="code-header-shell d-flex justify-content-between align-items-center p-2">
-  <p-tag 
-    icon="pi pi-code" 
-    [value]="lenguaje.toUpperCase()" 
-    rounded="true"
-    class="p-tag-sm"
-  />
-  <p-button 
-    icon="pi pi-copy" 
-    (click)="copyCode()" 
+<!-- Barra de ventana del bloque de código: tres puntos, icono y nombre del lenguaje (y el archivo en una píldora, si se indica), y copiar -->
+<div class="code-header-shell">
+  <span class="ventana-puntos" aria-hidden="true"></span>
+
+  <span class="ventana-titulo">
+    @if (icono) {
+      <i [class]="'pi ventana-icono ' + icono"></i>
+    } @else if (datos.icono) {
+      <img class="ventana-icono" [class.invertir-en-oscuro]="datos.invertirEnOscuro" [src]="'img/lenguajes/' + datos.icono" alt="" />
+    } @else {
+      <i class="pi ventana-icono" [class]="'pi ventana-icono ' + (datos.pi || 'pi-code')"></i>
+    }
+    <span class="ventana-nombre">{{ datos.nombre }}</span>
+    @if (archivo) {
+      <!-- Tooltip: con ratón, al pasar por encima; en pantallas táctiles, al tocar (se queda hasta tocar en otro sitio) -->
+      <span class="ventana-archivo" [pTooltip]="archivo" tooltipPosition="bottom" [tooltipEvent]="tactil ? 'focus' : 'hover'" tabindex="0">{{ archivo }}</span>
+    }
+  </span>
+
+  <p-button
+    class="ventana-copiar"
+    icon="pi pi-copy"
+    (click)="copyCode()"
     pTooltip="Copiar código"
-    rounded="true"
-    outlined="true"
+    [rounded]="true"
+    [text]="true"
     tooltipPosition="left">
   </p-button>
 </div>

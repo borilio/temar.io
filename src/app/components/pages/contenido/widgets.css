@@ -689,116 +689,51 @@
 }
 
 /* ================================
-   WIDGET - TERMINAL
-   Un bloque de código con aspecto de ventana de terminal (oscura también en los temas claros):
-     ::: terminal
-     **PowerShell**          (título opcional, en el centro de la barra)
-
+   WIDGET - CODE (envoltorio de un bloque de código)
+   Los bloques de código ya salen como una ventana sin widget. Envolverlos sirve para cambiar su color (barra y
+   borde; el cuerpo sigue con los colores del resaltado), su posición y tamaño, ponerle un marco (filled,
+   bordered) o un icono propio:
+     ::: code success pi-server
      ```bash
-     npm install
+     npm start
      ```
      :::
-   La barra es la cabecera normal de los bloques de código (code-header) disfrazada: tres puntos de colores en
-   lugar de la etiqueta del lenguaje, y el botón de copiar a la derecha. Texto claro, sin los colores del resaltado.
-   (Algunas reglas llevan !important porque los bloques de código normales también lo usan, en contenido-md.css)
+   El color llega a la ventana con la variable --widget-color (la usan code-header.css y contenido-md.css)
    ================================ */
 
-/* El widget es solo el contenedor; la ventana es el bloque de código de dentro. Así, filled y bordered
-   ponen un marco alrededor (fondo suave y espacio de 1rem, de los modificadores comunes) sin tocar la ventana */
-.markdown-body [data-widget="terminal"] {
-    --terminal-barra: 2.5rem;
-    --terminal-marco-y: 0px; /* espacio entre el borde del widget y la ventana (arriba y abajo) */
-    --terminal-marco-x: 0px; /* (a los lados) */
-    position: relative;
-    min-width: min(36rem, 100%);
+.markdown-body [data-widget="code"] {
     margin-block: 1rem;
 }
 
-.markdown-body [data-widget="terminal"]:is(.widget-filled, .widget-bordered) {
-    --terminal-marco-y: 1.5rem;
-    --terminal-marco-x: 1rem;
-    padding: var(--terminal-marco-y) var(--terminal-marco-x);
-    border-radius: 0.75rem;
-}
-
-/* El título, en el centro de la barra */
-.markdown-body [data-widget="terminal"] > .widget-titulo {
-    position: absolute;
-    inset: var(--terminal-marco-y) var(--terminal-marco-x) auto;
-    z-index: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: var(--terminal-barra);
+/* La ventana llena el widget: el widget decide el ancho (por defecto, el del contenido; con full, todo) */
+.markdown-body [data-widget="code"] .code-block-wrapper {
+    width: auto;
     margin: 0;
-    color: #a9a9b4;
-    font-size: 0.85rem;
-    pointer-events: none;
 }
 
-/* La ventana */
-.markdown-body [data-widget="terminal"] .code-block-wrapper {
-    margin: 0;
-    overflow: hidden;
-    border: 1px solid #2c2c33 !important;
-    border-radius: 0.6rem;
-    background-color: #141418;
-    box-shadow: 0 6px 20px rgb(0 0 0 / 0.3);
-}
-
-/* La barra: tres puntos a la izquierda y el botón de copiar a la derecha (sin la etiqueta del lenguaje) */
-.markdown-body [data-widget="terminal"] .code-header-shell {
-    height: var(--terminal-barra);
-    padding: 0 0.75rem !important;
-    background: #25252b;
-}
-
-.markdown-body [data-widget="terminal"] .code-header-shell::before {
-    content: "";
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background-color: #ff5f57;
-    box-shadow: 20px 0 #febc2e, 40px 0 #28c840;
-}
-
-.markdown-body [data-widget="terminal"] .code-header-shell p-tag {
+/* plain (solo de este widget): sin la ventana; solo el recuadro con el código (sin barra, icono, nombre ni
+   botón de copiar, y sin borde ni sombra) */
+.markdown-body [data-widget="code"].widget-plain .code-block-header {
     display: none;
 }
 
-.markdown-body [data-widget="terminal"] .code-header-shell .p-button {
-    width: 1.9rem;
-    height: 1.9rem;
-    border-color: transparent;
-    color: #9a9aa6;
+.markdown-body [data-widget="code"].widget-plain .code-block-wrapper {
+    border: 0;
+    border-radius: 0.5rem;
+    box-shadow: none;
 }
 
-/* El texto: claro, sin colores del resaltado; los comentarios, más apagados */
-.markdown-body [data-widget="terminal"] pre {
-    padding: 1rem 1.25rem;
-    border-top: 0 !important;
-    background: transparent;
+/* mono (solo de este widget): sin los colores del resaltado; todo del color de texto del tema de resaltado */
+.markdown-body [data-widget="code"].widget-mono pre code span {
+    color: inherit;
+    font-style: inherit;
+    font-weight: inherit;
 }
 
-.markdown-body [data-widget="terminal"] pre code,
-.markdown-body [data-widget="terminal"] pre code span {
-    background: transparent;
-    color: #e4e4ea;
-}
-
-.markdown-body [data-widget="terminal"] pre code .hljs-comment {
-    color: #7c7c88;
-}
-
-/* Con un color (success, info…), el texto de ese color, aclarado para que se lea sobre el negro
-   (con dark no: el gris oscuro no se leería). Los comentarios, del mismo color pero más apagados */
-.markdown-body [data-widget="terminal"]:is(.widget-primary, .widget-info, .widget-success, .widget-warning, .widget-danger, .widget-light) pre code,
-.markdown-body [data-widget="terminal"]:is(.widget-primary, .widget-info, .widget-success, .widget-warning, .widget-danger, .widget-light) pre code span {
-    color: color-mix(in srgb, var(--widget-color), #fff 25%);
-}
-
-.markdown-body [data-widget="terminal"]:is(.widget-primary, .widget-info, .widget-success, .widget-warning, .widget-danger, .widget-light) pre code .hljs-comment {
-    color: color-mix(in srgb, var(--widget-color) 55%, #141418);
+/* filled y bordered: un marco alrededor de la ventana, sin tocarla */
+.markdown-body [data-widget="code"]:is(.widget-filled, .widget-bordered) {
+    padding: 1.25rem 1rem;
+    border-radius: 0.75rem;
 }
 
 /* ================================

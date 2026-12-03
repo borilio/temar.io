@@ -67,6 +67,15 @@ export class MarkdownService {
 
     // Cada bloque (párrafo, título, lista, código…) apunta en qué línea del .md empieza (data-linea, desde 0).
     // Sirve para "Ver código fuente": al cambiar de vista se va a la misma línea, y el índice salta también ahí
+    // Nombre de archivo de un bloque de código (```ts app.component.ts): la segunda palabra tras ```, que sale en la
+    // barra del bloque en lugar del nombre del lenguaje (code-header)
+    this.mdParser.core.ruler.push('archivo_codigo', (estado: any) => {
+      for (const token of estado.tokens) {
+        const archivo = token.type === 'fence' ? token.info.trim().split(/\s+/)[1] : undefined;
+        if (archivo) token.attrSet('data-archivo', archivo);
+      }
+    });
+
     this.mdParser.core.ruler.push('numerar_lineas', (estado: any) => {
       for (const token of estado.tokens) {
         if (token.block && token.map && token.nesting >= 0) token.attrSet('data-linea', String(token.map[0]));
