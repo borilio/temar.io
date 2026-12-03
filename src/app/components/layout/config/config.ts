@@ -16,6 +16,12 @@ import { PreferenciasService } from '../../../services/preferencias.service';
 export class Config {
   public devMode: boolean;
 
+  /** Casillas de "Widgets automáticos": el widget y su nombre */
+  public readonly widgetsAutomaticos = [
+    { widget: 'table', nombre: 'Tablas' },
+    { widget: 'list', nombre: 'Listas' },
+  ];
+
   constructor(public configService: ConfigService, public preferencias: PreferenciasService){
     this.devMode = this.configService.isDevMode();
   }

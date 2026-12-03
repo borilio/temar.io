@@ -23,6 +23,7 @@ import { TableModule } from 'primeng/table';
 import { MessageModule } from 'primeng/message';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { DividerModule } from 'primeng/divider';
+import { CheckboxModule } from 'primeng/checkbox';
 
 //1. Pega aquí
 
@@ -51,7 +52,8 @@ export const PRIMENG_IMPORTS = [
     TableModule,
     MessageModule,
     ToggleSwitchModule,
-    DividerModule
+    DividerModule,
+    CheckboxModule
 
 
     //2. Añade aquí

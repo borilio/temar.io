@@ -19,6 +19,23 @@
     <p-toggleswitch inputId="interruptor-indice" [(ngModel)]="preferencias.indiceFijado" />
   </div>
 
+  <!-- Widgets automáticos: las tablas y listas se envuelven en su widget aunque el .md no lo indique -->
+  <div class="config-fila">
+    <div class="config-texto">
+      <span class="config-nombre">Widgets automáticos</span>
+      <span class="config-descripcion">Muestra las tablas y listas con el estilo de su widget,<br>aunque el contenido no lo indique</span>
+    </div>
+    <div class="config-casillas">
+      @for (opcion of widgetsAutomaticos; track opcion.widget) {
+        <div class="config-casilla">
+          <p-checkbox [inputId]="'automatico-' + opcion.widget" [value]="opcion.widget"
+            [ngModel]="configService.widgetsAutomaticos" (ngModelChange)="configService.widgetsAutomaticos = $event" />
+          <label [for]="'automatico-' + opcion.widget">{{ opcion.nombre }}</label>
+        </div>
+      }
+    </div>
+  </div>
+
   <!-- Labs: opciones en pruebas, solo en cursos con devMode -->
   <p-panel [hidden]="!this.devMode" toggleable="true" collapsed="true">
     <ng-template #header>

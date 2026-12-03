@@ -65,12 +65,14 @@ export class Cabecera implements OnInit {
   }
 
   /**
-   * Vuelve a las opciones por defecto del curso: el tema y las ligaduras del config.json y el índice fijo activado.
+   * Vuelve a las opciones por defecto del curso: el tema, las ligaduras y los widgets automáticos del config.json y
+   * el índice fijo activado.
    * Si el curso guarda las preferencias, también se borran del navegador.
    */
   restaurarPredeterminadas() {
     this.themeService.restaurarTema();
     this.configService.mostrarLigaduras = this.configService.getLigadurasPorDefecto();
+    this.configService.widgetsAutomaticos = this.configService.getWidgetsAutomaticosPorDefecto();
     this.preferencias.olvidar(); // después de lo anterior, que también anota preferencias
     this.messageService.add({
       severity: 'info',

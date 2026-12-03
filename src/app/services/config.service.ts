@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { Subject } from 'rxjs';
 import { Caducidad, Config, Data, EnlacesExternos, Theme } from '../models/config.model';
 import { CONFIG } from '../shared/constantes';
 import { CATALOGO_TEMAS } from '../shared/temas';
@@ -22,8 +23,19 @@ export class ConfigService {
   // Ligaduras: la preferencia del usuario si la ha cambiado; si no, la del config.json
   private _mostrarLigaduras: boolean;
 
+  // Widgets automáticos: igual que las ligaduras (la preferencia del usuario o, si no, la del config.json)
+  private _widgetsAutomaticos: string[];
+  /** Avisa cuando cambian los widgets automáticos (el tema abierto se vuelve a pintar) */
+  public readonly cambioWidgetsAutomaticos = new Subject<void>();
+
   constructor(private preferencias: PreferenciasService) {
     this._mostrarLigaduras = this.preferencias.valor('ligaduras') ?? this.getLigadurasPorDefecto();
+    this._widgetsAutomaticos = this.preferencias.valor('widgetsAutomaticos') ?? this.getWidgetsAutomaticosPorDefecto();
+  }
+
+  /** Widgets automáticos por defecto del curso (config.json > widgetsAutomaticos). Si falta, ninguno */
+  getWidgetsAutomaticosPorDefecto(): string[] {
+    return CONFIG.widgetsAutomaticos ?? [];
   }
 
   /** Ligaduras por defecto del curso (config.json > mostrarLigadurasFuentes). Si falta, true */
@@ -125,6 +137,17 @@ export class ConfigService {
   set mostrarLigaduras(valor: boolean) {
     this._mostrarLigaduras = valor;
     this.preferencias.cambiar('ligaduras', valor);
+  }
+
+  /** Widgets que se aplican solos a las tablas y listas sueltas ("table", "list") */
+  get widgetsAutomaticos(): string[] {
+    return this._widgetsAutomaticos;
+  }
+
+  set widgetsAutomaticos(valor: string[]) {
+    this._widgetsAutomaticos = valor;
+    this.preferencias.cambiar('widgetsAutomaticos', valor);
+    this.cambioWidgetsAutomaticos.next();
   }
 
 

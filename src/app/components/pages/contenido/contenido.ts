@@ -61,6 +61,7 @@ export class Contenido implements OnInit {
   public hayError: boolean;
   public fraseCargando: string = "Cargando contenidos..."; // Se cambia por una al azar en el constructor
   private routeSuscripcion!: Subscription; // Para estar al corriente de los cambios que se hacen de url
+  private widgetsSuscripcion?: Subscription; // Cambios de los widgets automáticos (ventana de configuración)
 
   // Para la navegación, tener info del tema actual, siguiente y anterior
   public temaActual: Tema | undefined;
@@ -148,6 +149,9 @@ export class Contenido implements OnInit {
         this.cargarContenidoDelTema(id);
       }
     });
+
+    // Al marcar o desmarcar un widget automático en la configuración, el tema abierto se vuelve a pintar
+    this.widgetsSuscripcion = this.configService.cambioWidgetsAutomaticos.subscribe(() => this.repintarTema());
   }
 
   /**
@@ -323,6 +327,25 @@ export class Contenido implements OnInit {
         );
       }
       );
+  }
+
+  /**
+   * Vuelve a pintar el tema abierto (al cambiar los widgets automáticos): sin pantalla de carga y en el mismo sitio,
+   * para ver el cambio al momento detrás de la ventana de configuración
+   */
+  private repintarTema(): void {
+    if (this.estadoTema !== 'normal' || this.hayError || this.cargandoContenido || !this.urlTema) return;
+    const posicion = window.scrollY;
+    this.markdownService.convertirMarkdownHTML(this.urlTema, false).then(html => {
+      this.contenidoHTML = this.sanitizer.bypassSecurityTrustHtml(html);
+      setTimeout(() => {
+        this.mejorarBloquesDeCodigo();
+        this.construirIndice();
+        this.transformarImagenesPreview();
+        this.prepararWidgetsAnimados();
+        window.scrollTo(0, posicion);
+      }, 0);
+    }).catch(error => console.error("Error al volver a pintar el tema", error));
   }
 
   /** El botón "Ver código fuente" se ve en los temas normales, si el curso lo permite y se ha hecho el truco */
@@ -943,6 +966,7 @@ export class Contenido implements OnInit {
     if (this.routeSuscripcion) {
       this.routeSuscripcion.unsubscribe();
     }
+    this.widgetsSuscripcion?.unsubscribe();
     this.consultaAncho?.removeEventListener('change', this.alCambiarAncho);
     this.quitarAnimaciones?.();
   }

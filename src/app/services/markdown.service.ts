@@ -87,9 +87,10 @@ export class MarkdownService {
   /**
    * Convierte un archivo Markdown (.md) a HTML usando markdown-it.
    * @param url Ruta relativa dentro de /assets/md/
+   * @param conRetardo false: sin la espera de retardoCarga (al volver a pintar el tema abierto)
    * @returns HTML renderizado como string
    */
-  async convertirMarkdownHTML(url: string): Promise<string> {
+  async convertirMarkdownHTML(url: string, conRetardo = true): Promise<string> {
     // Obtenemos el contenido markdown
     const markdown = await firstValueFrom(this.http.get(url, { responseType: "text" }));
 
@@ -100,11 +101,13 @@ export class MarkdownService {
     const markdownTraducidoConRutasCorregidas = this.traduceAlerts(markdownConRutasCorregidas);
 
     //Añadimos un retardo artificial a la consulta, para probar barras de progreso
-    if (this.retardoActivo) {
+    if (this.retardoActivo && conRetardo) {
       await new Promise(resolve => setTimeout(resolve, 2000)); // 2 segundos de espera
     }
 
-    return this.mdParser.render(markdownTraducidoConRutasCorregidas);
+    // Los widgets automáticos (tablas y listas envueltas en su widget) se eligen en cada render: pueden cambiar
+    return this.mdParser.render(markdownTraducidoConRutasCorregidas,
+      { widgetsAutomaticos: this.configService.widgetsAutomaticos });
 
   }
 

@@ -12,6 +12,7 @@ export interface Config {
     permitirCodigoFuente?: boolean;     // true: se puede activar el botón "Ver código fuente" con el truco (7 toques en el título del tema). Si falta: false
     guardarPreferencias?: boolean;      // true: el tema, las ligaduras y el índice fijo se guardan en el navegador. Si falta: false (aulas con ordenadores compartidos)
     retardoCarga?: boolean;             // Pantalla de carga 2 s al abrir cada tema. false: carga al instante (cómodo al editar). Si falta: true
+    widgetsAutomaticos?: string[];      // Widgets que se aplican solos a todas las tablas y listas sueltas ("table", "list"). Si falta: ninguno
     data?: Partial<Data>;               // Texto de "Acerca de" y logos del pie. Si falta (o alguno de sus campos): sin texto y sin logos
     enlacesExternos?: Partial<EnlacesExternos>; // Página "Enlaces externos". Si falta (o alguno de sus campos): sin texto y sin enlaces
     caducidad?: Partial<Caducidad>;     // Cierre del curso. Si falta la fecha: el curso no caduca nunca

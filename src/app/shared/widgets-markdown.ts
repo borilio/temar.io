@@ -21,6 +21,7 @@ import contenedor from 'markdown-it-container';
  * - code: envuelve un bloque de código (colores, posición, marco…); "pi-algo" es el icono de su barra.
  * - grid: junta cada imagen con el texto de debajo (su pie).
  * - button: icono propio si el texto del enlace empieza por "pi-algo".
+ * Además, los widgets automáticos: tablas y listas sueltas envueltas en su widget sin escribir ::: (envolverAutomaticos).
  *
  * Uso: mdParser.use(widgets)
  */
@@ -83,6 +84,45 @@ export function widgets(md: Parser): void {
       return `<div ${atributos}>\n`;
     }
   });
+
+  md.core.ruler.push('widgets_automaticos', envolverAutomaticos);
+}
+
+/** Widgets automáticos: qué widget recibe cada elemento de Markdown */
+const AUTOMATICOS: Record<string, string> = {
+  table_open: 'table',
+  bullet_list_open: 'list',
+  ordered_list_open: 'list',
+};
+
+/**
+ * Widgets automáticos (config.json > widgetsAutomaticos, o lo que se elija en la ventana de configuración): envuelve
+ * cada tabla o lista suelta en su widget, sin modificadores, como si el .md la tuviera dentro de ::: table / ::: list.
+ * Solo las de primer nivel: las que ya están dentro de un widget, de una cita o de otra lista se quedan como están.
+ * La lista de widgets llega en el entorno del render: mdParser.render(texto, { widgetsAutomaticos: ['table'] })
+ */
+function envolverAutomaticos(estado: any): void {
+  const activos: string[] = estado.env?.widgetsAutomaticos ?? [];
+  if (!activos.length) return;
+  const tokens: any[] = estado.tokens;
+  for (let i = 0; i < tokens.length; i++) {
+    const widget = AUTOMATICOS[tokens[i].type];
+    if (tokens[i].level !== 0 || !widget || !activos.includes(widget)) continue;
+    // Su cierre: el primero del mismo tipo y nivel
+    const tipoCierre = tokens[i].type.replace('_open', '_close');
+    let fin = i + 1;
+    while (fin < tokens.length && !(tokens[fin].type === tipoCierre && tokens[fin].level === 0)) fin++;
+    // Lo de dentro baja un nivel (como dentro de un ::: escrito a mano)
+    for (let j = i; j <= fin; j++) tokens[j].level++;
+    const abrir = new estado.Token('container_widget_open', 'div', 1);
+    abrir.info = widget;
+    abrir.block = true;
+    const cerrar = new estado.Token('container_widget_close', 'div', -1);
+    cerrar.block = true;
+    tokens.splice(fin + 1, 0, cerrar);
+    tokens.splice(i, 0, abrir);
+    i = fin + 2; // sigue después del cierre
+  }
 }
 
 /**
