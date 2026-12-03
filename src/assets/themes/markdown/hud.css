@@ -21,6 +21,7 @@
   font-variation-settings: "wght" 400, "wdth" 100;
   width: min(100%, 1024px);
   margin: 0 auto;
+  --markdown-centrado: 0; /* este tema ya centra el contenido él solo (ver contenido-md.css) */
   padding: 3rem 2rem 6rem;
   box-sizing: border-box;
 }

@@ -10,20 +10,6 @@ import { Theme } from "../models/config.model";
  */
 export const CATALOGO_TEMAS: Theme[] = [
     {
-        id: "github-light",
-        name: "Claro",
-        baseMode: "light",
-        markdownThemeFile: "github-markdown-light.css",
-        highlightThemeFile: "github.css"
-    },
-    {
-        id: "github-sepia",
-        name: "Sepia",
-        baseMode: "light",
-        markdownThemeFile: "github-markdown-sepia.css",
-        highlightThemeFile: "github.css"
-    },
-    {
         id: "typora",
         name: "Oscuro",
         baseMode: "dark",
@@ -31,18 +17,18 @@ export const CATALOGO_TEMAS: Theme[] = [
         highlightThemeFile: "base16/dracula.css"
     },
     {
-        id: "github-dark",
-        name: "GitHub Oscuro",
-        baseMode: "dark",
-        markdownThemeFile: "github-markdown-dark.css",
-        highlightThemeFile: "github-dark.css"
+        id: "github-light",
+        name: "Claro",
+        baseMode: "light",
+        markdownThemeFile: "github-markdown-light.css",
+        highlightThemeFile: "github.css"
     },
     {
-        id: "cervantes",
-        name: "Cervantes",
+        id: "hud",
+        name: "HUD",
         baseMode: "dark",
-        markdownThemeFile: "cervantes.css",
-        highlightThemeFile: "base16/dracula.css"
+        markdownThemeFile: "hud.css",
+        highlightThemeFile: "monokai.css"
     },
     {
         id: "retro",
@@ -52,10 +38,17 @@ export const CATALOGO_TEMAS: Theme[] = [
         highlightThemeFile: "monokai.css"
     },
     {
-        id: "hud",
-        name: "HUD",
+        id: "github-dark",
+        name: "GitHub Oscuro",
         baseMode: "dark",
-        markdownThemeFile: "hud.css",
-        highlightThemeFile: "monokai.css"
+        markdownThemeFile: "github-markdown-dark.css",
+        highlightThemeFile: "github-dark.css"
+    },
+    {
+        id: "github-sepia",
+        name: "Sepia",
+        baseMode: "light",
+        markdownThemeFile: "github-markdown-sepia.css",
+        highlightThemeFile: "github.css"
     }
 ];

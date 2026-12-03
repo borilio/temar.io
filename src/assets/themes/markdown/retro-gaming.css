@@ -25,6 +25,7 @@
   letter-spacing: .02em;
   width: min(100%, 1024px);
   margin: 0 auto;
+  --markdown-centrado: 0; /* este tema ya centra el contenido él solo (ver contenido-md.css) */
   padding: 2rem 1.5rem 5rem;
   box-sizing: border-box;
 }

@@ -137,7 +137,7 @@ Todo esto funciona con cualquier curso enchufado. Lo que se configura por curso 
 
 - **Ventana de configuración** (barra de navegación): tema visual, índice fijo y "Restaurar predeterminadas". Con `devMode`, además, el panel **Labs** (ligaduras de la fuente).
 - **Preferencias:** por defecto **no se guardan** (aulas con ordenadores compartidos: la app arranca siempre igual). Con `guardarPreferencias: true` se guardan en el navegador.
-- **7 temas visuales:** Claro, Sepia, Oscuro, GitHub Oscuro, Cervantes, Retro Gaming y HUD.
+- **6 temas visuales:** Oscuro, Claro, HUD, Retro Gaming, GitHub Oscuro y Sepia.
 - **Acerca de** (con la versión de la app), **Enlaces externos** y **Compartir curso** (`/qr`): QR animado para abrir el curso en el móvil, o el `img/qrcode.png` del curso si existe.
 - **Caducidad:** a partir de una fecha, la página de "curso cerrado" (con aviso unos días antes).
 

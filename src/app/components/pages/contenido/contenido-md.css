@@ -28,7 +28,9 @@ Aquí añadiremos estilos para forzar algunos estilos contenido html generado po
    su fila y los widgets "inline" no podían ponerse uno junto al otro) */
 @media (min-width: 1200px) {
   .markdown-body {
-    padding-inline: max(2rem, calc((100% - 1024px) / 2));
+    /* Los temas que ya montan su propia página de 1024 px (HUD y Retro Gaming) ponen --markdown-centrado: 0,
+       y entonces el relleno se queda en 2rem (si no, se sumaría a su página y la dejaría muy estrecha) */
+    padding-inline: max(2rem, calc((100% - 1024px) / 2 * var(--markdown-centrado, 1)));
   }
 }
 
@@ -125,7 +127,7 @@ li .code-block-wrapper {
 
 /******* ÍNDICE FIJO a la izquierda (pantallas anchas) *******/
 /* La columna del índice tiene un fondo neutro propio (blanco en claro, gris oscuro en oscuro; el mismo que el panel
-   desplegable), independiente del tema visual: Retro Gaming, HUD o Cervantes pintan el contenido con su color.
+   desplegable), independiente del tema visual: Retro Gaming o HUD pintan el contenido con su color.
    Se pinta en toda la columna, de arriba abajo, con la línea de separación incluida */
 .cuerpo-tema.con-indice {
   --ancho-indice: 18rem;
