@@ -6,8 +6,6 @@ Un curso es **solo contenido** (JSON, Markdown e imágenes) en su propio repo. L
 
 Se parte siempre de la **plantilla** (`cursos/plantilla`): un curso vacío con todos los archivos que hacen falta y los JSON con **todos los atributos posibles**.
 
----
-
 ## 1. Crear el curso
 
 1. Copia la carpeta `cursos/plantilla` entera dentro de `cursos/`, con el nombre del curso nuevo en minúsculas y sin espacios ni tildes. Por ejemplo, `cursos/mi-curso`.
@@ -76,15 +74,13 @@ Cada tema es un `.md` normal (Markdown con fórmulas, tablas, código...). Adem�
 - **Widgets automáticos:** con `widgetsAutomaticos` (apartado 5), las tablas y listas sueltas se ven con el estilo de su widget sin escribir `:::`. Para una que deba verse normal, `::: none`. Detalles en el apartado "Widgets automáticos" de `widgets.md`.
 - **Ver el `.md` en bruto ("Ver código fuente"):** con `"permitirCodigoFuente": true`, al pulsar 7 veces seguidas en el título de un tema aparece un botón `</>` abajo a la derecha. Ese botón alterna entre la vista normal y el Markdown en bruto. Sirve para enseñar en clase cómo está escrito algo.
 
----
-
 ## 5. Referencia de `config.json`
 
 El `config.json` configura **cómo se comporta y cómo se ve la app** con este curso: nombre, color, temas visuales, opciones de la ventana de configuración, logos, enlaces externos y caducidad. No dice nada del contenido.
 
 **Todos los campos son opcionales:** si falta alguno, se usa el valor por defecto. La plantilla los trae todos.
 
-```json
+```json config.json
 {
     "nombreCurso": "Mi curso",
     "preset": "MiPresetTeal",
@@ -148,7 +144,8 @@ Cada enlace de `enlacesExternos.enlaces[]`:
 
 > [!WARNING]
 >
-> La caducidad solo se comprueba en el navegador: los `.md` siguen accesibles para quien conozca su URL.
+> La caducidad del curso solo se comprueba en el navegador con un guard (se limita el acceso a una URL concreta). 
+> Pero los `.md` siguen accesibles para quien conozca la URL directa ( por ejemplo a este archivo `/assets/temario/crear-un-curso.md`).
 
 
 
@@ -156,7 +153,7 @@ Cada enlace de `enlacesExternos.enlaces[]`:
 
 El `temario.json` describe **el contenido del curso**: el título y la portada del índice, los bloques y, dentro de cada bloque, sus temas con el `.md` de cada uno. De él salen el índice, el menú "Contenidos" y la navegación anterior/siguiente.
 
-```json
+```json temario.json
 {
     "tituloGeneral": "Mi curso",
     "descripcion": "Texto bajo el título del índice.",
@@ -253,8 +250,6 @@ El `temario.json` describe **el contenido del curso**: el título y la portada d
 - **En construcción o deshabilitado, el `.md` no se descarga,** así que el archivo puede no existir todavía. Útil para enseñar el temario completo antes de escribirlo.
 - **Uso típico de `visible: false`:** un tema que solo se comparte por enlace (la solución de un ejercicio, por ejemplo).
 
----
-
 ## 7. Valores posibles
 
 > [!note]
@@ -288,8 +283,6 @@ El `temario.json` describe **el contenido del curso**: el título y la portada d
 
 PrimeIcons: <https://primeng.org/icons>. En los JSON van con el prefijo `pi`, por ejemplo `"pi pi-book"`.
 
----
-
 ## 8. Descargas
 
 Los archivos para descargar (PDF, Word, ZIP...) van en la carpeta `descargas/` del curso, y la app los publica en la ruta `descargas/`. Se enlazan siempre con una **ruta relativa** (sin dominio), para que funcione igual en local y en Netlify:
@@ -301,15 +294,11 @@ Si el curso no tiene descargas, borra la carpeta: la app funciona igual sin ella
 
 ## 9. Compartir el curso (QR)
 
-En "Acerca de", el botón **"Compartir curso"** abre una página con un QR de la dirección de la web, generado automáticamente con el color del curso.
+En "Acerca de", el botón **"Compartir curso"** abre una página con un QR de la dirección de la web, generado automáticamente con el color del curso y con efectos en CSS.
 
-Para usar un QR propio, guárdalo como `img/qrcode.png`.
+Para usar **tu propio QR**, guárdalo como `img/qrcode.png` (por ejemplo, algún diseño especial o URL distinta a la ubicación real de la app). Si existe esa imagen, se muestra en lugar del QR generado.
 
-> [!warning]
->
-> Si cambia la dirección del sitio, un QR propio se queda desfasado; el generado no.
 
----
 
 ## 10. Repositorio git del curso
 
@@ -356,7 +345,7 @@ Ya viene en la plantilla y no hay que rellenar nada en el panel de Netlify. Le d
 
 Normalmente solo se toca **`TEMARIO_VERSION`**, en la parte final del archivo:
 
-```toml
+```toml netlify.toml
 [build.environment]
   TEMARIO_REPO = "https://github.com/borilio/temar.io.git"
   TEMARIO_VERSION = "master"     # o un tag para anclar el curso, p. ej. "v0.4.0b"
@@ -383,8 +372,6 @@ Después:
 - Quita el botón "Powered by Netlify" en *Project configuration → General → Powered by Netlify badge*. Hay que hacerlo a mano en cada sitio.
 - Abre la web y comprueba la versión de la app en **"Acerca de"**.
 
----
-
 ## 12. Preguntas frecuentes
 
 ::: details full
@@ -396,13 +383,24 @@ Netlify reconstruye ese curso y lo publica en un par de minutos, con la misma ve
 ::: details full
 **pi-question-circle Actualizo la app (push a `temar.io`). ¿Se actualizan los cursos?**
 
-No: solo el demo. Los anclados a un tag no cambian nunca solos. Los de `master` cogen la app nueva en su siguiente construcción, que llega con el próximo push al curso o con *Trigger deploy* en Netlify.
+No: solo el demo. Los anclados a un tag no cambian nunca solos. Los de `master` cogen la app nueva en **su** siguiente construcción, que llega con el próximo push al curso o con *Trigger deploy* en Netlify.
 :::
 
 ::: details full
 **pi-question-circle ¿Cómo paso un curso a otra versión de la app, o vuelvo atrás si algo se rompe?**
 
-Pon el tag que quieras en `TEMARIO_VERSION` y haz push. Alternativa rápida: en Netlify, *Deploys*, elige un despliegue anterior y pulsa *Publish deploy*.
+En el archivo `netlify.toml`, pon el tag que quieras en `TEMARIO_VERSION` y haz push. El curso se volverá a construir en Netlify con esa versión. Si pones `master` se usará la última versión de Temar.io, si pones un tag concreto, se usará esa versión.
+
+```toml netlify.toml
+[build.environment]
+  TEMARIO_REPO = "https://github.com/borilio/temar.io.git"
+  TEMARIO_VERSION = "master"     # o un tag para anclar el curso, p. ej. "v0.3.0b"
+  NODE_VERSION = "22"
+```
+
+> [!tip] Alternativa rápida para volver a una versión anterior
+> En Netlify, *Deploys*, elige un despliegue anterior (existe un historial) y pulsa *Publish deploy*.
+
 :::
 
 ::: details full
