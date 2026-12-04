@@ -2,6 +2,10 @@
 
 # Widgets
 
+> [!note]
+>
+> Los widgets solo los dibuja la app: fuera de ella (en GitHub o en otro visor de Markdown) este archivo muestra su código `:::` sin el diseño. Para verlos, el [tema "Widgets" de la web del demo](https://temario-demo.netlify.app/tema/widgets).
+
 Los widgets son bloques de contenido con un diseño propio para presentar la información de forma más visual que los párrafos, las listas o los avisos: pasos de un proceso, ideas destacadas, contenido desplegable… Cada widget tiene su propio CSS, pero se escriben **en Markdown normal**, dentro de un bloque que empieza por `:::` y el nombre del widget, y termina con `:::`.
 
 ````markdown

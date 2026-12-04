@@ -11,7 +11,7 @@ Visor de temarios en Markdown. Cada curso está en su propio repo, con solo su c
 
 - Demo (este repo, con el curso `contenido-demo`): <https://temario-demo.netlify.app>
 - Cómo crear un curso: [contenido-demo/temario/crear-un-curso.md](contenido-demo/temario/crear-un-curso.md) (también en la web del demo, bloque "Documentación")
-- Widgets disponibles en los `.md`: tema "Widgets" del demo (`contenido-demo/temario/widgets.md`)
+- Widgets disponibles en los `.md`: [contenido-demo/temario/widgets.md](contenido-demo/temario/widgets.md) (se ven bien en la web del demo, tema "Widgets")
 
 ---
 
