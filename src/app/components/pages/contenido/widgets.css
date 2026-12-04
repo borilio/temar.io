@@ -7,6 +7,7 @@
                         mezclado con el del texto del tema, para que se lea en temas claros y oscuros
    Los colores también valen en un enlace dentro de un widget, con {.color} (p. ej. un botón de cada color):
      [Windows](…){.success}
+   y con la clase glow en cualquier elemento: {.glow .danger}
    ================================ */
 
 [data-widget] {
@@ -16,43 +17,50 @@
 }
 
 .widget-primary,
-[data-widget] a.primary {
+[data-widget] a.primary,
+.glow.primary {
     --widget-color: var(--p-primary-500);
     --widget-contraste: #fff;
 }
 
 .widget-info,
-[data-widget] a.info {
+[data-widget] a.info,
+.glow.info {
     --widget-color: var(--p-sky-500, #0ea5e9);
     --widget-contraste: #fff;
 }
 
 .widget-success,
-[data-widget] a.success {
+[data-widget] a.success,
+.glow.success {
     --widget-color: var(--p-green-600, #16a34a);
     --widget-contraste: #fff;
 }
 
 .widget-warning,
-[data-widget] a.warning {
+[data-widget] a.warning,
+.glow.warning {
     --widget-color: var(--p-amber-500, #f59e0b);
     --widget-contraste: var(--p-surface-900, #18181b);
 }
 
 .widget-danger,
-[data-widget] a.danger {
+[data-widget] a.danger,
+.glow.danger {
     --widget-color: var(--p-red-600, #dc2626);
     --widget-contraste: #fff;
 }
 
 .widget-light,
-[data-widget] a.light {
+[data-widget] a.light,
+.glow.light {
     --widget-color: var(--p-surface-200, #e4e4e7);
     --widget-contraste: var(--p-surface-900, #18181b);
 }
 
 .widget-dark,
-[data-widget] a.dark {
+[data-widget] a.dark,
+.glow.dark {
     --widget-color: var(--p-surface-700, #3f3f46);
     --widget-contraste: #fff;
 }
@@ -98,6 +106,80 @@
     display: inline-block;
     vertical-align: top;
     margin-inline: 0 1rem;
+}
+
+/* glow: brillo del color del widget que respira siempre (excepción a "animar solo con el ratón encima": su gracia
+   es llamar la atención). También como clase en cualquier elemento del .md: {.glow}, con el color del curso o el
+   de {.glow .danger}… Las imágenes, con drop-shadow (sigue la forma del dibujo: logos con transparencia) */
+.glow,
+.markdown-body [data-widget].widget-glow {
+    --glow-color: var(--widget-color, var(--p-primary-500));
+    animation: glow 1.8s ease-in-out infinite alternate; /* sube y baja suave, como una respiración */
+}
+
+img.glow {
+    animation-name: glow-imagen;
+}
+
+/* Widget de botones: no brilla su caja (un rectángulo transparente) sino cada botón, con una capa detrás (::after)
+   para no pisar la sombra de volumen del botón */
+.markdown-body [data-widget="button"].widget-glow {
+    animation: none;
+}
+
+.markdown-body [data-widget="button"].widget-glow a {
+    position: relative;
+}
+
+.markdown-body [data-widget="button"].widget-glow a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    --glow-color: var(--widget-color);
+    animation: glow 1.8s ease-in-out infinite alternate;
+}
+
+/* En un enlace (en línea), un poco de aire para que el brillo no vaya pegado al texto */
+a.glow {
+    padding: 0 0.25em;
+    border-radius: 0.3rem;
+}
+
+/* Mismo tamaño todo el ciclo: solo cambia la intensidad (sin "latido") */
+@keyframes glow {
+    from { box-shadow: 0 0 1.2rem 0.15rem color-mix(in srgb, var(--glow-color) 30%, transparent); }
+    to { box-shadow: 0 0 1.2rem 0.15rem color-mix(in srgb, var(--glow-color) 90%, transparent); }
+}
+
+@keyframes glow-imagen {
+    from { filter: drop-shadow(0 0 0.7rem color-mix(in srgb, var(--glow-color) 35%, transparent)); }
+    to { filter: drop-shadow(0 0 0.7rem color-mix(in srgb, var(--glow-color) 100%, transparent)); }
+}
+
+/* Con "reducir movimiento" en el sistema: brillo fijo */
+@media (prefers-reduced-motion: reduce) {
+    .glow,
+    .markdown-body [data-widget].widget-glow {
+        animation: none;
+        box-shadow: 0 0 1rem 0.1rem color-mix(in srgb, var(--glow-color) 55%, transparent);
+    }
+
+    .markdown-body [data-widget="button"].widget-glow {
+        box-shadow: none;
+    }
+
+    .markdown-body [data-widget="button"].widget-glow a::after {
+        animation: none;
+        box-shadow: 0 0 1rem 0.1rem color-mix(in srgb, var(--widget-color) 55%, transparent);
+    }
+
+    img.glow {
+        box-shadow: none;
+        filter: drop-shadow(0 0 0.6rem color-mix(in srgb, var(--glow-color) 60%, transparent));
+    }
 }
 
 /* bordered: borde del color del widget */

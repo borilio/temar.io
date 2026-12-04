@@ -36,10 +36,65 @@ Todos los widgets aceptan estos modificadores, que se pueden combinar entre sí:
 | `inline` | En línea: varios seguidos se ponen uno junto al otro. |
 | `bordered` | Añade un borde del color del widget, con esquinas redondeadas y espacio interior. Si ya tienen un borde, se pone un poco más grande. |
 | `filled` | Añade un fondo suave del color del widget, con esquinas redondeadas y espacio interior. |
+| `glow` | Un brillo del color del widget que sube y baja suavemente (ver **Brillo**, más abajo). |
 
 > [!note]
 >
 > Algunos modificadores no tendrán efecto sobre algunos widgets, como por ejemplo `filled` en un `alert`, que ya tiene fondo de por sí.
+
+### Brillo (`glow`)
+
+Un brillo que sube y baja suavemente alrededor, como una respiración, para llamar la atención sobre algo concreto. En un widget, con el modificador `glow` (toma el color del widget). Aquí, tres con `inline`:
+
+::: alert danger glow inline
+**Nuevo**
+
+Este aviso tiene brillo.
+:::
+
+::: button glow inline
+[pi-github Ver en GitHub](https://github.com/borilio/temar.io)
+:::
+
+::: details success glow inline
+**Más información**
+
+Un desplegable con brillo.
+:::
+
+```markdown
+::: alert danger glow inline
+**Nuevo**
+
+Este aviso tiene brillo.
+:::
+
+::: button glow inline
+[pi-github Ver en GitHub](https://github.com/borilio/temar.io)
+:::
+
+::: details success glow inline
+**Más información**
+
+Un desplegable con brillo.
+:::
+```
+
+Fuera de los widgets, con la clase `glow` en cualquier elemento (imagen, enlace, párrafo…). Toma el color del curso, o el de un color de la tabla de **Colores** si se añade:
+
+![Logo de Temar.io](img/widgets/logo-temario.png){.glow width=120}
+
+Un [enlace con brillo](https://temario-demo.netlify.app){.glow .warning}.
+
+```markdown
+![Logo de Temar.io](img/widgets/logo-temario.png){.glow width=120}
+
+Un [enlace con brillo](https://temario-demo.netlify.app){.glow .warning}.
+```
+
+> [!tip]
+>
+> En las imágenes, el brillo sigue la forma del dibujo (en un logo con fondo transparente, el contorno del logo).
 
 ## Colores
 
