@@ -10,9 +10,20 @@ Se parte siempre de la **plantilla**, el repo [`curso-plantilla`](https://github
 
 Primero se monta el curso (repo y carpeta), después se prepara su estructura y se publica, y a partir de ahí solo queda escribir los temas.
 
+> [!important]
+>
+> Antes de crear un curso hay que tener la app `temar.io` en el equipo. Si aún no la tienes, clónala y ponla en marcha como se explica en el [README de la app](https://github.com/borilio/temar.io#1-ponerla-en-marcha). Los cursos van en una carpeta `cursos/` **al lado** de la app. Se crea sola al descargar algún curso con `npm run curso`; si solo has clonado la app para crear un curso nuevo (sin descargar ninguno), no existirá todavía y tendrás que crearla a mano:
+>
+> ```text
+> mi-carpeta/
+> ├── temar.io/       ← la app
+> └── cursos/         ← un repo por curso
+>     └── mi-curso/
+> ```
+
 ### Montar el curso
 
-1. En GitHub, abre [`curso-plantilla`](https://github.com/borilio/curso-plantilla) y pulsa **Use this template → Create a new repository**. Llámalo `curso-<carpeta>` (apartado 10) y elige público o privado. El repo nuevo no tiene ninguna relación con la plantilla: no se puede modificar por error.
+1. En GitHub, abre [`curso-plantilla`](https://github.com/borilio/curso-plantilla) y pulsa **Use this template → Create a new repository**. Llámalo `curso-<carpeta>` (apartado "Repositorio git del curso") y elige público o privado. El repo nuevo no tiene ninguna relación con la plantilla: no se puede modificar por error.
 2. Clónalo dentro de `cursos/`, con el nombre de la carpeta del curso (en minúsculas y sin espacios ni tildes):
 
    ```bash
@@ -33,15 +44,15 @@ Primero se monta el curso (repo y carpeta), después se prepara su estructura y 
 
 ### Preparar el curso
 
-1. Edita `json/config.json`. Como mínimo, cambia `nombreCurso`, `preset` y `caducidad` (apartado 5).
-2. Edita `json/temario.json` con el título del curso, los bloques y los temas (apartado 6). Los temas que aún no tengan contenido pueden ir en construcción.
+1. Edita `json/config.json`. Como mínimo, cambia `nombreCurso`, `preset` y `caducidad` (apartado "Referencia de `config.json`").
+2. Edita `json/temario.json` con el título del curso, los bloques y los temas (apartado "Referencia de `temario.json`"). Los temas que aún no tengan contenido pueden ir en construcción.
 3. Sustituye las imágenes de muestra de `img/` (`banner.png`, `logo1.png`…) por las del curso **con el mismo nombre**: así no hay que tocar los JSON. Si no las quieres, bórralas y quita sus referencias (`img` del `temario.json`, `logos` del `config.json`).
 4. Completa el `README.md`: nombre del curso, dirección de su web y notas.
-5. Con la estructura lista, haz commit y push, y crea su web en Netlify (apartado 11). Desde ese momento, **cada push al curso lo publica**.
+5. Con la estructura lista, haz commit y push, y crea su web en Netlify (apartado "Despliegue en Netlify"). Desde ese momento, **cada push al curso lo publica**.
 
 ### Escribir los temas
 
-Ya solo queda escribir los `.md` de los temas en `temario/` (apartado 4): editar, probar en local (apartado 2) y hacer commit y push (apartado 10).
+Ya solo queda escribir los `.md` de los temas en `temario/` (apartado "Escribir los temas"): editar, probar en local (apartado "Probarlo en local") y hacer commit y push (apartado "Repositorio git del curso").
 
 ## 2. Probarlo en local
 
@@ -71,8 +82,8 @@ mi-curso/
 │       ├── 01-primer-tema/
 │       └── 02-segundo-tema/
 ├── img/                       ← logos e imágenes generales (banner, logos del pie, QR...)
-├── descargas/                 ← (opcional) archivos para descargar: apartado 8
-├── netlify.toml               ← cómo construir la web en Netlify: apartado 11
+├── descargas/                 ← (opcional) archivos para descargar: apartado "Descargas"
+├── netlify.toml               ← cómo construir la web en Netlify: apartado "Despliegue en Netlify"
 └── README.md
 ```
 
@@ -99,7 +110,7 @@ Cada tema es un `.md` normal (Markdown con fórmulas, tablas, código...). Adem�
 
 - **Índice del tema:** pon `[TOC]` al principio del `.md`. La app no lo pinta en el texto: con él construye el índice lateral (botón flotante, o `Ctrl+I`) y el índice fijo a la izquierda en pantallas anchas. Sin `[TOC]`, el tema no tiene índice.
 - **Widgets:** la app añade al Markdown sus propios widgets. La guía completa, con ejemplos y su código, es el tema "Widgets" del curso demo (`contenido-demo/temario/widgets.md`). Todo lo demás de Markdown está en el tema principal del demo (`demo.md`).
-- **Widgets automáticos:** con `widgetsAutomaticos` (apartado 5), las tablas y listas sueltas se ven con el estilo de su widget sin escribir `:::`. Para una que deba verse normal, `::: none`. Detalles en el apartado "Widgets automáticos" de `widgets.md`.
+- **Widgets automáticos:** con `widgetsAutomaticos` (apartado "Referencia de `config.json`"), las tablas y listas sueltas se ven con el estilo de su widget sin escribir `:::`. Para una que deba verse normal, `::: none`. Detalles en el apartado "Widgets automáticos" de `widgets.md`.
 - **Ver el `.md` en bruto ("Ver código fuente"):** con `"permitirCodigoFuente": true`, al pulsar 7 veces seguidas en el título de un tema aparece un botón `</>` abajo a la derecha. Ese botón alterna entre la vista normal y el Markdown en bruto. Sirve para enseñar en clase cómo está escrito algo.
 
 ## 5. Referencia de `config.json`
@@ -145,9 +156,9 @@ El `config.json` configura **cómo se comporta y cómo se ve la app** con este c
 | `temasDisponibles` | todos | Ids de los temas visuales del selector, **en ese orden**. Ver [temas visuales](#temas-visuales). |
 | `mostrarLigadurasFuentes` | `true` | Ligaduras en la fuente del código (`=>` o `!=` dibujados como un solo símbolo). |
 | `devMode` | `false` | `true` muestra el panel "Labs" en la ventana de configuración, con opciones avanzadas. Con `false`, la ventana queda más sencilla (para cursos en los que esas opciones no aportan nada). |
-| `permitirCodigoFuente` | `false` | `true` permite activar "Ver código fuente" con los 7 toques (apartado 4). |
+| `permitirCodigoFuente` | `false` | `true` permite activar "Ver código fuente" con los 7 toques (apartado "Escribir los temas"). |
 | `guardarPreferencias` | `false` | `true` guarda en el navegador las preferencias que el usuario cambie en la ventana de configuración. Con `false`, la app arranca siempre igual (mejor en aulas con ordenadores compartidos). |
-| `retardoCarga` | `true` | Pantalla de carga de 2 s al abrir cada tema. `false` mientras se edita (apartado 2). |
+| `retardoCarga` | `true` | Pantalla de carga de 2 s al abrir cada tema. `false` mientras se edita (apartado "Probarlo en local"). |
 | `widgetsAutomaticos` | ninguno | Widgets que se aplican solos, sin escribir `:::`: `"table"` (todas las tablas sueltas) y `"list"` (todas las listas sueltas). Por ejemplo `["table", "list"]`. El usuario puede cambiarlo en la ventana de configuración. |
 | `data.copyright` | sin texto | Texto adicional en "Acerca de". |
 | `data.logos[]` | sin logos | Logos del pie de página. Cada uno con `img` (ruta `img/...`, 50 px de alto como máximo), `link` (se abre en otra pestaña) y `alt`. |
@@ -338,7 +349,7 @@ Cada curso es **su propio repo**, separado del de la app.
 
 ### Subir los cambios desde VS Code
 
-El repo ya existe desde que se creó con la plantilla (apartado 1). Cada cambio es: en el panel de git (`Ctrl+Shift+G`) → **Repositories**, seleccionar el curso, escribir el mensaje, **Commit** y **Sync Changes**.
+El repo ya existe desde que se creó con la plantilla (apartado "Crear el curso"). Cada cambio es: en el panel de git (`Ctrl+Shift+G`) → **Repositories**, seleccionar el curso, escribir el mensaje, **Commit** y **Sync Changes**.
 
 > [!warning]
 >
