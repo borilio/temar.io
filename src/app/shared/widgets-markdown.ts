@@ -97,31 +97,39 @@ const AUTOMATICOS: Record<string, string> = {
 
 /**
  * Widgets automáticos (config.json > widgetsAutomaticos, o lo que se elija en la ventana de configuración): envuelve
- * cada tabla o lista suelta en su widget, sin modificadores, como si el .md la tuviera dentro de ::: table / ::: list.
- * Solo las de primer nivel: las que ya están dentro de un widget, de una cita o de otra lista se quedan como están.
+ * cada tabla o lista en su widget, sin modificadores, como si el .md la tuviera dentro de ::: table / ::: list.
+ * También las de dentro de una cita o una nota. No las que ya están dentro de un widget, ni las sublistas (van con su lista).
  * La lista de widgets llega en el entorno del render: mdParser.render(texto, { widgetsAutomaticos: ['table'] })
  */
 function envolverAutomaticos(estado: any): void {
   const activos: string[] = estado.env?.widgetsAutomaticos ?? [];
   if (!activos.length) return;
   const tokens: any[] = estado.tokens;
+  const dentroDe: string[] = []; // Tipos de los elementos abiertos en cada punto (dónde está cada token)
   for (let i = 0; i < tokens.length; i++) {
     const widget = AUTOMATICOS[tokens[i].type];
-    if (tokens[i].level !== 0 || !widget || !activos.includes(widget)) continue;
-    // Su cierre: el primero del mismo tipo y nivel
-    const tipoCierre = tokens[i].type.replace('_open', '_close');
-    let fin = i + 1;
-    while (fin < tokens.length && !(tokens[fin].type === tipoCierre && tokens[fin].level === 0)) fin++;
-    // Lo de dentro baja un nivel (como dentro de un ::: escrito a mano)
-    for (let j = i; j <= fin; j++) tokens[j].level++;
-    const abrir = new estado.Token('container_widget_open', 'div', 1);
-    abrir.info = widget;
-    abrir.block = true;
-    const cerrar = new estado.Token('container_widget_close', 'div', -1);
-    cerrar.block = true;
-    tokens.splice(fin + 1, 0, cerrar);
-    tokens.splice(i, 0, abrir);
-    i = fin + 2; // sigue después del cierre
+    const libre = !dentroDe.includes('container_widget_open') &&
+      !(widget === 'list' && dentroDe.includes('list_item_open'));
+    if (widget && libre && activos.includes(widget)) {
+      // Su cierre: el primero del mismo tipo y nivel
+      const nivel = tokens[i].level;
+      const tipoCierre = tokens[i].type.replace('_open', '_close');
+      let fin = i + 1;
+      while (fin < tokens.length && !(tokens[fin].type === tipoCierre && tokens[fin].level === nivel)) fin++;
+      // Lo de dentro baja un nivel (como dentro de un ::: escrito a mano)
+      for (let j = i; j <= fin; j++) tokens[j].level++;
+      const abrir = new estado.Token('container_widget_open', 'div', 1);
+      abrir.info = widget;
+      abrir.block = true;
+      abrir.level = nivel;
+      const cerrar = new estado.Token('container_widget_close', 'div', -1);
+      cerrar.block = true;
+      cerrar.level = nivel;
+      tokens.splice(fin + 1, 0, cerrar);
+      tokens.splice(i, 0, abrir); // el widget pasa a ser el token actual: lo de dentro ya no se envuelve
+    }
+    if (tokens[i].nesting === 1) dentroDe.push(tokens[i].type);
+    else if (tokens[i].nesting === -1) dentroDe.pop();
   }
 }
 

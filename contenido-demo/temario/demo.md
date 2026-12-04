@@ -20,12 +20,20 @@ Los ejemplos de arriba están escritos en HTML para que no salgan en el índice 
 
 - Fruta
     - Manzana
+        - Golden
+        - Reineta
     - Naranja
 - Verduras
     - Lechuga
     - Tomate
+        - Cherry
+        - Pera
 
 1. Primer paso
+    1. Preparar
+        1. Lavar
+        2. Cortar
+    2. Cocinar
 2. Segundo paso
 
 # 3. Texto en negrita y cursiva
@@ -117,16 +125,16 @@ También se pueden añadir imágenes especiales con preview si le añadimos la c
 > [!tip] 
 > Se pueden añadir las clases `img-inline` o `img-preview` usando la sintaxis de html `<img src='...' class='img-inline' />` o con markdown `![Alt](ruta){.img-preview}`.
 
-También se puede elegir el tamaño de una imagen con el atributo `width`, en píxeles o en porcentaje del ancho, y combinarlo con clases (aquí `rounded-4`, de Bootstrap, para redondear las esquinas):
+Las imágenes tienen las esquinas algo redondeadas; con la clase `rounded-0` (de Bootstrap) se quedan rectas (y con `rounded-4`, más redondeadas). También se puede elegir el tamaño con el atributo `width`, en píxeles o en porcentaje del ancho, y combinarlo con clases:
 
 ![¿Dónde está Wally?](img/wally.jpg){width=300}
 
-![¿Dónde está Wally?](img/wally.jpg){.rounded-4 width="50%"}
+![¿Dónde está Wally?](img/wally.jpg){.rounded-0 width="50%"}
 
 ```markdown
 ![¿Dónde está Wally?](img/wally.jpg){width=300}
 
-![¿Dónde está Wally?](img/wally.jpg){.rounded-4 width="50%"}
+![¿Dónde está Wally?](img/wally.jpg){.rounded-0 width="50%"}
 ```
 
 > [!tip]
@@ -140,6 +148,24 @@ También se puede elegir el tamaño de una imagen con el atributo `width`, en p�
 | Alice     | TypeScript       | [@alice123](https://github.com/alice123) |
 | Bob       | Python           | [@bobdev](https://github.com/bobdev)     |
 | Claudia   | Go               | [@godev](https://github.com/godev)       |
+
+Con los widgets automáticos, las tablas salen con el aspecto del widget `table`. Dentro de `::: none` se ve la tabla básica:
+
+::: none
+| Nombre    | Lenguaje favorito |
+|-----------|-------------------|
+| Alice     | TypeScript        |
+| Bob       | Python            |
+| Claudia   | Go                |
+:::
+
+```markdown
+::: none
+| Nombre    | Lenguaje favorito |
+|-----------|-------------------|
+| Alice     | TypeScript        |
+:::
+```
 
 # 8. Código
 
@@ -309,3 +335,19 @@ Este [enlace se abre en otra pestaña](https://angular.dev){target="_blank"}.
 > [!warning]
 >
 > No pongas un id propio a un título (`# Apartado {#mi-id}`): el índice del tema sigue usando el id automático y ese apartado desaparecería de él.
+
+# 12. Línea horizontal
+
+Tres guiones solos en una línea (`---`) dibujan una línea que separa partes del texto:
+
+---
+
+Texto después de la línea.
+
+```markdown
+Texto antes de la línea.
+
+---
+
+Texto después de la línea.
+```

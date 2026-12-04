@@ -67,6 +67,7 @@
     width: fit-content;
     max-width: 100%;
     margin-inline: auto;
+    margin-block: 0 1.5rem; /* como el resto de bloques (ver "ESPACIO VERTICAL" en contenido-md.css) */
 }
 
 /* left: alineado a la izquierda, como el texto */
@@ -154,7 +155,6 @@
    ================================ */
 
 .markdown-body [data-widget="alert"] {
-    margin-block: 1rem;
     padding: 1rem 1.25rem;
     background-color: color-mix(in srgb, var(--widget-color) 12%, transparent);
     border: 1px solid color-mix(in srgb, var(--widget-color) 40%, transparent);
@@ -191,10 +191,6 @@
    (Sigue funcionando la forma antigua en HTML: <ol><li><div>…</div></li></ol>)
    Las reglas llevan .markdown-body delante para ganar a los estilos de listas de los temas visuales
    ================================ */
-
-.markdown-body [data-widget="stepper"] {
-    margin-block: 2rem;
-}
 
 .markdown-body [data-widget="stepper"] ol {
     counter-reset: widget-paso;
@@ -287,7 +283,6 @@
    ================================ */
 
 .markdown-body [data-widget="details"] {
-    margin-block: 1rem;
     padding: 0 1.25rem; /* margen del contenido (el título lo compensa con margen negativo) */
     background-color: color-mix(in srgb, var(--widget-color) 6%, transparent);
     border: 1px solid color-mix(in srgb, var(--widget-color) 25%, transparent);
@@ -382,10 +377,6 @@
      :::
    markdown.service.ts quita el [ ] / [x] y pone en el <li> las clases "widget-tarea" y "widget-tarea-hecha"
    ================================ */
-
-.markdown-body [data-widget="checklist"] {
-    margin-block: 1rem;
-}
 
 .markdown-body [data-widget="checklist"] > .widget-titulo {
     margin-bottom: 1rem;
@@ -514,10 +505,6 @@
    Aspecto como las pestañas de PrimeNG: barra con una línea abajo y la activa subrayada del color del widget.
    ================================ */
 
-.markdown-body [data-widget="tabs"] {
-    margin-block: 1rem;
-}
-
 .markdown-body [data-widget="tabs"] > .widget-pestanas {
     display: flex;
     flex-wrap: wrap;
@@ -583,7 +570,6 @@
    ================================ */
 
 .markdown-body [data-widget="list"] {
-    margin-block: 1rem;
     margin-inline: 0 auto;
 }
 
@@ -599,6 +585,11 @@
 .markdown-body [data-widget="list"] li::marker {
     color: var(--widget-color-texto);
     font-weight: 700;
+}
+
+/* Las viñetas dibujadas (ver contenido-md.css) */
+.markdown-body [data-widget="list"] li {
+    --vineta-color: var(--widget-color-texto);
 }
 
 /* Números */
@@ -639,7 +630,6 @@
    ================================ */
 
 .markdown-body [data-widget="table"] {
-    margin-block: 1rem;
     overflow-x: auto; /* en el móvil, una tabla ancha se desplaza en vez de salirse */
     border: 1px solid color-mix(in srgb, var(--widget-color) 30%, transparent);
     border-radius: 0.5rem;
@@ -715,10 +705,6 @@
    El color llega a la ventana con la variable --widget-color (la usan code-header.css y contenido-md.css)
    ================================ */
 
-.markdown-body [data-widget="code"] {
-    margin-block: 1rem;
-}
-
 /* La ventana llena el widget: el widget decide el ancho (por defecto, el del contenido; con full, todo) */
 .markdown-body [data-widget="code"] .code-block-wrapper {
     width: auto;
@@ -765,7 +751,6 @@
 
 .markdown-body [data-widget="youtube"] {
     width: 720px;
-    margin-block: 1.5rem;
     overflow: hidden;
     border: 1px solid var(--widget-color);
     border-radius: 0.75rem;
@@ -818,7 +803,6 @@
 /* mini (solo de este widget): ventana pequeña, para listas de vídeos (con inline, varios en fila) */
 .markdown-body [data-widget="youtube"].widget-mini {
     width: 320px;
-    margin-block: 0.75rem 1.5rem; /* más espacio abajo: los en fila no se separan del contenido que sigue */
     border-radius: 0.5rem;
     box-shadow: 0 3px 14px color-mix(in srgb, var(--widget-color) 30%, transparent);
 }
@@ -840,8 +824,12 @@
    ================================ */
 
 .markdown-body [data-widget="jumbotron"] {
-    margin-block: 2.5rem;
     text-align: center;
+}
+
+/* Más aire que el resto de widgets (el led no: ya tiene su marco) */
+.markdown-body [data-widget="jumbotron"]:not(.widget-led) {
+    margin-block: 2.5rem;
 }
 
 .markdown-body :is([data-widget="jumbotron"].widget-bordered, [data-widget="jumbotron"].widget-filled) {
@@ -966,7 +954,6 @@
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr); /* columnas iguales */
     column-gap: 1.5rem;
-    margin-block: 1.5rem;
 }
 
 .markdown-body [data-widget="grid"] > .widget-rejilla-elemento {
@@ -1021,10 +1008,6 @@
    Cápsula translúcida con volumen (brillo arriba, sombra) y una luz difusa del color del widget dentro.
    Icono automático: descarga si apunta a un archivo (o a descargas/), flecha si es una web externa
    ================================ */
-
-.markdown-body [data-widget="button"] {
-    margin-block: 1.25rem;
-}
 
 .markdown-body [data-widget="button"] > p {
     display: flex;

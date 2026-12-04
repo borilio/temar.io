@@ -53,7 +53,7 @@ Aquí añadiremos estilos para forzar algunos estilos contenido html generado po
 .markdown-body img,
 .markdown-body table {
   display: block;
-  margin: 1rem auto; /* 1rem arriba y abajo, y auto izquierda y derecha */
+  margin-inline: auto; /* el margen de arriba y abajo, en "ESPACIO VERTICAL" */
 }
 
 /* Anulación para imágenes en línea */
@@ -281,4 +281,294 @@ li .code-block-wrapper {
   padding: 0.5rem 0.75rem;
   color: var(--p-text-muted-color);
   font-size: 0.9rem;
+}
+
+/* ================================
+   ESPACIO VERTICAL Y TÍTULOS (todos los temas visuales)
+   El ÚNICO sitio del espaciado entre elementos: los temas visuales (src/assets/themes/markdown) no definen
+   márgenes, solo colores, fuentes y adornos. Así un cambio aquí se ve igual en todos.
+   Ganan a los de los temas de GitHub (copias sin tocar) porque se cargan después, con la misma prioridad.
+   ================================ */
+
+/* Color y raya de los títulos #: por defecto, el color del curso. Los temas con títulos propios
+   (HUD, Retro Gaming) ponen los suyos (:where no suma prioridad, así gana lo que diga el tema) */
+:where(.markdown-body) {
+  --titulo-color: var(--p-primary-color);
+  --titulo-raya: color-mix(in srgb, var(--p-primary-color) 35%, transparent);
+  --subtitulo-color: color-mix(in srgb, var(--p-primary-color) 40%, var(--p-text-color));
+  --subtitulo-raya: color-mix(in srgb, currentColor 35%, transparent);
+  --codigo-texto: color-mix(in srgb, var(--p-primary-color) 70%, var(--p-text-color));
+  --codigo-fondo: color-mix(in srgb, var(--p-primary-color) 12%, transparent);
+  --codigo-borde: 1px solid color-mix(in srgb, var(--p-primary-color) 25%, transparent);
+  --codigo-radio: 0.35rem;
+}
+
+.markdown-body {
+  line-height: 1.65;
+}
+
+.markdown-body :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 1.3;
+}
+
+/* Los bloques solo tienen espacio debajo */
+.markdown-body :is(p, ul, ol, blockquote, table, pre, details),
+.markdown-body .markdown-alert {
+  margin-top: 0;
+}
+
+.markdown-body p {
+  margin-bottom: 1.1rem;
+}
+
+.markdown-body :is(ul, ol, blockquote, details, pre),
+.markdown-body .markdown-alert {
+  margin-bottom: 1.5rem;
+}
+
+/* Elementos de una lista, un poco más separados (el primero, pegado a lo anterior); las sublistas no añaden
+   espacio debajo (solo la de fuera) */
+.markdown-body li {
+  margin-top: 0;
+}
+
+.markdown-body li + li,
+.markdown-body li > :is(ul, ol) {
+  margin-top: 0.45em;
+}
+
+.markdown-body li > :is(ul, ol) {
+  margin-bottom: 0;
+}
+
+.markdown-body img,
+.markdown-body table {
+  margin-block: 1.5rem;
+}
+
+.markdown-body .code-block-wrapper {
+  margin-bottom: 2rem;
+}
+
+.markdown-body hr {
+  margin-block: 2.5rem;
+}
+
+/* Títulos: más espacio antes (separan secciones) que después (van con su contenido) */
+.markdown-body h1 {
+  margin-top: 4.5rem;
+  margin-bottom: 1.5rem;
+  color: var(--titulo-color);
+  border-bottom: 2px solid var(--titulo-raya);
+}
+
+.markdown-body h2 {
+  margin-top: 3.5rem;
+  margin-bottom: 1.1rem;
+  color: var(--subtitulo-color); /* un toque del color del curso, más discreto que el # */
+  /* Raya corta del color del título que se desvanece hacia la derecha (no llega al final, como una sangría respecto a la del #) */
+  border-bottom: 0;
+  background: linear-gradient(90deg, var(--subtitulo-raya), transparent) left bottom / 65% 1px no-repeat;
+}
+
+.markdown-body h3 {
+  margin-top: 2.25rem;
+  margin-bottom: 0.9rem;
+}
+
+.markdown-body :is(h4, h5, h6) {
+  margin-top: 1.75rem;
+  margin-bottom: 0.75rem;
+}
+
+/* Lo primero del tema, sin espacio encima */
+.markdown-body > :first-child {
+  margin-top: 0 !important;
+}
+
+/* ================================
+   NOTAS > [!note], [!tip], [!important], [!warning], [!caution] (todos los temas visuales)
+   Mismo estilo que el widget alert: fondo suave, borde fino y franja a la izquierda del color de la nota,
+   esquinas redondeadas y el icono del título más grande. Colores de la paleta de PrimeNG (como los widgets).
+   El [class] de los selectores solo sube su prioridad, para ganar a los colores de los temas visuales.
+   ================================ */
+
+.markdown-body .markdown-alert[class] {
+  --nota: var(--p-sky-500, #0ea5e9);
+  padding: 0.9rem 1.25rem;
+  color: inherit;
+  background-color: color-mix(in srgb, var(--nota) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--nota) 35%, transparent);
+  border-left: 4px solid var(--nota);
+  border-radius: 0.5rem;
+}
+
+.markdown-body .markdown-alert.markdown-alert-tip[class] { --nota: var(--p-green-600, #16a34a); }
+.markdown-body .markdown-alert.markdown-alert-important[class] { --nota: var(--p-violet-500, #8b5cf6); }
+.markdown-body .markdown-alert.markdown-alert-warning[class] { --nota: var(--p-amber-500, #f59e0b); }
+.markdown-body .markdown-alert.markdown-alert-caution[class] { --nota: var(--p-red-600, #dc2626); }
+
+.markdown-body .markdown-alert[class] .markdown-alert-title[class] {
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--nota) 75%, var(--p-text-color));
+}
+
+.markdown-body .markdown-alert .markdown-alert-title svg {
+  width: 1.15em;
+  height: 1.15em;
+  margin-right: 0 !important;
+  fill: currentColor;
+}
+
+/* Con una línea ">" vacía tras el título, el plugin deja un párrafo vacío: se oculta para que todas las notas
+   tengan el título igual de cerca del texto, se escriban como se escriban */
+.markdown-body .markdown-alert > p:empty {
+  display: none;
+}
+
+/* Un widget al final de una cita o una nota (p. ej. una tabla automática), sin hueco debajo */
+.markdown-body :is(blockquote, .markdown-alert) > [data-widget]:last-child {
+  margin-bottom: 0;
+}
+
+/* Cita normal (>) con el mismo aspecto que las notas, en gris */
+.markdown-body blockquote {
+  --nota: var(--p-surface-500, #64748b);
+  padding: 0.9rem 1.25rem;
+  color: inherit;
+  background-color: color-mix(in srgb, var(--nota) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--nota) 35%, transparent);
+  border-left: 4px solid var(--nota);
+  border-radius: 0.5rem;
+}
+
+/* Código en línea (`code`): pastilla con el color del curso; los temas la cambian con las variables --codigo-* */
+.markdown-body :not(pre) > code {
+  padding: 0.15em 0.45em;
+  font-size: 0.88em;
+  border-radius: var(--codigo-radio);
+  color: var(--codigo-texto);
+  background-color: var(--codigo-fondo);
+  border: var(--codigo-borde);
+}
+
+/* Teclas (<kbd>): tecla con volumen y el color del curso. HUD y Retro tienen la suya (con div.markdown-body, más fuerte) */
+.markdown-body kbd {
+  display: inline-block;
+  padding: 0.1em 0.5em;
+  font-size: 0.82em;
+  line-height: 1.3;
+  vertical-align: baseline;
+  color: var(--p-text-color);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--p-primary-color) 6%, var(--p-content-background)), color-mix(in srgb, var(--p-primary-color) 16%, var(--p-content-background)));
+  border: 1px solid color-mix(in srgb, var(--p-primary-color) 30%, transparent);
+  border-bottom: 3px solid color-mix(in srgb, var(--p-primary-color) 55%, transparent);
+  border-radius: 0.4rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+/* Viñetas de las ul dibujadas con CSS (::before), centradas con la primera línea del texto: la viñeta
+   normal (::marker) no se puede mover y, al agrandarla, quedaba alta. Niveles como el navegador:
+   círculo, círculo hueco y cuadrado. Color: --vineta-color (el widget list pone el suyo; HUD y Retro, el
+   del tema); sin él, el del texto. Fuera: las de símbolo y emoji del widget list (✓, →, –, emoji), que
+   siguen con ::marker, y los que dibujan su propia marca (stepper y lista de tareas) */
+.markdown-body ul:not(:is(.widget-check, .widget-arrow, .widget-dash, .widget-marca, [data-widget="stepper"]) ul) > li:not(.widget-tarea) {
+  --vineta-tamano: 0.5em;
+  position: relative;
+  list-style-type: none;
+  line-height: 1.65em; /* fijo (en px): la viñeta se centra con media línea */
+}
+
+.markdown-body ul:not(:is(.widget-check, .widget-arrow, .widget-dash, .widget-marca, [data-widget="stepper"]) ul) > li:not(.widget-tarea)::before {
+  content: "";
+  position: absolute;
+  left: -1.15em;
+  top: calc(0.825em - var(--vineta-tamano) / 2);
+  width: var(--vineta-tamano);
+  height: var(--vineta-tamano);
+  box-sizing: border-box;
+  border: 0.09em solid var(--vineta-color, currentColor);
+  border-radius: var(--vineta-radio, 50%);
+  background: var(--vineta-fondo, var(--vineta-color, currentColor));
+}
+
+/* Forma por niveles con variables en el <li> (la regla de arriba pesa más y no se podría pisar):
+   2.º nivel, círculo hueco; 3.º y siguientes, cuadrado; modificadores circle y square del widget list, todos */
+.markdown-body :is(ul, ol) ul > li {
+  --vineta-fondo: transparent;
+}
+
+.markdown-body :is(ul, ol) :is(ul, ol) ul > li {
+  --vineta-fondo: var(--vineta-color, currentColor);
+  --vineta-radio: 0;
+}
+
+.markdown-body .widget-circle ul > li {
+  --vineta-fondo: transparent;
+  --vineta-radio: 50%;
+}
+
+.markdown-body .widget-square ul > li {
+  --vineta-fondo: var(--vineta-color, currentColor);
+  --vineta-radio: 0;
+}
+
+/* ================================
+   IMÁGENES, ENLACES, RAYA Y TABLAS (todos los temas; HUD y Retro tienen los suyos con div.markdown-body,
+   que pesa más)
+   ================================ */
+
+/* Imágenes con las esquinas algo redondeadas; {.rounded-0} (Bootstrap) las deja rectas.
+   No las de en línea ni los iconos de los botones */
+.markdown-body img:not(.img-inline, [data-widget="button"] img) {
+  border-radius: 0.5rem;
+}
+
+/* Enlaces: color del curso, subrayado fino y tenue que se marca al pasar el ratón */
+.markdown-body a {
+  color: var(--p-primary-color);
+  text-decoration: underline 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 0.2s;
+}
+
+.markdown-body a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Raya (---): degradado del color del curso que se desvanece hacia los lados */
+.markdown-body hr {
+  height: 2px;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  background-image: linear-gradient(90deg, transparent, color-mix(in srgb, var(--p-primary-color) 55%, transparent), transparent);
+}
+
+/* Tablas fuera del widget table (sin widgets automáticos o con ::: none): estilo mínimo, en gris.
+   :where para no sumar prioridad */
+.markdown-body table:not(:where([data-widget="table"] table)) {
+  border-collapse: collapse;
+}
+
+.markdown-body table:not(:where([data-widget="table"] table)) :is(th, td) {
+  padding: 0.5em 0.9em;
+  border: 1px solid color-mix(in srgb, var(--p-text-color) 15%, transparent);
+}
+
+.markdown-body table:not(:where([data-widget="table"] table)) th {
+  font-weight: 600;
+  background-color: color-mix(in srgb, var(--p-text-color) 6%, transparent);
+}
+
+.markdown-body table:not(:where([data-widget="table"] table)) tr {
+  background-color: transparent;
+  border-top: 0;
+}
+
+.markdown-body table:not(:where([data-widget="table"] table)) tr:nth-child(2n) {
+  background-color: color-mix(in srgb, var(--p-text-color) 3%, transparent);
 }

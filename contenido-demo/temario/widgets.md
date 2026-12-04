@@ -111,9 +111,9 @@ Las tablas y las listas pueden verse con el estilo de su widget (`table` y `list
 - **El curso**, en su `config.json`: `"widgetsAutomaticos": ["table", "list"]` (las dos, una o ninguna). Si no está, ninguna.
 - **Cada usuario**, en la ventana de configuración, apartado **Widgets automáticos**. El cambio se ve al momento y solo se recuerda si el curso guarda las preferencias.
 
-Solo se envuelven las tablas y listas **sueltas**: las que ya están dentro de un widget, de una cita o de otra lista se quedan como están. Por eso:
+Lo escrito a mano manda:
 
-- Para dar a una tabla o lista concreta **otro aspecto**, se escribe su widget a mano con sus modificadores (`::: table flat`): lo escrito a mano manda.
+- Para dar a una tabla o lista concreta **otro aspecto**, se escribe su widget a mano con sus modificadores (`::: table flat`).
 - Para que se vea **normal, sin widget**, se mete dentro de `::: none`. Vale para varias tablas y listas seguidas.
 
 ::: none

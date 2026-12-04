@@ -261,6 +261,8 @@ Si quieres un CSS que no está en esas carpetas:
 
 - **De código:** highlight.js trae más de 160 estilos en `node_modules/highlight.js/styles/`. Copia el que quieras a `src/assets/themes/highlight/`.
 - **De contenido:** crea el tuyo en `src/assets/themes/markdown/`, con todas sus reglas dentro de `.markdown-body`.
+  - **Sin márgenes entre elementos** (títulos, párrafos, listas, tablas, código…): el espaciado vertical es común a todos los temas y está en `contenido-md.css` (bloque "ESPACIO VERTICAL Y TÍTULOS"). El tema solo pone colores, fuentes y adornos.
+  - **El aspecto común de los elementos** también está en `contenido-md.css`. Un tema lo cambia con las variables `--…` que ese archivo define, puestas en `.markdown-body`, o con reglas `div.markdown-body …`, que pesan más (como HUD y Retro Gaming).
 
 ### Añadir un preset de color
 
