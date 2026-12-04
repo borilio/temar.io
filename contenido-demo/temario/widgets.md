@@ -47,7 +47,7 @@ Todos los widgets aceptan estos modificadores, que se pueden combinar entre sí:
 Un brillo que sube y baja suavemente alrededor, como una respiración, para llamar la atención sobre algo concreto. En un widget, con el modificador `glow` (toma el color del widget). Aquí, tres con `inline`:
 
 ::: alert danger glow inline
-**Nuevo**
+**pi-sparkles Nuevo**
 
 Este aviso tiene brillo.
 :::
