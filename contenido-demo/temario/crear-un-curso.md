@@ -4,16 +4,43 @@
 
 Un curso es **solo contenido** (JSON, Markdown e imágenes) en su propio repo. La app `temar.io` es común a todos: se le "enchufa" un curso y lo muestra.
 
-Se parte siempre de la **plantilla** (`cursos/plantilla`): un curso vacío con todos los archivos que hacen falta y los JSON con **todos los atributos posibles**.
+Se parte siempre de la **plantilla**, el repo [`curso-plantilla`](https://github.com/borilio/curso-plantilla) (marcado en GitHub como plantilla): un curso de ejemplo con todos los archivos que hacen falta, los JSON con **todos los atributos posibles** e imágenes de muestra.
 
 ## 1. Crear el curso
 
-1. Copia la carpeta `cursos/plantilla` entera dentro de `cursos/`, con el nombre del curso nuevo en minúsculas y sin espacios ni tildes. Por ejemplo, `cursos/mi-curso`.
-2. Edita `json/config.json`. Como mínimo, cambia `nombreCurso`, `preset` y `caducidad` (apartado 5).
-3. Edita `json/temario.json` con el título del curso, los bloques y los temas (apartado 6).
-4. Crea los `.md` de los temas en `temario/` (apartado 4).
-5. Sustituye los logos de prueba de `img/` por los del curso, o deja `logos` vacío.
-6. Reescribe el `README.md` con lo propio del curso.
+Primero se monta todo lo necesario (repo, carpeta, listado y web), y después solo queda escribir el curso y subir los cambios.
+
+### Montar el curso
+
+1. En GitHub, abre [`curso-plantilla`](https://github.com/borilio/curso-plantilla) y pulsa **Use this template → Create a new repository**. Llámalo `curso-<carpeta>` (apartado 10) y elige público o privado. El repo nuevo no tiene ninguna relación con la plantilla: no se puede modificar por error.
+2. Clónalo dentro de `cursos/`, con el nombre de la carpeta del curso (en minúsculas y sin espacios ni tildes):
+
+   ```bash
+   cd cursos
+   git clone https://github.com/borilio/curso-mi-curso.git mi-curso
+   ```
+
+3. Añade el curso a `temar.io/scripts/listado-cursos.mjs`, para que `npm run curso` lo ofrezca para descargar en otros equipos:
+
+   ```js listado-cursos.mjs
+   {
+     carpeta: 'mi-curso',
+     repo: 'https://github.com/borilio/curso-mi-curso.git',
+   },
+   ```
+
+   Este archivo es del repo de la app: haz commit y push en `temar.io`.
+4. Crea su web en Netlify (apartado 11). Desde ese momento, **cada push al curso lo publica**. Si aún no quieres que se vea, deja este paso para más adelante: sin web en Netlify, los push no publican nada.
+
+### Escribir el curso
+
+1. Edita `json/config.json`. Como mínimo, cambia `nombreCurso`, `preset` y `caducidad` (apartado 5).
+2. Edita `json/temario.json` con el título del curso, los bloques y los temas (apartado 6).
+3. Crea los `.md` de los temas en `temario/` (apartado 4).
+4. Sustituye las imágenes de muestra de `img/` (`banner.png`, `logo1.png`…) por las del curso **con el mismo nombre**: así no hay que tocar los JSON. Si no las quieres, bórralas y quita sus referencias (`img` del `temario.json`, `logos` del `config.json`).
+5. Completa el `README.md`: nombre del curso, dirección de su web y notas.
+
+A partir de aquí, el trabajo diario es editar, probar en local (apartado 2) y hacer commit y push (apartado 10).
 
 ## 2. Probarlo en local
 
@@ -306,22 +333,11 @@ Cada curso es **su propio repo**, separado del de la app.
 
 - **Nombre:** `curso-<carpeta>`, por ejemplo `curso-sqlite`. Opcional: en GitHub, añade al repo la etiqueta (*topic*) `temario-curso` (en el engranaje de *About*). Así, buscando `topic:temario-curso` en tus repositorios, salen todos los cursos juntos.
 - **Público o privado:** el del curso puede ser privado (Netlify lo despliega igual). Pero la web publicada sigue siendo pública: privado solo impide clonar o navegar el repo. El que tiene que ser público es `temar.io`.
-- **Comprime las imágenes antes del primer commit:** `npm run comprimir mi-curso` (desde `temar.io/`). Si se hace después, los originales se quedan para siempre en el historial.
+- **Comprime las imágenes antes de hacer commit de ellas:** `npm run comprimir mi-curso` (desde `temar.io/`). Si se hace después, los originales se quedan para siempre en el historial.
 
-### Crearlo y subirlo desde VS Code
+### Subir los cambios desde VS Code
 
-1. En la terminal, inicializa el repo dentro de la carpeta del curso:
-
-   ```bash
-   cd cursos/mi-curso
-   git init
-   ```
-
-2. En el panel de git (`Ctrl+Shift+G`) → **Repositories**, selecciona el curso, escribe el mensaje y pulsa **Commit**.
-3. Pulsa **Publish Branch**, cambia el nombre a `curso-<carpeta>` y elige público o privado.
-4. Añade el curso a `temar.io/scripts/listado-cursos.mjs` (`{ carpeta, repo }`), para que `npm run curso` lo ofrezca en otros equipos.
-
-A partir de ahí, cada cambio es: seleccionar el repo del curso, **Commit** y **Sync Changes**.
+El repo ya existe desde que se creó con la plantilla (apartado 1). Cada cambio es: en el panel de git (`Ctrl+Shift+G`) → **Repositories**, seleccionar el curso, escribir el mensaje, **Commit** y **Sync Changes**.
 
 > [!warning]
 >
