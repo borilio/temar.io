@@ -151,10 +151,15 @@ export class ConfigService {
     this.cambioPintado.next();
   }
 
-  /** Secciones plegables: cada # del tema, plegado en una sección que se abre al pulsarla. Solo es una preferencia
-   *  del usuario (no está en config.json): por defecto, no */
+  /** Secciones plegables por defecto del curso (config.json > seccionesPlegables). Si falta, no */
+  getSeccionesPlegablesPorDefecto(): boolean {
+    return CONFIG.seccionesPlegables ?? false;
+  }
+
+  /** Secciones plegables: cada # del tema, plegado en una sección que se abre al pulsarla. La preferencia del
+   *  usuario si la ha cambiado; si no, la del config.json */
   get seccionesPlegables(): boolean {
-    return this.preferencias.valor('seccionesPlegables') ?? false;
+    return this.preferencias.valor('seccionesPlegables') ?? this.getSeccionesPlegablesPorDefecto();
   }
 
   set seccionesPlegables(valor: boolean) {

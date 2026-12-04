@@ -65,15 +65,15 @@ export class Cabecera implements OnInit {
   }
 
   /**
-   * Vuelve a las opciones por defecto del curso: el tema, las ligaduras y los widgets automáticos del config.json,
-   * el índice fijo activado y las secciones plegables desactivadas.
+   * Vuelve a las opciones por defecto del curso: el tema, las ligaduras, los widgets automáticos y las secciones
+   * plegables del config.json, y el índice fijo activado.
    * Si el curso guarda las preferencias, también se borran del navegador.
    */
   restaurarPredeterminadas() {
     this.themeService.restaurarTema();
     this.configService.mostrarLigaduras = this.configService.getLigadurasPorDefecto();
     this.configService.widgetsAutomaticos = this.configService.getWidgetsAutomaticosPorDefecto();
-    this.configService.seccionesPlegables = false;
+    this.configService.seccionesPlegables = this.configService.getSeccionesPlegablesPorDefecto();
     this.preferencias.olvidar(); // después de lo anterior, que también anota preferencias
     this.messageService.add({
       severity: 'info',
