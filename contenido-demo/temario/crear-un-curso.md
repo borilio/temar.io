@@ -8,7 +8,7 @@ Se parte siempre de la **plantilla**, el repo [`curso-plantilla`](https://github
 
 ## 1. Crear el curso
 
-Primero se monta todo lo necesario (repo, carpeta, listado y web), y después solo queda escribir el curso y subir los cambios.
+Primero se monta el curso (repo y carpeta), después se prepara su estructura y se publica, y a partir de ahí solo queda escribir los temas.
 
 ### Montar el curso
 
@@ -30,17 +30,18 @@ Primero se monta todo lo necesario (repo, carpeta, listado y web), y después so
    ```
 
    Este archivo es del repo de la app: haz commit y push en `temar.io`.
-4. Crea su web en Netlify (apartado 11). Desde ese momento, **cada push al curso lo publica**. Si aún no quieres que se vea, deja este paso para más adelante: sin web en Netlify, los push no publican nada.
 
-### Escribir el curso
+### Preparar el curso
 
 1. Edita `json/config.json`. Como mínimo, cambia `nombreCurso`, `preset` y `caducidad` (apartado 5).
-2. Edita `json/temario.json` con el título del curso, los bloques y los temas (apartado 6).
-3. Crea los `.md` de los temas en `temario/` (apartado 4).
-4. Sustituye las imágenes de muestra de `img/` (`banner.png`, `logo1.png`…) por las del curso **con el mismo nombre**: así no hay que tocar los JSON. Si no las quieres, bórralas y quita sus referencias (`img` del `temario.json`, `logos` del `config.json`).
-5. Completa el `README.md`: nombre del curso, dirección de su web y notas.
+2. Edita `json/temario.json` con el título del curso, los bloques y los temas (apartado 6). Los temas que aún no tengan contenido pueden ir en construcción.
+3. Sustituye las imágenes de muestra de `img/` (`banner.png`, `logo1.png`…) por las del curso **con el mismo nombre**: así no hay que tocar los JSON. Si no las quieres, bórralas y quita sus referencias (`img` del `temario.json`, `logos` del `config.json`).
+4. Completa el `README.md`: nombre del curso, dirección de su web y notas.
+5. Con la estructura lista, haz commit y push, y crea su web en Netlify (apartado 11). Desde ese momento, **cada push al curso lo publica**.
 
-A partir de aquí, el trabajo diario es editar, probar en local (apartado 2) y hacer commit y push (apartado 10).
+### Escribir los temas
+
+Ya solo queda escribir los `.md` de los temas en `temario/` (apartado 4): editar, probar en local (apartado 2) y hacer commit y push (apartado 10).
 
 ## 2. Probarlo en local
 
