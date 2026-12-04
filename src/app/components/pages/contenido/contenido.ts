@@ -61,7 +61,7 @@ export class Contenido implements OnInit {
   public hayError: boolean;
   public fraseCargando: string = "Cargando contenidos..."; // Se cambia por una al azar en el constructor
   private routeSuscripcion!: Subscription; // Para estar al corriente de los cambios que se hacen de url
-  private widgetsSuscripcion?: Subscription; // Cambios de los widgets automáticos (ventana de configuración)
+  private pintadoSuscripcion?: Subscription; // Cambios de widgets automáticos o secciones plegables (ventana de configuración)
 
   // Para la navegación, tener info del tema actual, siguiente y anterior
   public temaActual: Tema | undefined;
@@ -75,6 +75,9 @@ export class Contenido implements OnInit {
   // "Ver código fuente": el .md del tema en bruto en lugar del contenido. El botón se activa con un truco
   // (7 toques seguidos en el título del tema), solo en cursos con config.json > permitirCodigoFuente: true
   public verCodigoFuente = false;
+  public haySecciones = false;    // El tema tiene secciones plegables (botón flotante "Abrir / Plegar todo")
+  public seccionAbierta = false;  // Alguna sección plegable está abierta (el botón pliega todo; si no, abre todo)
+  public mostrarSubir = false;    // Botón "Volver arriba" de la barra flotante (tras bajar 500 px)
   public codigoFuenteHTML: SafeHtml = '';
   private urlTema = ''; // .md del tema actual
   private codigoFuenteActivado = this.leerCodigoFuenteActivado(); // el truco se recuerda mientras la pestaña esté abierta
@@ -151,7 +154,54 @@ export class Contenido implements OnInit {
     });
 
     // Al marcar o desmarcar un widget automático en la configuración, el tema abierto se vuelve a pintar
-    this.widgetsSuscripcion = this.configService.cambioWidgetsAutomaticos.subscribe(() => this.repintarTema());
+    this.pintadoSuscripcion = this.configService.cambioPintado.subscribe(() => this.repintarTema());
+
+    // Secciones plegables: al abrir o plegar una (el evento "toggle" no sube por el DOM: se escucha en la captura)
+    this.elementRef.nativeElement.addEventListener('toggle', (evento: Event) => this.alAlternarSeccion(evento), true);
+  }
+
+  /**
+   * Una sección se ha abierto o plegado. Si se pliega desde su título fijo (la sección empezaba más arriba de la
+   * pantalla), sube a esa sección: si no, al encogerse, la página quedaría en la sección siguiente
+   */
+  private alAlternarSeccion(evento: Event): void {
+    const seccion = evento.target as HTMLElement;
+    if (!(seccion instanceof HTMLDetailsElement) || !seccion.matches('.markdown-body details.seccion')) return;
+    if (!seccion.open && seccion.getBoundingClientRect().top < 0) seccion.scrollIntoView({ block: 'start' });
+    this.actualizarSecciones();
+  }
+
+  /** Mira si el tema tiene secciones plegables y si alguna está abierta (para el botón flotante) */
+  private actualizarSecciones(): void {
+    const secciones = this.secciones;
+    this.haySecciones = secciones.length > 0;
+    this.seccionAbierta = secciones.some(seccion => seccion.open);
+  }
+
+  /**
+   * Botones de la barra flotante de la derecha (contenido.html) y cuándo se ve cada uno. Para añadir un botón: su
+   * condición aquí y su bloque en el HTML. Si no se ve ninguno, la barra desaparece (barraVacia)
+   */
+  public get botonesBarra() {
+    return {
+      secciones: this.haySecciones && !this.cargandoContenido && !this.verCodigoFuente, // el tema tiene secciones plegables
+      codigoFuente: this.botonCodigoFuenteVisible, // tras el truco de los 7 toques
+      subir: this.mostrarSubir, // al bajar más de 500 px
+    };
+  }
+
+  public get barraVacia(): boolean {
+    return !Object.values(this.botonesBarra).some(visible => visible);
+  }
+
+  public subir(): void {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /** Botón flotante: si hay alguna sección abierta, pliega todas; si no, abre todas */
+  public alternarSecciones(): void {
+    const abrir = !this.seccionAbierta;
+    this.secciones.forEach(seccion => seccion.open = abrir);
   }
 
   /**
@@ -309,6 +359,7 @@ export class Contenido implements OnInit {
           this.transformarImagenesPreview();
           this.prepararWidgetsAnimados(); // Widgets con "animated": se animan en bucle con el ratón encima
           this.restaurarScrollTrasRecarga(id); // Si venimos de recargar la página, vuelve a donde se estaba
+          this.actualizarSecciones();
         }, 0);
 
       })
@@ -330,12 +381,13 @@ export class Contenido implements OnInit {
   }
 
   /**
-   * Vuelve a pintar el tema abierto (al cambiar los widgets automáticos): sin pantalla de carga y en el mismo sitio,
+   * Vuelve a pintar el tema abierto (al cambiar los widgets automáticos o las secciones plegables): sin pantalla de carga y en el mismo sitio,
    * para ver el cambio al momento detrás de la ventana de configuración
    */
   private repintarTema(): void {
     if (this.estadoTema !== 'normal' || this.hayError || this.cargandoContenido || !this.urlTema) return;
     const posicion = window.scrollY;
+    const abiertas = this.seccionesAbiertas();
     this.markdownService.convertirMarkdownHTML(this.urlTema, false).then(html => {
       this.contenidoHTML = this.sanitizer.bypassSecurityTrustHtml(html);
       setTimeout(() => {
@@ -343,6 +395,8 @@ export class Contenido implements OnInit {
         this.construirIndice();
         this.transformarImagenesPreview();
         this.prepararWidgetsAnimados();
+        if (abiertas) this.abrirSecciones(abiertas); // las mismas secciones abiertas que antes
+        this.actualizarSecciones();
         window.scrollTo(0, posicion);
       }, 0);
     }).catch(error => console.error("Error al volver a pintar el tema", error));
@@ -471,7 +525,7 @@ export class Contenido implements OnInit {
   guardarScroll(): void {
     if (!this.temaActual) return;
     try {
-      sessionStorage.setItem(CLAVE_SCROLL, JSON.stringify({ id: this.temaActual.id, y: window.scrollY }));
+      sessionStorage.setItem(CLAVE_SCROLL, JSON.stringify({ id: this.temaActual.id, y: window.scrollY, abiertas: this.seccionesAbiertas() }));
     } catch { /* si el navegador no deja usar sessionStorage, no pasa nada */ }
   }
 
@@ -480,7 +534,7 @@ export class Contenido implements OnInit {
     if (this.scrollRestaurado) return;
     this.scrollRestaurado = true;
 
-    let guardado: { id: string; y: number } | null = null;
+    let guardado: { id: string; y: number; abiertas?: number[] | null } | null = null;
     try {
       guardado = JSON.parse(sessionStorage.getItem(CLAVE_SCROLL) ?? 'null');
       sessionStorage.removeItem(CLAVE_SCROLL);
@@ -498,8 +552,30 @@ export class Contenido implements OnInit {
     }));
     const limite = new Promise(fin => setTimeout(fin, 3000));
     const y = guardado.y;
+    if (guardado.abiertas) this.abrirSecciones(guardado.abiertas); // las secciones plegables que estaban abiertas
     Promise.race([Promise.all(cargadas), limite])
       .then(() => requestAnimationFrame(() => window.scrollTo({ top: y, behavior: 'instant' })));
+  }
+
+  /** Secciones plegables del tema (si las hay) */
+  private get secciones(): HTMLDetailsElement[] {
+    return Array.from(this.elementRef.nativeElement.querySelectorAll('.markdown-body details.seccion'));
+  }
+
+  /** Posiciones de las secciones plegables abiertas (null si el tema no tiene) */
+  private seccionesAbiertas(): number[] | null {
+    const secciones = this.secciones;
+    return secciones.length ? secciones.flatMap((seccion, n) => seccion.open ? [n] : []) : null;
+  }
+
+  /** Deja abiertas solo esas secciones, al momento (sin la animación: si no, el scroll caería en otro sitio) */
+  private abrirSecciones(abiertas: number[]): void {
+    const secciones = this.secciones;
+    if (!secciones.length) return;
+    const cuerpo = secciones[0].closest('.markdown-body')!;
+    cuerpo.classList.add('sin-animacion');
+    secciones.forEach((seccion, n) => seccion.open = abiertas.includes(n));
+    setTimeout(() => cuerpo.classList.remove('sin-animacion'), 100);
   }
 
   /**
@@ -653,6 +729,17 @@ export class Contenido implements OnInit {
     try { codificado = encodeURIComponent(decodeURIComponent(id)); } catch { /* un % suelto: se busca tal cual */ }
     const titulo = document.getElementById(id) ?? document.getElementById(codificado);
     const destino = this.verCodigoFuente ? this.lineaCodigo(titulo?.dataset['linea']) : titulo;
+
+    // Secciones plegables: si el apartado está en una sección plegada, se abre y se baja al terminar la animación
+    // (si no, el destino se movería mientras se despliega)
+    let abiertas = 0;
+    for (let seccion = titulo?.closest('details'); seccion; seccion = seccion.parentElement?.closest('details')) {
+      if (!seccion.open) { seccion.open = true; abiertas++; }
+    }
+    if (abiertas && !this.verCodigoFuente) {
+      setTimeout(() => destino?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
+      return;
+    }
     destino?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
@@ -692,6 +779,7 @@ export class Contenido implements OnInit {
   /** "Estás aquí": al hacer scroll, marca el último título que ya ha pasado por la parte de arriba */
   @HostListener('window:scroll')
   alHacerScroll(): void {
+    this.mostrarSubir = window.scrollY > 500; // Barra flotante: "Volver arriba" al bajar más de 500 px (como el general)
     if (this.titulosIndice.length === 0) return;
     cancelAnimationFrame(this.fotogramaScroll);
     this.fotogramaScroll = requestAnimationFrame(() => this.actualizarApartadoActivo());
@@ -701,7 +789,8 @@ export class Contenido implements OnInit {
     const margen = 120; // la barra de navegación fija tapa la parte de arriba
     let activo: string | null = this.entradasIndice[0]?.id ?? null;
     this.titulosVisibles.forEach((titulo, i) => {
-      if (titulo && titulo.getBoundingClientRect().top <= margen) activo = this.entradasIndice[i].id;
+      // checkVisibility: los títulos de una sección plegada no cuentan (están ocultos)
+      if (titulo && titulo.checkVisibility() && titulo.getBoundingClientRect().top <= margen) activo = this.entradasIndice[i].id;
     });
     if (activo !== this.idActivo) {
       this.idActivo = activo;
@@ -966,7 +1055,7 @@ export class Contenido implements OnInit {
     if (this.routeSuscripcion) {
       this.routeSuscripcion.unsubscribe();
     }
-    this.widgetsSuscripcion?.unsubscribe();
+    this.pintadoSuscripcion?.unsubscribe();
     this.consultaAncho?.removeEventListener('change', this.alCambiarAncho);
     this.quitarAnimaciones?.();
   }

@@ -48,6 +48,59 @@ body {
   );
   color: var(--p-primary-color-text, #fff);
 }
+/* ─── Cristal ("Liquid Glass") ───────────────────────────────────────────────
+   Las mismas variables que la barra de navegación (cabecera.css, que tiene las suyas), para la barra flotante
+   de los temas (.cristal) y la cápsula del título fijo de las secciones plegables (contenido-md.css) */
+:root {
+  --cristal-fondo: color-mix(in srgb, var(--p-surface-0) 30%, transparent);
+  --cristal-tinte: color-mix(in srgb, var(--p-primary-500) 18%, transparent);
+  --cristal-canto: rgb(255 255 255 / 0.8);
+  --cristal-canto-suave: rgb(255 255 255 / 0.5);
+  --cristal-halo: rgb(255 255 255 / 0.25);
+  --cristal-grosor: color-mix(in srgb, var(--p-primary-500) 40%, transparent);
+  --cristal-sombra: 0 10px 30px rgb(0 0 0 / 0.18);
+  --cristal-icono: var(--p-primary-700);
+  --cristal-resalte: color-mix(in srgb, var(--p-primary-500) 18%, transparent);
+  /* El fondo en un solo color (el tinte sobre el fondo), para poder animarlo con una transición */
+  --cristal-color: color-mix(in srgb, var(--p-primary-500) 22%, color-mix(in srgb, var(--p-surface-0) 30%, transparent));
+}
+
+html.dark-mode {
+  --cristal-fondo: color-mix(in srgb, var(--p-surface-900) 35%, transparent);
+  --cristal-tinte: color-mix(in srgb, var(--p-primary-400) 22%, transparent);
+  --cristal-canto: rgb(255 255 255 / 0.5);
+  --cristal-canto-suave: rgb(255 255 255 / 0.25);
+  --cristal-halo: rgb(255 255 255 / 0.12);
+  --cristal-grosor: color-mix(in srgb, var(--p-primary-400) 35%, transparent);
+  --cristal-sombra: 0 10px 30px rgb(0 0 0 / 0.45);
+  --cristal-icono: var(--p-primary-300);
+  --cristal-resalte: color-mix(in srgb, var(--p-primary-400) 22%, transparent);
+  --cristal-color: color-mix(in srgb, var(--p-primary-400) 25%, color-mix(in srgb, var(--p-surface-900) 35%, transparent));
+}
+
+.cristal {
+  background:
+    linear-gradient(var(--cristal-tinte), var(--cristal-tinte)),
+    var(--cristal-fondo);
+  backdrop-filter: blur(6px) saturate(180%);
+  -webkit-backdrop-filter: blur(6px) saturate(180%);
+  box-shadow:
+    var(--cristal-sombra),
+    inset 2px 2px 1px -1px var(--cristal-canto),        /* medialuna de luz arriba a la izquierda */
+    inset -2px -2px 1px -1px var(--cristal-canto-suave), /* y más tenue abajo a la derecha */
+    inset 0 0 4px 1px var(--cristal-halo),               /* halo fino en todo el contorno */
+    inset 0 0 16px var(--cristal-grosor);                /* grosor: resplandor del color del tema */
+}
+
+/* Botones de la barra flotante de los temas: solo el icono, del color de los de la barra de navegación */
+.p-button.boton-cristal {
+  color: var(--cristal-icono);
+}
+.p-button.boton-cristal:not(:disabled):hover {
+  background-color: var(--cristal-resalte);
+  color: var(--cristal-icono);
+}
+
 /* Botones flotantes (índice lateral y volver arriba): fondo translúcido del color del tema
    y el icono del mismo color que los de la barra de navegación (oscuro en claro, claro en oscuro) */
 .p-button.boton-acrilico {

@@ -572,3 +572,122 @@ li .code-block-wrapper {
 .markdown-body table:not(:where([data-widget="table"] table)) tr:nth-child(2n) {
   background-color: color-mix(in srgb, var(--p-text-color) 3%, transparent);
 }
+
+/* ================================
+   SECCIONES PLEGABLES (preferencia del usuario; markdown.service.ts > secciones_plegables)
+   Cada # con lo que lleva debajo, en un <details class="seccion">; el título va en el <summary>
+   ================================ */
+.markdown-body details.seccion {
+  margin-bottom: 1.25rem;
+  interpolate-size: allow-keywords; /* permite animar la altura hasta "auto" */
+}
+
+.markdown-body details.seccion > summary {
+  position: relative;
+  display: block;
+  padding-left: 2rem; /* sitio para la flecha */
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.markdown-body details.seccion > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* El título, sin su margen (lo pone la sección) */
+.markdown-body details.seccion > summary > h1 {
+  margin: 0 !important;
+  /* Al convertirse en cápsula (y al volver), el cambio es suave */
+  transition: opacity 0.2s, font-size 0.3s, padding 0.3s, margin 0.3s, border-radius 0.3s, border-color 0.3s,
+    background-color 0.3s, box-shadow 0.3s, backdrop-filter 0.3s;
+}
+
+.markdown-body details.seccion > summary:hover > h1 {
+  opacity: 0.8;
+}
+
+/* La flecha, a la izquierda del título: hacia la derecha plegada y hacia abajo abierta */
+.markdown-body details.seccion > summary::before {
+  content: "";
+  position: absolute;
+  left: 0.6rem;
+  top: 50%;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-top: -0.35rem;
+  border-right: 2px solid var(--titulo-color);
+  border-bottom: 2px solid var(--titulo-color);
+  transform: rotate(-45deg);
+  transition: transform 0.25s;
+}
+
+.markdown-body details.seccion[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+/* Abierta: el contenido separado del título, y más aire antes de la sección siguiente */
+.markdown-body details.seccion[open] > summary {
+  margin-bottom: 1.5rem;
+}
+
+.markdown-body details.seccion[open] {
+  margin-bottom: 3rem;
+}
+
+/* Al abrir y cerrar, la altura cambia suavemente (Chrome/Edge; en los demás, de golpe) */
+.markdown-body details.seccion::details-content {
+  height: 0;
+  overflow: hidden;
+  transition: height 0.3s ease, content-visibility 0.3s allow-discrete;
+}
+
+.markdown-body details.seccion[open]::details-content {
+  height: auto;
+}
+
+/* PRUEBA: el título de la sección abierta se queda fijo arriba mientras se lee, para poder plegarla sin subir.
+   Fijo, se convierte en una "sub-barra" de cristal como la barra de navegación (cabecera.css), justo debajo de ella.
+   El cambio de aspecto usa scroll-state (Chrome/Edge recientes); en los demás navegadores se queda fijo tal cual.
+   Las variables --cristal-* son globales (styles.css) */
+.markdown-body details.seccion[open] > summary {
+  position: sticky;
+  top: 4.5rem; /* justo debajo de la barra de navegación */
+  z-index: 5;
+  container-type: scroll-state; /* para saber si está fijo (stuck) */
+}
+
+/* La flecha, por encima de la cápsula */
+.markdown-body details.seccion > summary::before {
+  z-index: 1;
+}
+
+@container scroll-state(stuck: top) {
+  /* El título, pequeño y en una cápsula de cristal (la flecha queda dentro, a la izquierda) */
+  .markdown-body details.seccion > summary > h1 {
+    width: fit-content;
+    max-width: 100%;
+    margin-left: -2rem !important;
+    padding: 0.45rem 1.4rem 0.45rem 2.4rem;
+    overflow: hidden;
+    font-size: 1.1rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    border-bottom-color: transparent;
+    border-radius: 999px;
+    background-color: var(--cristal-color);
+    backdrop-filter: blur(6px) saturate(180%);
+    -webkit-backdrop-filter: blur(6px) saturate(180%);
+    box-shadow:
+      var(--cristal-sombra),
+      inset 2px 2px 1px -1px var(--cristal-canto),
+      inset -2px -2px 1px -1px var(--cristal-canto-suave),
+      inset 0 0 4px 1px var(--cristal-halo),
+      inset 0 0 16px var(--cristal-grosor);
+  }
+}
+
+/* Al volver a abrir las secciones que estaban abiertas (recarga o volver a pintar), sin animación */
+.markdown-body.sin-animacion details.seccion::details-content {
+  transition: none;
+}

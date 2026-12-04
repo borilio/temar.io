@@ -23,7 +23,7 @@
   <div class="config-fila">
     <div class="config-texto">
       <span class="config-nombre">Widgets automáticos</span>
-      <span class="config-descripcion">Muestra las tablas y listas con el estilo de su widget,<br>aunque el contenido no lo indique</span>
+      <span class="config-descripcion">Envuelve automáticamente estos elementos en un widget<br>aunque originalmente no esté escrito así</span>
     </div>
     <div class="config-casillas">
       @for (opcion of widgetsAutomaticos; track opcion.widget) {
@@ -35,6 +35,25 @@
       }
     </div>
   </div>
+
+  <!-- Accesibilidad: opciones para leer con más comodidad (plegada, para no llenar la ventana de opciones) -->
+  <p-panel toggleable="true" collapsed="true">
+    <ng-template #header>
+      <div class="flex align-items-center gap-2" style="color: var(--p-primary-color)">
+        <i class="bi bi-universal-access"></i>
+        <span class="fw-bold"> Accesibilidad</span>
+      </div>
+    </ng-template>
+
+    <div class="config-fila">
+      <div class="config-texto">
+        <label class="config-nombre" for="interruptor-secciones">Secciones plegables</label>
+        <span class="config-descripcion">Cada sección del tema se muestra plegada<br>y se abre al pulsar su título</span>
+      </div>
+      <p-toggleswitch inputId="interruptor-secciones" [ngModel]="configService.seccionesPlegables"
+        (ngModelChange)="configService.seccionesPlegables = $event" />
+    </div>
+  </p-panel>
 
   <!-- Labs: opciones en pruebas, solo en cursos con devMode -->
   <p-panel [hidden]="!this.devMode" toggleable="true" collapsed="true">

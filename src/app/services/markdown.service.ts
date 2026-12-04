@@ -81,6 +81,36 @@ export class MarkdownService {
         if (token.block && token.map && token.nesting >= 0) token.attrSet('data-linea', String(token.map[0]));
       }
     });
+
+    // Secciones plegables (preferencia del usuario; llega en el entorno del render): cada # de primer nivel abre un
+    // <details class="seccion"> con el título en el <summary>, que se cierra antes del siguiente # o al final.
+    // Lo de antes del primer # queda fuera (siempre visible). Solo si hay 2 # o más; la primera, abierta
+    this.mdParser.core.ruler.push('secciones_plegables', (estado: any) => {
+      if (!estado.env?.seccionesPlegables) return;
+      const tokens: any[] = estado.tokens;
+      const esSeccion = (token: any) => token.type === 'heading_open' && token.tag === 'h1' && token.level === 0;
+      if (tokens.filter(esSeccion).length < 2) return;
+      const html = (contenido: string) => {
+        const token = new estado.Token('html_block', '', 0);
+        token.content = contenido;
+        return token;
+      };
+      const resultado: any[] = [];
+      let abiertas = 0;
+      for (let i = 0; i < tokens.length; i++) {
+        if (esSeccion(tokens[i])) {
+          if (abiertas) resultado.push(html('</details>\n'));
+          resultado.push(html(`<details class="seccion"${abiertas ? '' : ' open'}>\n<summary>`),
+            tokens[i], tokens[i + 1], tokens[i + 2], html('</summary>\n'));
+          i += 2; // el título (heading_open, inline, heading_close) ya está dentro del <summary>
+          abiertas++;
+        } else {
+          resultado.push(tokens[i]);
+        }
+      }
+      if (abiertas) resultado.push(html('</details>\n'));
+      estado.tokens = resultado;
+    });
   }
 
 
@@ -105,9 +135,12 @@ export class MarkdownService {
       await new Promise(resolve => setTimeout(resolve, 2000)); // 2 segundos de espera
     }
 
-    // Los widgets automáticos (tablas y listas envueltas en su widget) se eligen en cada render: pueden cambiar
-    return this.mdParser.render(markdownTraducidoConRutasCorregidas,
-      { widgetsAutomaticos: this.configService.widgetsAutomaticos });
+    // Los widgets automáticos (tablas y listas envueltas en su widget) y las secciones plegables se eligen en cada
+    // render: pueden cambiar
+    return this.mdParser.render(markdownTraducidoConRutasCorregidas, {
+      widgetsAutomaticos: this.configService.widgetsAutomaticos,
+      seccionesPlegables: this.configService.seccionesPlegables,
+    });
 
   }
 

@@ -130,32 +130,54 @@
 
 <!-- DE AQUÍ PARA ABAJO HAY ELEMENTOS VARIOS POSICIONADOS DE FORMA ABSOLUTA -->
 
-<!-- Botón flotante para abrir el índice lateral (si el tema no tiene índice, muestra un aviso).
-     Si algún día hace falta más de una acción aquí, se puede volver a un p-speeddial -->
+<!-- Índice lateral (si el tema no tiene índice, muestra un aviso): solo, a la izquierda, con el mismo cristal que la
+     barra flotante de la derecha. Desaparece mientras carga y con el índice fijo -->
+<div class="barra-flotante barra-izquierda cristal" [class.vacia]="cargandoContenido || indiceFijoVisible"
+    [inert]="cargandoContenido || indiceFijoVisible">
     <p-button
-        [hidden]="this.cargandoContenido || indiceFijoVisible"
         icon="pi pi-compass"
-        [rounded]="true"
-        styleClass="boton-acrilico"
-        class="boton-flotante"
+        [rounded]="true" [text]="true" styleClass="boton-cristal"
         pTooltip="Índice (Ctrl+I)"
         tooltipPosition="right"
         (onClick)="abrirDrawer()"
     />
+</div>
 
-@if (botonCodigoFuenteVisible) {
-<!-- Ver código fuente: el .md en bruto (aparece tras el truco de los 7 toques en el título).
-     Abajo a la derecha, encima del botón de volver arriba (a la izquierda lo taparía el índice) -->
-    <p-button
-        [icon]="verCodigoFuente ? 'pi pi-eye' : 'pi pi-code'"
-        [rounded]="true"
-        styleClass="boton-acrilico"
-        class="boton-codigo-fuente"
-        [pTooltip]="verCodigoFuente ? 'Ver tema' : 'Ver código fuente'"
-        tooltipPosition="left"
-        (onClick)="alternarCodigoFuente()"
-    />
-}
+<!-- Barra flotante de cristal, abajo a la derecha: los botones que tocan en cada momento (contenido.ts > botonesBarra), sin huecos.
+     Los que no tocan se encogen (y no se pueden pulsar ni enfocar); sin ninguno, la barra desaparece.
+     En los temas sustituye al botón general de volver arriba (app.html) -->
+<div class="barra-flotante cristal" [class.vacia]="barraVacia">
+    <!-- Secciones plegables: si hay alguna abierta, pliega todas; si no, abre todas -->
+    <div class="barra-flotante-boton" [class.oculto]="!botonesBarra.secciones" [inert]="!botonesBarra.secciones">
+        <p-button
+            [icon]="seccionAbierta ? 'pi pi-angle-double-up' : 'pi pi-angle-double-down'"
+            [rounded]="true" [text]="true" styleClass="boton-cristal"
+            [pTooltip]="seccionAbierta ? 'Plegar todas las secciones' : 'Abrir todas las secciones'"
+            tooltipPosition="left"
+            (onClick)="alternarSecciones()"
+        />
+    </div>
+    <!-- Ver código fuente: el .md en bruto (aparece tras el truco de los 7 toques en el título) -->
+    <div class="barra-flotante-boton" [class.oculto]="!botonesBarra.codigoFuente" [inert]="!botonesBarra.codigoFuente">
+        <p-button
+            [icon]="verCodigoFuente ? 'pi pi-eye' : 'pi pi-code'"
+            [rounded]="true" [text]="true" styleClass="boton-cristal"
+            [pTooltip]="verCodigoFuente ? 'Ver tema' : 'Ver código fuente'"
+            tooltipPosition="left"
+            (onClick)="alternarCodigoFuente()"
+        />
+    </div>
+    <!-- Volver arriba (al bajar más de 500 px) -->
+    <div class="barra-flotante-boton" [class.oculto]="!botonesBarra.subir" [inert]="!botonesBarra.subir">
+        <p-button
+            icon="pi pi-arrow-up"
+            [rounded]="true" [text]="true" styleClass="boton-cristal"
+            pTooltip="Volver arriba"
+            tooltipPosition="left"
+            (onClick)="subir()"
+        />
+    </div>
+</div>
 
 <!-- 
     Menú lateral (drawer) donde mostraremos el índice de contenidos TOC del tema 

@@ -7,13 +7,14 @@ export interface Preferencias {
   ligaduras?: boolean;    // ligaduras de fuente en el código
   indiceFijado?: boolean; // índice fijo a la izquierda en pantallas anchas
   widgetsAutomaticos?: string[]; // widgets que se aplican solos a tablas y listas ("table", "list")
+  seccionesPlegables?: boolean;  // cada # del tema, plegado en una sección que se abre al pulsarla
 }
 
 // Clave en localStorage (solo se usa si el curso tiene guardarPreferencias: true)
 const CLAVE_PREFERENCIAS = 'temario-preferencias';
 
 /**
- * Preferencias del usuario (tema, ligaduras, índice fijo y widgets automáticos).
+ * Preferencias del usuario (tema, ligaduras, índice fijo, widgets automáticos, secciones plegables…).
  * Solo se guardan en el navegador si el curso lo permite (config.json > guardarPreferencias: true).
  * Si no, duran mientras la página está abierta: al recargar, vuelven las de por defecto.
  * Por defecto no se guarda nada, pensando en las aulas con ordenadores compartidos.

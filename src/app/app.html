@@ -5,7 +5,8 @@
         <router-outlet></router-outlet>
     </main>
 
-    <!-- El botón de volver para arriba que esté disponible en todas los componentes que se usen -->
+    <!-- El botón de volver para arriba en todas las páginas (en los temas va en su barra flotante: contenido.html) -->
+    @if (!enTema()) {
     <p-scrollTop 
         target="window" 
         icon="pi pi-arrow-up" 
@@ -13,6 +14,7 @@
         styleClass="boton-acrilico"
         [buttonProps]="{ rounded: true }"
     />
+    }
 
     <app-pie></app-pie>
 </div>

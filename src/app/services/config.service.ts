@@ -25,8 +25,9 @@ export class ConfigService {
 
   // Widgets automáticos: igual que las ligaduras (la preferencia del usuario o, si no, la del config.json)
   private _widgetsAutomaticos: string[];
-  /** Avisa cuando cambian los widgets automáticos (el tema abierto se vuelve a pintar) */
-  public readonly cambioWidgetsAutomaticos = new Subject<void>();
+  /** Avisa cuando cambia algo que afecta a cómo se pinta el tema (widgets automáticos, secciones plegables):
+   *  el tema abierto se vuelve a pintar */
+  public readonly cambioPintado = new Subject<void>();
 
   constructor(private preferencias: PreferenciasService) {
     this._mostrarLigaduras = this.preferencias.valor('ligaduras') ?? this.getLigadurasPorDefecto();
@@ -147,7 +148,18 @@ export class ConfigService {
   set widgetsAutomaticos(valor: string[]) {
     this._widgetsAutomaticos = valor;
     this.preferencias.cambiar('widgetsAutomaticos', valor);
-    this.cambioWidgetsAutomaticos.next();
+    this.cambioPintado.next();
+  }
+
+  /** Secciones plegables: cada # del tema, plegado en una sección que se abre al pulsarla. Solo es una preferencia
+   *  del usuario (no está en config.json): por defecto, no */
+  get seccionesPlegables(): boolean {
+    return this.preferencias.valor('seccionesPlegables') ?? false;
+  }
+
+  set seccionesPlegables(valor: boolean) {
+    this.preferencias.cambiar('seccionesPlegables', valor);
+    this.cambioPintado.next();
   }
 
 
