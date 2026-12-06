@@ -532,10 +532,12 @@ img.glow {
     margin-bottom: 1rem;
 }
 
-/* Al abrir y cerrar, la altura cambia suavemente (en navegadores que lo admiten; en los demás, de golpe) */
+/* Al abrir y cerrar, la altura cambia suavemente (en navegadores que lo admiten; en los demás, de golpe). Lo que se
+   sale se recorta (para la animación), pero con 2rem de margen: el brillo y las sombras de lo de dentro caben */
 .markdown-body [data-widget="details"]::details-content {
     height: 0;
-    overflow: hidden;
+    overflow: clip;
+    overflow-clip-margin: 2rem;
     transition: height 0.3s ease, content-visibility 0.3s allow-discrete;
 }
 

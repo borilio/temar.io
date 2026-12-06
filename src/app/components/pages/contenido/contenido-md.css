@@ -635,10 +635,12 @@ li .code-block-wrapper {
   margin-bottom: 3rem;
 }
 
-/* Al abrir y cerrar, la altura cambia suavemente (Chrome/Edge; en los demás, de golpe) */
+/* Al abrir y cerrar, la altura cambia suavemente (Chrome/Edge; en los demás, de golpe). Lo que se sale se recorta
+   (para la animación), pero con 2rem de margen: el brillo y las sombras de los widgets caben sin cortarse */
 .markdown-body details.seccion::details-content {
   height: 0;
-  overflow: hidden;
+  overflow: clip;
+  overflow-clip-margin: 2rem;
   transition: height 0.3s ease, content-visibility 0.3s allow-discrete;
 }
 
