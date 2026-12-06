@@ -135,7 +135,7 @@ Todo esto funciona con cualquier curso enchufado. Lo que se configura por curso 
 
 ### Configuración y otras páginas
 
-- **Ventana de configuración** (barra de navegación): tema visual, índice fijo, widgets automáticos (tablas y listas con el estilo de su widget sin escribir `:::`; por defecto, lo del `config.json > widgetsAutomaticos`), el panel plegado **Accesibilidad** (opciones para leer con más comodidad; las que tienen atributo en el `config.json` parten de él) y "Restaurar predeterminadas". Con `devMode`, además, el panel **Labs** (ligaduras de la fuente).
+- **Ventana de configuración** (barra de navegación): tema visual, índice fijo, el panel plegado **Accesibilidad** (opciones para leer con más comodidad; las que tienen atributo en el `config.json` parten de él) y "Restaurar". Con `devMode`, además, el panel **Labs**: opciones que un alumno no necesita, como los widgets automáticos (tablas y listas con el estilo de su widget sin escribir `:::`; por defecto, lo del `config.json > widgetsAutomaticos`) o las ligaduras de la fuente.
 - **Preferencias:** por defecto **no se guardan** (aulas con ordenadores compartidos: la app arranca siempre igual). Con `guardarPreferencias: true` se guardan en el navegador.
 - **6 temas visuales:** Oscuro, Claro, HUD, Retro Gaming, GitHub Oscuro y Sepia.
 - **Acerca de** (con la versión de la app), **Enlaces externos** y **Compartir curso** (`/qr`): QR animado para abrir el curso en el móvil, o el `img/qrcode.png` del curso si existe.

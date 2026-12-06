@@ -19,23 +19,6 @@
     <p-toggleswitch inputId="interruptor-indice" [(ngModel)]="preferencias.indiceFijado" />
   </div>
 
-  <!-- Widgets automáticos: las tablas y listas se envuelven en su widget aunque el .md no lo indique -->
-  <div class="config-fila">
-    <div class="config-texto">
-      <span class="config-nombre">Widgets automáticos</span>
-      <span class="config-descripcion">Envuelve automáticamente estos elementos en un widget<br>aunque originalmente no esté escrito así</span>
-    </div>
-    <div class="config-casillas">
-      @for (opcion of widgetsAutomaticos; track opcion.widget) {
-        <div class="config-casilla">
-          <p-checkbox [inputId]="'automatico-' + opcion.widget" [value]="opcion.widget"
-            [ngModel]="configService.widgetsAutomaticos" (ngModelChange)="configService.widgetsAutomaticos = $event" />
-          <label [for]="'automatico-' + opcion.widget">{{ opcion.nombre }}</label>
-        </div>
-      }
-    </div>
-  </div>
-
   <!-- Accesibilidad: opciones para leer con más comodidad (plegada, para no llenar la ventana de opciones) -->
   <p-panel toggleable="true" collapsed="true">
     <ng-template #header>
@@ -48,7 +31,7 @@
     <div class="config-fila">
       <div class="config-texto">
         <label class="config-nombre" for="interruptor-secciones">Secciones plegables</label>
-        <span class="config-descripcion">Cada sección del tema se muestra plegada<br>y se abre al pulsar su título</span>
+        <span class="config-descripcion">Cada sección del tema se muestra plegada y se abre al pulsar su título</span>
       </div>
       <p-toggleswitch inputId="interruptor-secciones" [ngModel]="configService.seccionesPlegables"
         (ngModelChange)="configService.seccionesPlegables = $event" />
@@ -66,10 +49,31 @@
 
     <p class="small">Aquí se mostrarán opciones solo cuando el modo desarrollador está activado</p>
 
-    <!-- Switch de ligaduras -->
-    <div class="mt-3 d-flex align-items-center gap-2" tooltipPosition="top" [pTooltip]="configService.mostrarLigaduras ? 'Habilitadas': 'Deshabilitadas'"  >
-      <p-toggleswitch id="ligature-switch" [(ngModel)]="this.configService.mostrarLigaduras" />
-      <label for="ligature-switch">Activar ligaduras de fuente</label>
+    <!-- Widgets automáticos: las tablas y listas se envuelven en su widget aunque el .md no lo indique (en Labs:
+         un alumno no sabe qué es un widget; el valor de partida es el del config.json del curso) -->
+    <div class="config-fila mt-3">
+      <div class="config-texto">
+        <span class="config-nombre">Widgets automáticos</span>
+        <span class="config-descripcion">Envuelve automáticamente estos elementos en un widget aunque originalmente no esté escrito así</span>
+      </div>
+      <div class="config-casillas">
+        @for (opcion of widgetsAutomaticos; track opcion.widget) {
+          <div class="config-casilla">
+            <p-checkbox [inputId]="'automatico-' + opcion.widget" [value]="opcion.widget"
+              [ngModel]="configService.widgetsAutomaticos" (ngModelChange)="configService.widgetsAutomaticos = $event" />
+            <label [for]="'automatico-' + opcion.widget">{{ opcion.nombre }}</label>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Ligaduras de fuente: como el resto de opciones, el texto a la izquierda y el interruptor a la derecha -->
+    <div class="config-fila mt-3">
+      <div class="config-texto">
+        <label class="config-nombre" for="interruptor-ligaduras">Ligaduras de fuente</label>
+        <span class="config-descripcion">En el código, junta algunos símbolos (como <code>=&gt;</code> o <code>!=</code>) en uno solo</span>
+      </div>
+      <p-toggleswitch inputId="interruptor-ligaduras" [(ngModel)]="configService.mostrarLigaduras" />
     </div>
 
     <!-- Ejemplo de código coloreado con las clases de highlight.js: toma los colores del tema visual elegido -->

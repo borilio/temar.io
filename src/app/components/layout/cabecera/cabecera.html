@@ -48,9 +48,10 @@
 <p-dialog header="Configuración" [modal]="true" [(visible)]="visible" [maximizable]="true">
     <app-config></app-config>
     <ng-template #footer>
-        <!-- Los dos a la derecha: Restaurar (discreto) y Aceptar -->
+        <!-- Restaurar (con borde, gris) a la izquierda y Aceptar a la derecha -->
         <div class="pie-configuracion">
-            <p-button label="Restaurar predeterminadas" icon="pi pi-refresh" [text]="true" severity="secondary"
+            <p-button label="Restaurar" icon="pi pi-refresh" [outlined]="true" severity="secondary"
+                pTooltip="Restaurar opciones predeterminadas" tooltipPosition="top"
                 (onClick)="restaurarPredeterminadas()" />
             <p-button label="Aceptar" severity="primary" (click)="visible = false" />
         </div>

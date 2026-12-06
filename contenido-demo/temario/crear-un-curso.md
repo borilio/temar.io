@@ -160,7 +160,7 @@ El `config.json` configura **cómo se comporta y cómo se ve la app** con este c
 | `permitirCodigoFuente` | `false` | `true` permite activar "Ver código fuente" con los 7 toques (apartado "Escribir los temas"). |
 | `guardarPreferencias` | `false` | `true` guarda en el navegador las preferencias que el usuario cambie en la ventana de configuración. Con `false`, la app arranca siempre igual (mejor en aulas con ordenadores compartidos). |
 | `retardoCarga` | `true` | Pantalla de carga de 2 s al abrir cada tema. `false` mientras se edita (apartado "Probarlo en local"). |
-| `widgetsAutomaticos` | ninguno | Widgets que se aplican solos, sin escribir `:::`: `"table"` (todas las tablas sueltas) y `"list"` (todas las listas sueltas). Por ejemplo `["table", "list"]`. El usuario puede cambiarlo en la ventana de configuración. |
+| `widgetsAutomaticos` | ninguno | Widgets que se aplican solos, sin escribir `:::`: `"table"` (todas las tablas sueltas) y `"list"` (todas las listas sueltas). Por ejemplo `["table", "list"]`. El usuario puede cambiarlo en la ventana de configuración (panel "Labs", solo con `devMode`). |
 | `seccionesPlegables` | `false` | `true`: cada `#` del tema se muestra plegado y se abre al pulsar su título (solo en los temas con dos `#` o más). Útil sobre todo en cursos que no guardan las preferencias. El usuario puede cambiarlo en la ventana de configuración (panel "Accesibilidad"). |
 | `data.copyright` | sin texto | Texto adicional en "Acerca de". |
 | `data.logos[]` | sin logos | Logos del pie de página. Cada uno con `img` (ruta `img/...`, 50 px de alto como máximo), `link` (se abre en otra pestaña) y `alt`. |

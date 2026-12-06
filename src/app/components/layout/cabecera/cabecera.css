@@ -133,10 +133,10 @@
   display: none;
 }
 
-/* Pie de la ventana de configuración: Restaurar y Aceptar, los dos a la derecha */
+/* Pie de la ventana de configuración: Restaurar a la izquierda y Aceptar a la derecha, separados */
 .pie-configuracion {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
   align-items: center;
   gap: 1rem;
   width: 100%;

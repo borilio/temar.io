@@ -204,7 +204,7 @@ En el siguiente ejemplo, usamos `tabs` y dentro `button` , pues `::::` para las 
 Las tablas y las listas pueden verse con el estilo de su widget (`table` y `list`) sin escribir `:::` en el `.md`: la app las envuelve en su widget de forma implícita, sin modificadores. Se decide en dos sitios:
 
 - **El curso**, en su `config.json`: `"widgetsAutomaticos": ["table", "list"]` (las dos, una o ninguna). Si no está, ninguna.
-- **Cada usuario**, en la ventana de configuración, apartado **Widgets automáticos**. El cambio se ve al momento y solo se recuerda si el curso guarda las preferencias.
+- **Cada usuario**, en la ventana de configuración, panel **Labs** (solo en cursos con `devMode`). El cambio se ve al momento y solo se recuerda si el curso guarda las preferencias.
 
 Lo escrito a mano manda:
 
