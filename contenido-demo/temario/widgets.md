@@ -37,6 +37,7 @@ Todos los widgets aceptan estos modificadores, que se pueden combinar entre sí:
 | `bordered` | Añade un borde del color del widget, con esquinas redondeadas y espacio interior. Si ya tienen un borde, se pone un poco más grande. |
 | `filled` | Añade un fondo suave del color del widget, con esquinas redondeadas y espacio interior. |
 | `glow` | Un brillo del color del widget que sube y baja suavemente (ver **Brillo**, más abajo). |
+| `shine` | Un reflejo de luz que recorre el borde de arriba (ver **Reflejo**, más abajo). |
 
 > [!note]
 >
@@ -96,6 +97,40 @@ Un [enlace con brillo](https://temario-demo.netlify.app){.glow .warning}.
 >
 > Con la clase, el brillo sigue el contorno de lo que se ve: las letras de un texto o un enlace, o el dibujo de una imagen (en un logo con fondo transparente, el contorno del logo). En los widgets brilla su recuadro; en el de botones, cada botón (y con `link`, el texto de cada enlace).
 
+### Reflejo (`shine`)
+
+Un destello de luz en el borde de arriba, como el sol al dar en una superficie brillante: aparece a la izquierda, cruza deprisa casi hasta el final y se apaga. Queda mejor en widgets con forma de caja. Aquí, un aviso y un botón en una fila (ver **Fila**, más abajo):
+
+:::: row middle
+::: alert success shine
+**Con reflejo**
+
+Mira el borde de arriba.
+:::
+
+::: button dark shine
+[pi-github Ver en GitHub](https://github.com/borilio/temar.io)
+:::
+::::
+
+```markdown
+:::: row middle
+::: alert success shine
+**Con reflejo**
+
+Mira el borde de arriba.
+:::
+
+::: button dark shine 
+[pi-github Ver en GitHub](https://github.com/borilio/temar.io)
+:::
+::::
+```
+
+> [!note]
+>
+> Queda bien en los widgets con forma de caja. En algunos (como la tabla) sale cortado por arriba. También vale como clase `{.shine}`, salvo en imágenes sueltas.
+
 ## Colores
 
 Por defecto, los widgets usan el color principal del curso. Se puede elegir otro con uno de estos modificadores:
@@ -109,6 +144,7 @@ Por defecto, los widgets usan el color principal del curso. Se puede elegir otro
 | `danger` | 🔴 Error o situación crítica. |
 | `light` | ⚪ Claro. |
 | `dark` | ⚫ Oscuro. |
+
 
 ## Iconos
 

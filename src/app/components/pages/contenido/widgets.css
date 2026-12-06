@@ -204,6 +204,82 @@ img.glow {
     }
 }
 
+/* shine: destello de sol en el borde de arriba, como el de las portadas de Spotify: aparece a la izquierda, cruza
+   deprisa casi hasta el final encendiéndose y apagándose, descansa y vuelve a empezar. Se mueve siempre, como glow.
+   Modificador común (::: alert shine) o clase en cualquier elemento con caja ({.shine}; en una imagen no: no admite
+   ::after). Es el ::after de la caja: una estrella de luz centrada en el borde (núcleo muy brillante, halo, un rayo
+   largo a lo largo del borde y otro corto en vertical). Blanco en oscuro; en claro, del color del widget */
+.shine,
+.markdown-body [data-widget].widget-shine {
+    --shine-color: rgb(255 255 255);
+    --shine-desde: 5%;  /* dónde aparece y dónde se apaga, en el borde de arriba */
+    --shine-hasta: 80%;
+    --shine-ancho: 7rem; /* largo del rayo que va por el borde */
+    --shine-bajar: 0px;  /* para ponerlo justo sobre el borde si la caja no coincide con lo que se ve */
+    position: relative;
+}
+
+/* En el botón (cápsula): rayo más corto y lejos de las curvas de los extremos, para que no sobresalga de ellas */
+.markdown-body [data-widget="button"].widget-shine {
+    --shine-desde: 2.75rem;
+    --shine-hasta: calc(100% - 2.75rem);
+    --shine-ancho: 3.5rem;
+    --shine-bajar: 2px;
+}
+
+/* En el de código, la caja del widget queda algo por encima del borde de la ventana.
+   (En los que recortan lo que se sale de su caja, como la tabla, solo se ve la mitad de abajo: se deja así) */
+.markdown-body [data-widget="code"].widget-shine {
+    --shine-bajar: 1px;
+}
+
+html:not(.dark-mode) :is(.shine, .markdown-body [data-widget].widget-shine) {
+    --shine-color: var(--widget-color, var(--p-primary-500));
+}
+
+.shine::after,
+.markdown-body [data-widget].widget-shine::after {
+    content: "";
+    position: absolute;
+    top: calc(-1.5rem - 0.5px + var(--shine-bajar)); /* centrado en la línea del borde */
+    left: var(--shine-desde);
+    width: var(--shine-ancho);
+    height: 3rem;
+    translate: -50% 0;
+    pointer-events: none;
+    background:
+        /* núcleo: un punto blanco muy brillante */
+        radial-gradient(circle, var(--shine-color) 0 2px, color-mix(in srgb, var(--shine-color) 70%, transparent) 3.5px, transparent 9px),
+        /* rayo largo, a lo largo del borde */
+        linear-gradient(90deg, transparent, var(--shine-color) 50%, transparent) center / 100% 2px no-repeat,
+        /* rayo corto, en vertical */
+        linear-gradient(transparent, color-mix(in srgb, var(--shine-color) 80%, transparent) 50%, transparent) center / 1.5px 100% no-repeat,
+        /* halo suave alrededor */
+        radial-gradient(closest-side, color-mix(in srgb, var(--shine-color) 35%, transparent), transparent) center / 2.5rem 2.5rem no-repeat;
+    opacity: 0;
+    animation: shine 4.5s ease-in-out infinite;
+}
+
+/* Cruza el borde (por defecto, del 5 % al 80 %) en algo más de 1 s: se enciende (crece y brilla) a mitad de camino
+   y se apaga al llegar; luego descansa */
+@keyframes shine {
+    0% { left: var(--shine-desde); scale: 0.3; opacity: 0; }
+    8% { opacity: 1; }
+    14% { scale: 1; }
+    20% { opacity: 1; }
+    27% { left: var(--shine-hasta); scale: 0.3; opacity: 0; }
+    100% { left: var(--shine-hasta); scale: 0.3; opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .shine::after,
+    .markdown-body [data-widget].widget-shine::after {
+        animation: none;
+        left: 30%;
+        opacity: 0.8;
+    }
+}
+
 /* bordered: borde del color del widget */
 .markdown-body [data-widget].widget-bordered {
     border: 1px solid var(--widget-color);
