@@ -270,19 +270,100 @@ img.glow {
     border-width: 2px;
 }
 
-/* Sin margen sobrante arriba ni abajo dentro del cuadro */
-.markdown-body [data-widget="alert"] > :first-child {
+/* Sin margen sobrante arriba ni abajo dentro del cuadro (ni dentro del texto, si tiene imagen) */
+.markdown-body [data-widget="alert"] > :first-child,
+.markdown-body [data-widget="alert"] > .widget-alert-texto > :first-child {
     margin-top: 0;
 }
 
-.markdown-body [data-widget="alert"] > :last-child {
+.markdown-body [data-widget="alert"] > :last-child,
+.markdown-body [data-widget="alert"] > .widget-alert-texto > :last-child {
     margin-bottom: 0;
 }
 
 /* El título (primera línea en negrita): más grande y del color del widget */
-.markdown-body [data-widget="alert"] > .widget-titulo {
+.markdown-body [data-widget="alert"] > .widget-titulo,
+.markdown-body [data-widget="alert"] > .widget-alert-texto > .widget-titulo {
     font-size: 1.2em;
     color: var(--widget-color-texto);
+}
+
+/* Una imagen sola en su línea, centrada (sin modificadores de imagen, se queda donde se escriba: encima, debajo…) */
+.markdown-body [data-widget="alert"] > p:has(> img:only-child) {
+    text-align: center;
+}
+
+.markdown-body [data-widget="alert"] > p > img:only-child {
+    margin-inline: auto;
+}
+
+/* Con image-left, image-right o image-banner (widgets-markdown.ts > separarImagenAlert): la imagen a un lado y el
+   texto al otro, centrado en vertical, o la imagen arriba de borde a borde */
+.markdown-body [data-widget="alert"]:has(> .widget-alert-imagen) {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.markdown-body [data-widget="alert"] > .widget-alert-imagen img {
+    display: block;
+    max-width: 100%;
+    margin: 0;
+}
+
+.markdown-body [data-widget="alert"] > .widget-alert-texto {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+/* A los lados, la imagen se coloca directamente junto al texto (su contenedor, "invisible" con display: contents):
+   así su ancho en porcentaje ({width=30%}) es del alert, como en cualquier imagen. Sin ancho, el 20 % */
+.markdown-body [data-widget="alert"]:is(.widget-image-left, .widget-image-right) > .widget-alert-imagen {
+    display: contents;
+}
+
+.markdown-body [data-widget="alert"]:is(.widget-image-left, .widget-image-right) > .widget-alert-imagen img {
+    flex: none;
+}
+
+.markdown-body [data-widget="alert"]:is(.widget-image-left, .widget-image-right) > .widget-alert-imagen img:not([width]) {
+    width: 20%;
+}
+
+.markdown-body [data-widget="alert"].widget-image-right {
+    flex-direction: row-reverse;
+}
+
+/* En el móvil, la imagen de los lados pasa arriba, centrada (sin ancho, la mitad) */
+@media (max-width: 576px) {
+    .markdown-body [data-widget="alert"]:is(.widget-image-left, .widget-image-right) {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .markdown-body [data-widget="alert"]:is(.widget-image-left, .widget-image-right) > .widget-alert-imagen img {
+        align-self: center;
+    }
+
+    .markdown-body [data-widget="alert"]:is(.widget-image-left, .widget-image-right) > .widget-alert-imagen img:not([width]) {
+        width: 50%;
+    }
+}
+
+/* Banner (image-banner): arriba, de borde a borde (sin el relleno del alert), con las esquinas del alert */
+.markdown-body [data-widget="alert"].widget-image-banner {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.markdown-body [data-widget="alert"].widget-image-banner > .widget-alert-imagen {
+    max-width: none;
+    margin: -1rem -1.25rem 0;
+}
+
+.markdown-body [data-widget="alert"].widget-image-banner > .widget-alert-imagen img {
+    width: 100%;
+    border-radius: calc(0.5rem - 1px) calc(0.5rem - 1px) 0 0;
 }
 
 /* ================================
@@ -1101,6 +1182,249 @@ img.glow {
         grid-row: auto;
         grid-template-rows: none;
     }
+}
+
+/* carousel (solo de este widget): una imagen cada vez, dentro de un marco con su pie abajo; se pasa deslizando
+   (con encaje, como en Instagram), con las flechas ‹ › de los lados o con los puntos de debajo. Las flechas y los
+   puntos son solo CSS (::scroll-button y ::scroll-marker): de momento, solo Chrome/Edge; en los demás, se desliza.
+   Con el foco en el carrusel, las flechas del teclado pasan de imagen (no de tema: contenido.ts) */
+.markdown-body [data-widget="grid"].widget-carousel {
+    grid-template-rows: auto auto; /* imágenes y pies, compartidas por todas las diapositivas (subgrid) */
+    grid-auto-flow: column;
+    grid-auto-columns: 100%;
+    column-gap: 0;
+    width: min(100%, 720px);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    border: 1px solid color-mix(in srgb, var(--widget-color) 35%, transparent);
+    border-radius: 0.75rem;
+    /* Escaparate: las esquinas algo más oscuras (la luz de cada imagen va en su diapositiva, más abajo) */
+    background: radial-gradient(ellipse at 50% 50%, transparent 55%, color-mix(in srgb, var(--p-text-color) 6%, transparent));    anchor-name: --carrusel;
+    anchor-scope: --carrusel; /* cada carrusel, sus flechas y puntos (si hay varios en el tema) */
+    scroll-marker-group: after;
+}
+
+/* El carrusel ya es un marco: bordered y filled no le añaden espacio interior; bordered pone el borde del color
+   completo y filled el fondo suave del color, bajo las esquinas oscurecidas */
+.markdown-body [data-widget="grid"].widget-carousel:is(.widget-bordered, .widget-filled) {
+    padding: 0;
+}
+
+.markdown-body [data-widget="grid"].widget-carousel.widget-bordered {
+    border-color: var(--widget-color);
+}
+
+.markdown-body [data-widget="grid"].widget-carousel.widget-filled {
+    background-color: color-mix(in srgb, var(--widget-color) 12%, transparent);
+}
+
+/* Cada diapositiva: la imagen y el pie abajo, dentro del marco. Las dos franjas son comunes (subgrid, como en la
+   rejilla normal): la de las imágenes, del alto de la más alta (las más bajas quedan centradas), con un tope
+   (max-height de la imagen); la de los pies, a la misma altura en todas (también si alguna no tiene pie) */
+.markdown-body [data-widget="grid"].widget-carousel > .widget-rejilla-elemento {
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    scroll-snap-align: center;
+    overflow: clip; /* la luz no se sale a las diapositivas de al lado */
+    isolation: isolate;
+}
+
+/* Luz de fondo con los colores de la imagen (como el "modo ambiente" de YouTube): la misma imagen (--imagen, puesta en
+   widgets-markdown.ts), detrás, muy desenfocada, más saturada y semitransparente. Se mueve con su diapositiva */
+.markdown-body [data-widget="grid"].widget-carousel > .widget-rejilla-elemento::before {
+    content: "";
+    grid-row: 1 / -1; /* también detrás del pie (se ve a través de su cristal) */
+    grid-column: 1;
+    z-index: -1;
+    align-self: stretch;
+    margin: 1.5rem 3rem;
+    background: var(--imagen) center / contain no-repeat;
+    filter: blur(90px) saturate(1.8);
+    opacity: 0.55;
+}
+
+.markdown-body [data-widget="grid"].widget-carousel > .widget-rejilla-elemento > img {
+    grid-row: 1;
+    grid-column: 1;
+}
+
+.markdown-body [data-widget="grid"].widget-carousel img {
+    /* El hueco alrededor, con margen (con padding, el redondeo de las esquinas quedaría por fuera de la imagen) */
+    --hueco-abajo: 1rem;
+    width: auto;
+    max-width: calc(100% - 2rem);
+    max-height: clamp(10rem, 40vh, 22rem); /* tope: las más altas se encogen hasta aquí */
+    margin: 1rem auto var(--hueco-abajo);
+    object-fit: contain;
+}
+
+/* Pie: cápsula de cristal centrada (como la barra de navegación): el centro sin tinte, para que se vea la luz de la
+   imagen a través, y el grosor de los cantos del color del widget (como las flechas, el borde y los puntos).
+   En una sola línea (si no cabe, termina en "…") y con alto fijo: los puntos se colocan sabiendo dónde acaba
+   (1rem de margen + 2 × 0.35rem de relleno + 1.5rem de línea = 3.2rem desde abajo) */
+.markdown-body [data-widget="grid"].widget-carousel figcaption {
+    grid-row: 2;
+    grid-column: 1;
+    justify-self: center;
+    max-width: calc(100% - 2rem);
+    margin: 0 0 1rem;
+    padding: 0.35rem 1.1rem;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    line-height: 1.5rem;
+    border-radius: 999px;
+    background: var(--cristal-fondo);
+    backdrop-filter: blur(6px) saturate(180%);
+    box-shadow:
+        0 4px 14px rgb(0 0 0 / 0.12),
+        inset 2px 2px 1px -1px var(--cristal-canto),
+        inset -2px -2px 1px -1px var(--cristal-canto-suave),
+        inset 0 0 4px 1px var(--cristal-halo),
+        inset 0 0 12px color-mix(in srgb, var(--widget-color) 40%, transparent); /* grosor del color del widget */
+    color: var(--p-text-color);
+    font-size: 1rem;
+}
+
+/* Flechas a los lados, centradas en vertical sobre el marco */
+.markdown-body [data-widget="grid"].widget-carousel::scroll-button(*) {
+    position: fixed;
+    position-anchor: --carrusel;
+    position-visibility: anchors-visible;
+    top: calc(anchor(center) - 1.15rem);
+    z-index: 2;
+    width: 2.3rem;
+    height: 2.3rem;
+    border: 1px solid color-mix(in srgb, var(--widget-color) 40%, transparent);
+    border-radius: 50%;
+    background-color: color-mix(in srgb, var(--p-content-background) 80%, transparent);
+    backdrop-filter: blur(6px);
+    color: var(--widget-color-texto);
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.markdown-body [data-widget="grid"].widget-carousel::scroll-button(*):disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+.markdown-body [data-widget="grid"].widget-carousel::scroll-button(left) {
+    content: "‹" / "Imagen anterior";
+    left: calc(anchor(left) + 0.6rem);
+}
+
+.markdown-body [data-widget="grid"].widget-carousel::scroll-button(right) {
+    content: "›" / "Imagen siguiente";
+    right: calc(anchor(right) + 0.6rem);
+}
+
+/* Puntos flotando justo encima del pie, en la parte de abajo de la zona de la imagen (la imagen les deja algo más de
+   sitio abajo); el de la imagen que se ve, del color del widget. Solo en los navegadores que los dibujan.
+   Anclados solo al carrusel (anclados a otro elemento, el navegador no los recoloca al hacer scroll) */
+@supports selector(::scroll-marker) {
+    .markdown-body [data-widget="grid"].widget-carousel img {
+        --hueco-abajo: 1.8rem;
+    }
+}
+
+.markdown-body [data-widget="grid"].widget-carousel::scroll-marker-group {
+    position: fixed;
+    position-anchor: --carrusel;
+    position-visibility: anchors-visible;
+    bottom: calc(anchor(bottom) + 1px + 3.2rem + 0.6rem); /* borde + pie (ver arriba) + separación */
+    left: anchor(center);
+    translate: -50% 0;
+    z-index: 2;
+    display: flex;
+    gap: 0.5rem;
+}
+
+.markdown-body [data-widget="grid"].widget-carousel > .widget-rejilla-elemento::scroll-marker {
+    content: "";
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background-color: color-mix(in srgb, var(--p-text-color) 25%, transparent);
+    cursor: pointer;
+}
+
+.markdown-body [data-widget="grid"].widget-carousel > .widget-rejilla-elemento::scroll-marker:target-current {
+    background-color: var(--widget-color);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .markdown-body [data-widget="grid"].widget-carousel {
+        scroll-behavior: auto;
+    }
+}
+
+/* ================================
+   WIDGET - ROW (fila)
+   Pone en fila lo que tiene dentro (widgets, imágenes, párrafos…, separados por líneas en blanco), con separación
+   entre ellos; lo que no cabe baja a la línea siguiente. Solo CSS. El row lleva un ":" más que los de dentro:
+     :::: row
+     ::: alert
+     …
+     :::
+     ::::
+   Centrado por defecto (left / right lo alinean a un lado); por arriba, para que si uno crece (un desplegable al
+   abrirse) los demás no se muevan. Solo de este widget: equal (todos del mismo ancho, repartiendo toda la fila, y
+   centrados en vertical) y top / middle / bottom (alineación vertical)
+   ================================ */
+
+.markdown-body [data-widget="row"] {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 1.25rem 1.5rem;
+    width: auto;
+}
+
+.markdown-body [data-widget="row"].widget-left {
+    justify-content: flex-start;
+}
+
+.markdown-body [data-widget="row"].widget-right {
+    justify-content: flex-end;
+}
+
+/* Los de dentro, sin sus márgenes (la separación la pone el gap) */
+.markdown-body [data-widget="row"] > :is(*, [data-widget]) {
+    margin: 0;
+}
+
+.markdown-body [data-widget="row"].widget-equal {
+    align-items: center; /* centrados en vertical (p. ej. imágenes de distinto alto) */
+}
+
+.markdown-body [data-widget="row"].widget-equal > * {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+/* Alineación vertical (solo de este widget): top (la normal, salvo con equal), middle y bottom */
+.markdown-body [data-widget="row"].widget-top {
+    align-items: flex-start;
+}
+
+.markdown-body [data-widget="row"].widget-middle {
+    align-items: center;
+}
+
+.markdown-body [data-widget="row"].widget-bottom {
+    align-items: flex-end;
+}
+
+/* Los botones también se igualan: se estiran a todo su hueco (como con block), igual que los widgets con recuadro */
+.markdown-body [data-widget="row"].widget-equal > [data-widget="button"] a {
+    flex: 1;
+    justify-content: center;
 }
 
 /* ================================

@@ -826,6 +826,11 @@ export class Contenido implements OnInit {
    * @param evento Evento de teclado que recibe la función
    */
   /** El foco está en un campo de texto (input, textarea, select o contenido editable) */
+  /** El foco está en un carrusel de imágenes (grid carousel): ahí las flechas pasan de imagen, no de tema */
+  private enCarrusel(evento: KeyboardEvent): boolean {
+    return !!(evento.target as HTMLElement | null)?.closest?.('[data-widget="grid"].widget-carousel');
+  }
+
   private escribiendoEnCampo(evento: KeyboardEvent): boolean {
     const elemento = evento.target as HTMLElement | null;
     return !!elemento && (['INPUT', 'TEXTAREA', 'SELECT'].includes(elemento.tagName) || elemento.isContentEditable);
@@ -847,7 +852,7 @@ export class Contenido implements OnInit {
     // Flechas ← y → (sin teclas modificadoras): tema anterior y siguiente.
     // No actúan si se está escribiendo en un campo (p. ej. un buscador) ni con Alt (atrás/adelante del navegador)
     if (!evento.ctrlKey && !evento.altKey && !evento.metaKey && !evento.shiftKey
-        && !this.escribiendoEnCampo(evento) && !this.hayVentanaAbierta()) {
+        && !this.escribiendoEnCampo(evento) && !this.hayVentanaAbierta() && !this.enCarrusel(evento)) {
       if (evento.key === 'ArrowLeft' && this.temaAnterior) {
         evento.preventDefault();
         this.irAnterior();

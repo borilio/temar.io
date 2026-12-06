@@ -64,7 +64,7 @@ Un desplegable con brillo.
 
 ```markdown
 ::: alert danger glow inline
-**Nuevo**
+**pi-sparkles Nuevo**
 
 Este aviso tiene brillo.
 :::
@@ -73,7 +73,7 @@ Este aviso tiene brillo.
 [pi-github Ver en GitHub](https://github.com/borilio/temar.io)
 :::
 
-::: details success glow borderedinline
+::: details success glow bordered inline
 **Más información**
 
 Un desplegable con brillo.
@@ -210,7 +210,7 @@ La sintaxis `:::` ya funciona para cualquier nombre: `::: mi-widget` se conviert
 
 # Biblioteca de widgets
 
-## Alert
+## Alert (`alert`)
 
 El widget **`alert`** es un cuadro para destacar un contenido (un resumen, una idea importante, una conclusión…), con fondo suave, borde y esquinas redondeadas del color elegido. Dentro puede ir cualquier contenido.
 
@@ -336,6 +336,88 @@ Texto del cuadro.
 :::
 ````
 
+### Con imagen (`image-left`, `image-right`, `image-banner`)
+
+Una imagen sola en su línea sale centrada donde la escribas: encima del texto, debajo… Con `image-left` o `image-right`, sale aparte, a un lado del texto, ocupando el 20 % del ancho (en el móvil, encima), y con `image-banner`, arriba de borde a borde. Para otro tamaño, ponle a la imagen `{width=30%}` (del ancho del alert) o `{width=200}` (en píxeles).
+
+::: alert warning
+![Logo de Temar.io](img/widgets/logo-temario.png){width=100px}
+
+**Encima**
+
+La imagen, escrita antes del texto, sale centrada encima.
+:::
+
+````markdown
+::: alert warning
+![Logo de Temar.io](img/widgets/logo-temario.png){width=100px}
+
+**Encima**
+
+La imagen, escrita antes del texto, sale centrada encima.
+:::
+````
+
+::: alert info image-left
+![Imagen al 20 % (implícito)](img/widgets/logo-temario.png)
+
+**Al 20 % (por defecto)**
+
+Con `image-left`, si no le indicas el ancho, la imagen ocupa el 20 % del ancho del alert.
+:::
+
+::: alert info image-left
+![Imagen al 10 % (con width)](img/widgets/logo-temario.png){width=10%}
+
+**Al 10 % (con `width`)**
+
+Con `{width=10%}` en la imagen, ocupa el 10 % del ancho del alert (con `{width=200}`, 200 píxeles).
+:::
+
+````markdown
+::: alert info image-left
+![Imagen al 20 % (implícito)](img/widgets/logo-temario.png)
+
+**Al 20 % (por defecto)**
+
+Con `image-left`, si no le indicas el ancho, la imagen ocupa el 20 % del ancho del alert.
+:::
+
+::: alert info image-left
+![Imagen al 10 % (con width)](img/widgets/logo-temario.png){width=10%}
+
+**Al 10 % (con `width`)**
+
+Con `{width=10%}` en la imagen, ocupa el 10 % del ancho del alert (con `{width=200}`, 200 píxeles).
+:::
+````
+
+::: alert success image-right
+![Logo de Temar.io](img/widgets/logo-temario.png)
+
+**A la derecha**
+
+Con `image-right`, la imagen pasa al otro lado.
+:::
+
+::: alert image-banner
+![Debian](img/widgets/logo-debian.png)
+
+**Como banner**
+
+Con `image-banner`, la imagen ocupa todo el ancho, arriba.
+:::
+
+````markdown
+::: alert image-banner
+![Debian](img/widgets/logo-debian.png)
+
+**Como banner**
+
+Con `image-banner`, la imagen ocupa todo el ancho, arriba.
+:::
+````
+
 ### Con modificadores
 
 ::: alert full bordered warning
@@ -352,7 +434,7 @@ Guarda tu trabajo: en esta práctica vamos a borrar la base de datos.
 :::
 ````
 
-## Jumbotron
+## Jumbotron (`jumbotron`)
 
 Un titular a lo grande, para dar la bienvenida, abrir un bloque o destacar una idea clave. La primera línea es el titular; las siguientes, el subtítulo.
 
@@ -414,7 +496,7 @@ Ya sabes crear componentes 🎉
 :::
 ````
 
-## Lista
+## Lista (`list`)
 
 Una lista normal con otro tipo de viñeta o de número, del color del widget. Va a la izquierda por defecto. Las sublistas (las que van dentro de otra lista) llevan la misma viñeta o numeración.
 
@@ -529,7 +611,7 @@ En lugar de un modificador de viñeta, se puede poner un emoji. Se pueden poner 
 :::
 ````
 
-## Lista de tareas
+## Lista de tareas (`checklist`)
 
 Casillas del color del widget, marcadas (`[x]`) o sin marcar (`[ ]`). Se marcan y desmarcan pulsando, una a una o todas con los botones de abajo. No se guarda: **Restablecer** o recargar la página, las deja como están en el `.md`.
 
@@ -575,7 +657,7 @@ Casillas del color del widget, marcadas (`[x]`) o sin marcar (`[ ]`). Se marcan 
 :::
 ````
 
-## Stepper
+## Stepper (`stepper`)
 
 El widget **`stepper`** muestra los pasos de un proceso de forma visual y ordenada: cada paso va numerado en un círculo y unido al siguiente por una línea. Se escribe con una **lista numerada normal**; lo primero de cada paso en negrita es su título.
 
@@ -725,7 +807,7 @@ Un `stepper` con borde, relleno, con estilo warning, a la izquierda, animado y m
 :::
 ````
 
-## Desplegable
+## Desplegable (`details`)
 
 Un título que se pulsa para mostrar u ocultar el contenido.
 
@@ -805,7 +887,7 @@ ng generate component saludo
 :::
 ````
 
-## Pestañas
+## Pestañas (`tabs`)
 
 Cada línea solo en negrita abre una pestaña; lo que va debajo, hasta la siguiente, es su contenido. 
 
@@ -887,7 +969,7 @@ brew install node
 :::
 `````
 
-## Tabla
+## Tabla (`table`)
 
 Una tabla normal de Markdown con otro aspecto: cabecera y filas alternas del color del widget, esquinas redondeadas y solo líneas horizontales.
 
@@ -988,7 +1070,117 @@ Puede aplicarse sola a todas las tablas del curso, sin escribir `::: table` (ver
 :::
 ````
 
-## Rejilla de imágenes
+## Fila (`row`)
+
+Pone en fila lo que tiene dentro (widgets, imágenes, párrafos…, separados por una línea en blanco), con separación entre ellos. Lo que no cabe pasa a la línea siguiente; en el móvil se ven uno debajo de otro. Como lleva widgets dentro, se escribe con un `:` más que ellos (ver **Widgets anidados**).
+
+### Básico
+
+Centrada, y cada elemento a su tamaño:
+
+:::: row
+::: alert info
+**pi-info-circle Uno**
+
+Primer aviso.
+:::
+
+::: alert success
+**pi-check Dos**
+
+Segundo aviso, algo más largo que el primero.
+:::
+
+::: alert warning
+**pi-exclamation-triangle Tres**
+
+Tercer aviso.
+:::
+::::
+
+````markdown
+:::: row
+::: alert info
+**pi-info-circle Uno**
+
+Primer aviso.
+:::
+
+::: alert success
+**pi-check Dos**
+
+Segundo aviso, algo más largo que el primero.
+:::
+
+::: alert warning
+**pi-exclamation-triangle Tres**
+
+Tercer aviso.
+:::
+::::
+````
+
+### Mismo ancho (`equal`)
+
+Con `equal` (solo de este widget), todos los widgets de dentro tienen el mismo ancho, se reparten la fila y se centran en vertical. Sirve también para poner imágenes una junto a otra:
+
+::: row equal
+![Debian](img/widgets/logo-debian.png)
+
+![PocketBase](img/widgets/logo-pocketbase.png)
+
+![Copilot](img/widgets/logo-copilot.png)
+:::
+
+````markdown
+::: row equal
+![Debian](img/widgets/logo-debian.png)
+
+![PocketBase](img/widgets/logo-pocketbase.png)
+
+![Copilot](img/widgets/logo-copilot.png)
+:::
+````
+
+> [!tip]
+>
+> Sin widgets dentro (solo imágenes o párrafos), basta con `:::`. Cada imagen va en su propio párrafo (con una línea en blanco entre ellas): si van seguidas, son un solo elemento.
+
+### Alineación vertical (`top`, `middle`, `bottom`)
+
+Por defecto, los elementos de la fila se alinean arriba (`top`), salvo con `equal`, que los centra. Con `middle` (solo de este widget) se centran en vertical y con `bottom` se alinean abajo. Se ve en el ejemplo siguiente.
+
+### Con modificadores
+
+Admite los modificadores comunes: `left` o `right` alinean la fila a un lado, y `bordered`, `filled` y `glow` se aplican a su recuadro. Este ejemplo usa `left`, `middle`, `bordered`, `filled` y `glow`:
+
+:::: row left middle bordered filled glow
+::: alert info
+**pi-book ¿Vas a crear un curso?**
+
+Tienes la guía paso a paso.
+:::
+
+::: button
+[pi-arrow-right Ir a la guía](https://temario-demo.netlify.app/tema/crear-un-curso)
+:::
+::::
+
+````markdown
+:::: row left middle bordered filled glow
+::: alert info
+**pi-book ¿Vas a crear un curso?**
+
+Tienes la guía paso a paso.
+:::
+
+::: button
+[pi-arrow-right Ir a la guía](https://temario-demo.netlify.app/tema/crear-un-curso)
+:::
+::::
+````
+
+## Rejilla de imágenes (`grid`)
 
 Pon las imágenes una debajo de otra y el widget las reparte en una fila (tantas columnas como imágenes). El texto justo debajo de una imagen es su pie (opcional). En el móvil se ven una debajo de otra.
 
@@ -1038,6 +1230,10 @@ Base de datos
 >
 > Se pueden seguir usando las clases `{.img-preview}` y `{.rounded}` como en cualquier imagen de markdown.
 
+> [!caution]
+>
+> El pie va en la línea **justo debajo** de su imagen, sin líneas en blanco entre medias. Si hay una línea en blanco, el texto ya no es el pie de la imagen.
+
 ### Esquinas redondeadas (`rounded`)
 
 Con `rounded` (solo para este widget), todas las imágenes llevan las esquinas redondeadas, como con `{.rounded-4}`.
@@ -1053,6 +1249,42 @@ Con `rounded` (solo para este widget), todas las imágenes llevan las esquinas r
 ![PocketBase](img/widgets/logo-pocketbase.png)
 :::
 ````
+
+### Carrusel (`carousel`)
+
+Con `carousel` (solo para este widget), se ve una imagen cada vez, dentro de un marco con su pie abajo. Se pasa de una a otra deslizando (con el dedo o el panel táctil), con las flechas de los lados o con los puntos de debajo. Con el carrusel seleccionado, también con las flechas del teclado.
+
+::: grid carousel
+![Debian](img/widgets/logo-debian.png)
+Sistema operativo
+
+![PocketBase](img/widgets/logo-pocketbase.png)
+Base de datos
+
+![Copilot](img/widgets/logo-copilot.png)
+Asistente de programación
+:::
+
+````markdown
+::: grid carousel
+![Debian](img/widgets/logo-debian.png)
+Sistema operativo
+
+![PocketBase](img/widgets/logo-pocketbase.png)
+Base de datos
+
+![Copilot](img/widgets/logo-copilot.png)
+Asistente de programación
+:::
+````
+
+> [!note]
+>
+> Las flechas y los puntos solo se ven, de momento, en Chrome y Edge. En los demás navegadores se pasa de imagen deslizando.
+
+> [!tip]
+>
+> El fondo del carrusel toma la luz de los colores de cada imagen. Si quieres darle más color, `filled` lo rellena además con el color del widget (por ejemplo, `::: grid carousel filled info`).
 
 ### Con modificadores
 
@@ -1074,7 +1306,7 @@ Base de datos
 :::
 ````
 
-## Vídeo de YouTube
+## Vídeo de YouTube (`youtube`)
 
 Basta con pegar el enlace del vídeo (vale cualquier forma: `watch?v=`, `youtu.be/`, `shorts/`…; si lleva tiempo, como `&t=90`, empieza ahí).
 
@@ -1199,7 +1431,7 @@ https://www.youtube.com/watch?v=jNQXAC9IVRw
 :::
 ````
 
-## Botón
+## Botón (`button`)
 
 Cada enlace del widget se convierte en un botón.
 
@@ -1384,7 +1616,7 @@ Con `link` (solo de este widget), los botones se ven como un enlace destacado: s
 :::
 ````
 
-## Código
+## Código (`code`)
 
 Los bloques de código normales de Markdown (```` ``` ```` con su lenguaje) ya salen como una ventana, sin widget: barra con el icono y el nombre del lenguaje y botón de copiar. Se adaptan al ancho del código y van centrados. El widget `code` solo hace falta para cambiar su color, posición o tamaño (con `full`, a todo el ancho), ponerle un marco o un icono propio.
 

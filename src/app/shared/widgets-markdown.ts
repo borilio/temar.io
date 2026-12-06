@@ -20,6 +20,7 @@ import contenedor from 'markdown-it-container';
  * - youtube: convierte el enlace en el vídeo incrustado.
  * - code: envuelve un bloque de código (colores, posición, marco…); "pi-algo" es el icono de su barra.
  * - grid: junta cada imagen con el texto de debajo (su pie).
+ * - alert: con image-left, image-right o image-banner, la imagen sale aparte del texto (separarImagenAlert).
  * - button: icono propio si el texto del enlace empieza por "pi-algo".
  * Además, los widgets automáticos: tablas y listas sueltas envueltas en su widget sin escribir ::: (envolverAutomaticos).
  *
@@ -40,6 +41,7 @@ export function widgets(md: Parser): void {
         if (nombre === 'stepper-checkable') return BOTONES_PASOS + '</div>\n';
         if (nombre === 'tabs') return '</div>\n</div>\n'; // cierra la última pestaña y el widget
         if (nombre === 'youtube') return '</figure>\n';
+        if (nombre === 'alert-imagen') return '</div>\n</div>\n'; // cierra el texto y el widget
         return '</div>\n';
       }
 
@@ -61,7 +63,14 @@ export function widgets(md: Parser): void {
       const estilo = variables.length ? ` style="${variables.join('; ')}"` : '';
       const atributos = `data-widget="${escapar(nombre)}"${clases ? ` class="${escapar(clases)}"` : ''}${estilo}` +
         (icono ? ` data-icono="${escapar(icono)}"` : '');
-      const conTitulo = marcarTitulo(tokens, indice);
+      // Alert con imagen: la imagen sale aparte y el título se busca al principio del texto (tras el cierre de la imagen)
+      const conImagen = nombre === 'alert' &&
+        modificadores.some(modificador => ['image-left', 'image-right', 'image-banner'].includes(modificador));
+      const inicioTexto = conImagen ? separarImagenAlert(tokens, indice) : -1;
+      if (inicioTexto >= 0) abiertos[abiertos.length - 1] = 'alert-imagen';
+      // Alert con una imagen encima (sin modificador): el título es lo que va justo debajo de la imagen
+      const imagenEncima = nombre === 'alert' && inicioTexto < 0 && esImagenSola(tokens, indice + 1);
+      const conTitulo = marcarTitulo(tokens, inicioTexto >= 0 ? inicioTexto : imagenEncima ? indice + 3 : indice);
 
       if (nombre === 'details') return abrirDetails(tokens, indice, atributos, conTitulo);
       if (nombre === 'checklist') marcarTareas(tokens, indice);
@@ -152,6 +161,42 @@ function marcarTitulo(tokens: any[], indice: number): boolean {
   const hijos: any[] = contenido.children;
   ponerIcono(hijos, hijos.indexOf(partes[0]) + 1); // "**pi-info-circle Título**": con icono
   return true;
+}
+
+/**
+ * Alert con imagen (solo con image-left, image-right o image-banner; sin ellos, la imagen se queda donde esté): el
+ * primer párrafo de primer nivel del alert que sea solo una imagen (en cualquier sitio) pasa al principio como
+ * <div class="widget-alert-imagen"> y el resto va en <div class="widget-alert-texto"> (se cierra al cerrar el widget).
+ * La posición la da el CSS.
+ * Devuelve la posición del token que abre el texto (el siguiente es lo primero del texto, donde se busca el título)
+ * o -1 si no hay imagen.
+ */
+function separarImagenAlert(tokens: any[], inicio: number): number {
+  const nivel = tokens[inicio].level + 1; // el primer nivel dentro del widget
+  for (let i = inicio + 1; i < tokens.length; i++) {
+    const token = tokens[i];
+    if (token.type === 'container_widget_close' && token.level === nivel - 1) return -1; // fin: sin imagen
+    if (token.level !== nivel || !esImagenSola(tokens, i)) continue;
+
+    // El párrafo de la imagen, al principio y convertido en <div>; su cierre abre también el texto. Sin añadir
+    // tokens: el render ya está recorriéndolos y no vería los de más
+    const imagen = tokens.splice(i, 3);
+    imagen[0].tag = 'div';
+    imagen[0].attrJoin('class', 'widget-alert-imagen');
+    imagen[2].type = 'html_block';
+    imagen[2].content = '</div>\n<div class="widget-alert-texto">\n';
+    tokens.splice(inicio + 1, 0, ...imagen);
+    return inicio + 3;
+  }
+  return -1;
+}
+
+/** Si el token i abre un párrafo que es solo una imagen */
+function esImagenSola(tokens: any[], i: number): boolean {
+  if (tokens[i]?.type !== 'paragraph_open') return false;
+  const partes = (tokens[i + 1]?.children ?? [])
+    .filter((t: any) => !(/^(softbreak|hardbreak)$/.test(t.type) || (t.type === 'text' && t.content.trim() === '')));
+  return partes.length === 1 && partes[0].type === 'image';
 }
 
 /**
@@ -357,7 +402,10 @@ function prepararRejilla(md: Parser, tokens: any[], inicio: number, opciones: an
       while (pie.length && /^(softbreak|hardbreak)$/.test(pie[0].type)) pie.shift();
       while (pie.length && /^(softbreak|hardbreak)$/.test(pie.at(-1).type)) pie.pop();
       const textoPie = pie.length ? md.renderer.renderInline(pie, opciones, entorno).trim() : '';
-      return '<figure class="widget-rejilla-elemento">' + md.renderer.renderInline([imagen], opciones, entorno) +
+      // --imagen: la imagen, para el CSS (el carrusel la pone detrás, desenfocada, como luz de fondo)
+      const src = md.utils.escapeHtml(String(imagen.attrGet('src') ?? '').replace(/'/g, '%27'));
+      return `<figure class="widget-rejilla-elemento" style="--imagen: url('${src}')">` +
+        md.renderer.renderInline([imagen], opciones, entorno) +
         (textoPie ? `<figcaption>${textoPie}</figcaption>` : '') + '</figure>\n';
     }).join('');
 
