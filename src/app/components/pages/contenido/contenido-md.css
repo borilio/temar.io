@@ -521,8 +521,8 @@ li .code-block-wrapper {
    ================================ */
 
 /* Imágenes con las esquinas algo redondeadas; {.rounded-0} (Bootstrap) las deja rectas.
-   No las de en línea ni los iconos de los botones */
-.markdown-body img:not(.img-inline, [data-widget="button"] img) {
+   No las de en línea, ni los iconos de los botones ni los de los lenguajes en los bloques de código */
+.markdown-body img:not(.img-inline, [data-widget="button"] img, .ventana-icono) {
   border-radius: 0.5rem;
 }
 
