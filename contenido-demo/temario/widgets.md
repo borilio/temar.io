@@ -56,7 +56,7 @@ Este aviso tiene brillo.
 [pi-github Ver en GitHub](https://github.com/borilio/temar.io)
 :::
 
-::: details success glow inline
+::: details success glow bordered inline
 **Más información**
 
 Un desplegable con brillo.
@@ -73,7 +73,7 @@ Este aviso tiene brillo.
 [pi-github Ver en GitHub](https://github.com/borilio/temar.io)
 :::
 
-::: details success glow inline
+::: details success glow borderedinline
 **Más información**
 
 Un desplegable con brillo.
@@ -94,7 +94,7 @@ Un [enlace con brillo](https://temario-demo.netlify.app){.glow .warning}.
 
 > [!tip]
 >
-> En las imágenes, el brillo sigue la forma del dibujo (en un logo con fondo transparente, el contorno del logo).
+> Con la clase, el brillo sigue el contorno de lo que se ve: las letras de un texto o un enlace, o el dibujo de una imagen (en un logo con fondo transparente, el contorno del logo). En los widgets brilla su recuadro; en el de botones, cada botón (y con `link`, el texto de cada enlace).
 
 ## Colores
 

@@ -109,12 +109,20 @@
 }
 
 /* glow: brillo del color del widget que respira siempre (excepción a "animar solo con el ratón encima": su gracia
-   es llamar la atención). También como clase en cualquier elemento del .md: {.glow}, con el color del curso o el
-   de {.glow .danger}… Las imágenes, con drop-shadow (sigue la forma del dibujo: logos con transparencia) */
+   es llamar la atención). Dos formas:
+   - En los widgets (modificador glow): brilla su caja (recuadro exterior). En el de botones, cada botón; con link,
+     el texto de cada enlace.
+   - Como clase en cualquier elemento del .md ({.glow}, con el color del curso o el de {.glow .danger}…): brilla
+     el contorno de lo que se ve (drop-shadow), sin recuadro: las letras de un texto o enlace, o el dibujo de una
+     imagen (también los logos con transparencia) */
 .glow,
 .markdown-body [data-widget].widget-glow {
     --glow-color: var(--widget-color, var(--p-primary-500));
     animation: glow 1.8s ease-in-out infinite alternate; /* sube y baja suave, como una respiración */
+}
+
+.glow {
+    animation-name: glow-texto;
 }
 
 img.glow {
@@ -142,16 +150,28 @@ img.glow {
     animation: glow 1.8s ease-in-out infinite alternate;
 }
 
-/* En un enlace (en línea), un poco de aire para que el brillo no vaya pegado al texto */
-a.glow {
-    padding: 0 0.25em;
-    border-radius: 0.3rem;
+/* Con link (enlaces destacados, sin cápsula): brilla el texto, como un {.glow} */
+.markdown-body [data-widget="button"].widget-glow.widget-link a {
+    --glow-color: var(--widget-color);
+    animation: glow-texto 1.8s ease-in-out infinite alternate;
+}
+
+.markdown-body [data-widget="button"].widget-glow.widget-link a::after {
+    content: none;
 }
 
 /* Mismo tamaño todo el ciclo: solo cambia la intensidad (sin "latido") */
 @keyframes glow {
     from { box-shadow: 0 0 1.2rem 0.15rem color-mix(in srgb, var(--glow-color) 30%, transparent); }
     to { box-shadow: 0 0 1.2rem 0.15rem color-mix(in srgb, var(--glow-color) 90%, transparent); }
+}
+
+/* En el texto, dos sombras: una pegada a las letras y otra más amplia (con una sola, en letras finas apenas se ve) */
+@keyframes glow-texto {
+    from { filter: drop-shadow(0 0 0.15rem color-mix(in srgb, var(--glow-color) 30%, transparent))
+                   drop-shadow(0 0 0.5rem color-mix(in srgb, var(--glow-color) 20%, transparent)); }
+    to { filter: drop-shadow(0 0 0.15rem color-mix(in srgb, var(--glow-color) 90%, transparent))
+                 drop-shadow(0 0 0.5rem color-mix(in srgb, var(--glow-color) 70%, transparent)); }
 }
 
 @keyframes glow-imagen {
@@ -162,22 +182,24 @@ a.glow {
 /* Con "reducir movimiento" en el sistema: brillo fijo */
 @media (prefers-reduced-motion: reduce) {
     .glow,
-    .markdown-body [data-widget].widget-glow {
-        animation: none;
-        box-shadow: 0 0 1rem 0.1rem color-mix(in srgb, var(--glow-color) 55%, transparent);
-    }
-
-    .markdown-body [data-widget="button"].widget-glow {
-        box-shadow: none;
-    }
-
+    .markdown-body [data-widget].widget-glow,
+    .markdown-body [data-widget="button"].widget-glow a,
     .markdown-body [data-widget="button"].widget-glow a::after {
         animation: none;
-        box-shadow: 0 0 1rem 0.1rem color-mix(in srgb, var(--widget-color) 55%, transparent);
+    }
+
+    .markdown-body [data-widget].widget-glow:not([data-widget="button"]),
+    .markdown-body [data-widget="button"].widget-glow:not(.widget-link) a::after {
+        box-shadow: 0 0 1rem 0.1rem color-mix(in srgb, var(--glow-color, var(--widget-color)) 55%, transparent);
+    }
+
+    .glow,
+    .markdown-body [data-widget="button"].widget-glow.widget-link a {
+        filter: drop-shadow(0 0 0.15rem color-mix(in srgb, var(--glow-color) 70%, transparent))
+                drop-shadow(0 0 0.5rem color-mix(in srgb, var(--glow-color) 45%, transparent));
     }
 
     img.glow {
-        box-shadow: none;
         filter: drop-shadow(0 0 0.6rem color-mix(in srgb, var(--glow-color) 60%, transparent));
     }
 }
