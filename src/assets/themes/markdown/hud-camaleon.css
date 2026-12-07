@@ -1,0 +1,19 @@
+/* HUD Camaleón: el HUD de siempre (hud.css), pero con el color del curso (preset de PrimeNG) en lugar del cian.
+   El segundo color (h3, h4 y código en línea; el dorado en el clásico) es el contrario del color del curso, calculado
+   solo: mismo brillo e intensidad, con el tono girado --hud-giro grados */
+@import url("hud.css");
+
+:root {
+  --hud-color: var(--p-primary-400);
+  --hud-color-claro: var(--p-primary-200);
+  --hud-giro: 180;
+  --hud-secundario: oklch(from var(--p-primary-300) l c calc(h + var(--hud-giro)));
+  --hud-texto: color-mix(in srgb, var(--p-primary-100) 45%, #e8ecef);
+  --hud-texto-suave: color-mix(in srgb, var(--p-primary-200) 35%, #a5adb5);
+  /* fondos: casi negros con un toque del color del curso */
+  --hud-fondo: color-mix(in srgb, color-mix(in srgb, var(--p-primary-950) 45%, #05070a) 82%, transparent);
+  --hud-panel: color-mix(in srgb, var(--p-primary-900) 45%, transparent);
+  --hud-pre: color-mix(in srgb, color-mix(in srgb, var(--p-primary-950) 50%, #05070a) 75%, transparent);
+  --hud-tecla-arriba: color-mix(in srgb, var(--p-primary-800) 70%, #10141a);
+  --hud-tecla-abajo: color-mix(in srgb, var(--p-primary-950) 50%, #05070a);
+}

@@ -8,6 +8,9 @@
    Los colores también valen en un enlace dentro de un widget, con {.color} (p. ej. un botón de cada color):
      [Windows](…){.success}
    y con la clase glow en cualquier elemento: {.glow .danger}
+   --widget-fondo       (opcional, lo pone el tema visual) base de los fondos suaves de las cajas (alert,
+                        desplegable, filled): sin él, transparente. El tema Cuaderno pone su papel para que
+                        la cuadrícula de la hoja no se vea a través
    ================================ */
 
 [data-widget] {
@@ -287,7 +290,7 @@ html:not(.dark-mode) :is(.shine, .markdown-body [data-widget].widget-shine) {
 
 /* filled: fondo suave del color del widget */
 .markdown-body [data-widget].widget-filled {
-    background-color: color-mix(in srgb, var(--widget-color) 12%, transparent);
+    background-color: color-mix(in srgb, var(--widget-color) 12%, var(--widget-fondo, transparent));
 }
 
 /* bordered y filled: esquinas redondeadas y espacio interior, solo si el widget no tiene los suyos
@@ -336,7 +339,7 @@ html:not(.dark-mode) :is(.shine, .markdown-body [data-widget].widget-shine) {
 
 .markdown-body [data-widget="alert"] {
     padding: 1rem 1.25rem;
-    background-color: color-mix(in srgb, var(--widget-color) 12%, transparent);
+    background-color: color-mix(in srgb, var(--widget-color) 12%, var(--widget-fondo, transparent));
     border: 1px solid color-mix(in srgb, var(--widget-color) 40%, transparent);
     border-radius: 0.5rem;
 }
@@ -545,7 +548,7 @@ html:not(.dark-mode) :is(.shine, .markdown-body [data-widget].widget-shine) {
 
 .markdown-body [data-widget="details"] {
     padding: 0 1.25rem; /* margen del contenido (el título lo compensa con margen negativo) */
-    background-color: color-mix(in srgb, var(--widget-color) 6%, transparent);
+    background-color: color-mix(in srgb, var(--widget-color) 6%, var(--widget-fondo, transparent));
     border: 1px solid color-mix(in srgb, var(--widget-color) 25%, transparent);
     border-radius: 0.75rem;
     overflow: hidden;
@@ -1296,7 +1299,7 @@ html:not(.dark-mode) :is(.shine, .markdown-body [data-widget].widget-shine) {
 }
 
 .markdown-body [data-widget="grid"].widget-carousel.widget-filled {
-    background-color: color-mix(in srgb, var(--widget-color) 12%, transparent);
+    background-color: color-mix(in srgb, var(--widget-color) 12%, var(--widget-fondo, transparent));
 }
 
 /* Cada diapositiva: la imagen y el pie abajo, dentro del marco. Las dos franjas son comunes (subgrid, como en la

@@ -1,7 +1,8 @@
 {
     "nombreCurso": "Demo",
     "preset": "MiPresetSky",
-    "defaultThemeId": "typora",
+    "defaultThemeId": "aula-dark",
+    "temasDisponibles": [],
     "mostrarLigadurasFuentes": true,
     "devMode": true,
     "permitirCodigoFuente": true,

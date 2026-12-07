@@ -7,11 +7,19 @@
 <h1>Título principal</h1>
 <h2>Subtítulo</h2>
 <h3>Tercer nivel</h3>
+<h4>Cuarto nivel</h4>
+<h5>Quinto nivel</h5>
+<h6>Sexto nivel</h6>
+
+
 
 ```markdown
 # Título principal
 ## Subtítulo
 ### Tercer nivel
+#### Cuarto nivel
+##### Quinto nivel
+###### Sexto nivel
 ```
 
 Los ejemplos de arriba están escritos en HTML para que no salgan en el índice del tema; en un tema normal se escriben con `#`, como en el código.

@@ -1,0 +1,78 @@
+/* ==============================================
+   BASE DE LOS TEMAS PROPIOS (Aula, Cuaderno…): no es un tema, la cargan con @import los temas que no
+   parten de un CSS de GitHub.
+   Lo que esos CSS de GitHub dan a los elementos y necesitan los widgets (estaban hechos sobre ellos):
+   tablas, bloques de código, listas, [hidden] de las pestañas… Sin colores, fuentes ni adornos (los pone cada tema)
+   y sin espacio entre elementos (es común a todos los temas: contenido-md.css)
+   ============================================== */
+
+.markdown-body {
+  word-wrap: break-word;
+  -webkit-text-size-adjust: 100%;
+}
+
+.markdown-body [hidden] { display: none !important; }
+.markdown-body details,
+.markdown-body figcaption,
+.markdown-body figure { display: block; }
+.markdown-body summary { display: list-item; cursor: pointer; }
+.markdown-body a:not([href]) { color: inherit; text-decoration: none; }
+.markdown-body > *:last-child { margin-bottom: 0 !important; }
+
+.markdown-body img { max-width: 100%; border-style: none; }
+
+.markdown-body ul,
+.markdown-body ol { padding-left: 2em; }
+.markdown-body :is(ol, ul) ol { list-style-type: lower-roman; }
+.markdown-body :is(ol, ul) :is(ol, ul) ol { list-style-type: lower-alpha; }
+
+/* Tablas (también las del widget) */
+.markdown-body table {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow: auto;
+  border-spacing: 0;
+  border-collapse: collapse;
+  font-variant: tabular-nums;
+}
+
+/* Relleno de las celdas, el mismo que en los temas de GitHub (el widget table cuenta con él; compact lo reduce) */
+.markdown-body table th,
+.markdown-body table td {
+  padding: 6px 13px;
+}
+
+.markdown-body code { white-space: break-spaces; }
+
+/* Bloques de código: sin relleno propio; el fondo y el relleno los pone el código de dentro (code.hljs, del tema
+   de resaltado). Con relleno, alrededor quedaba un marco del color de la página */
+div.markdown-body pre {
+  padding: 0;
+  overflow: auto;
+  font-size: 0.85em;
+  line-height: 1.45;
+  word-wrap: normal;
+}
+
+.markdown-body pre > code {
+  white-space: pre;
+  word-break: normal;
+  border: 0;
+}
+
+.markdown-body blockquote > :last-child,
+.markdown-body .markdown-alert > :last-child { margin-bottom: 0; }
+
+.markdown-body .markdown-alert .markdown-alert-title {
+  display: flex;
+  align-items: center;
+  line-height: 1;
+}
+
+.markdown-body .octicon {
+  display: inline-block;
+  overflow: visible !important;
+  vertical-align: text-bottom;
+  fill: currentColor;
+}

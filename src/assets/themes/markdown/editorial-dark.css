@@ -1,0 +1,33 @@
+/* Editorial Oscuro: Editorial Claro (editorial-light.css), con los colores de noche.
+   Papel gris tinta (sin llegar a negro) y texto claro cálido */
+@import url("editorial-light.css");
+
+:root {
+  /* El papel y la tinta */
+  --editorial-papel: #1d1c1a;
+  --editorial-texto: #e6e1d8;
+  --editorial-texto-suave: #a8a196;
+  --editorial-negrita: #ffffff;
+  --editorial-seleccion: color-mix(in srgb, var(--p-primary-500) 40%, transparent);
+
+  /* Principal (preset) */
+  --editorial-acento: var(--p-primary-300);
+  --editorial-barra: var(--p-primary-400);
+  --editorial-comillas: var(--p-primary-400);
+  --editorial-vineta: var(--p-primary-400);
+  --editorial-h3-texto: color-mix(in srgb, var(--p-primary-200) 25%, #e6e1d8);
+
+  /* Títulos rellenos, al revés que en el claro: el # en una franja oscura con el texto claro y el ## en una franja
+     clara con el texto del color del papel (--editorial-h2-texto) */
+  --editorial-h1-fondo: color-mix(in srgb, var(--p-primary-500) 22%, var(--editorial-papel));
+  --editorial-h2-fondo: color-mix(in srgb, var(--p-primary-200) 85%, var(--editorial-papel));
+
+  /* Secundario (el contrario) */
+  --editorial-secundario: var(--editorial-sec-300);
+  --editorial-codigo-fondo: color-mix(in srgb, var(--editorial-sec-500) 12%, var(--editorial-papel));
+  --editorial-codigo-borde: color-mix(in srgb, var(--editorial-sec-400) 35%, transparent);
+}
+
+.markdown-body {
+  color-scheme: dark;
+}

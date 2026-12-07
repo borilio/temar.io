@@ -1,71 +1,129 @@
+/* ==============================================
+   TEMA "RETRO GAMING": la pantalla de una Game Boy (4 verdes), pensado para que se lea bien.
+   - Es un tema CLARO (la pantalla de la Game Boy es clara): dentro del contenido, los colores de la app
+     (los que usan widgets, notas, tablas y la barra del código) pasan a ser los de la paleta.
+   - Texto y código en VT323 (letra de terminal, todas sus letras ocupan lo mismo); # y ## en Press Start 2P.
+   - Resaltado de código propio con los 4 verdes (el de highlight.js, Monokai, es para fondo negro).
+   - Sin tramas detrás del texto: los puntos, solo como franja a la izquierda de citas y notas.
+   El espacio entre elementos NO va aquí: es común a todos los temas (contenido-md.css).
+   "div.markdown-body" delante = más fuerte que lo común de contenido-md.css (que se carga después)
+   ============================================== */
+
 @import url('https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&family=VT323&display=swap');
+
+/* La paleta, en :root porque también la usa la tarjeta (fuera de .markdown-body) */
+:root {
+  --gb-0: #9bbc0f;   /* el más claro: la pantalla */
+  --gb-1: #8bac0f;   /* claro */
+  --gb-2: #306230;   /* oscuro */
+  --gb-3: #0f380f;   /* el más oscuro: el texto */
+}
 
 .tarjeta {
   background: rgba(170, 196, 54, 0.82);
-  border: 2px solid var(--fg);
-  border-radius: 10px;
-  overflow: hidden;
   box-shadow: 0 0 0 2px rgba(15, 56, 15, 0.22), 0 18px 30px rgba(15, 56, 15, 0.14);
 }
 
 .markdown-body {
-  --bg:#9bbc0f; --fg:#0f380f; --muted:#306230; --line:#0f380f;
-  --medio:#8bac0f; --link:#306230;
+  --bg: var(--gb-0); --fg: var(--gb-3); --muted: var(--gb-2); --medio: var(--gb-1); --link: var(--gb-2);
+
+  /* Los colores de la app, dentro del contenido, con la paleta: así los widgets, las notas, las tablas y la barra
+     de los bloques de código se leen (el color del curso no se usa: la Game Boy tiene sus 4 verdes) */
+  --p-text-color: var(--gb-3);
+  --p-text-muted-color: var(--gb-2);
+  --p-content-background: var(--gb-0);
+  --p-content-border-color: var(--gb-2);
+  --p-primary-color: var(--gb-2);
+  --p-primary-contrast-color: var(--gb-0);
+  --p-primary-50: #c6da7a;
+  --p-primary-100: #b5cf4f;
+  --p-primary-200: #a6c52a;
+  --p-primary-300: var(--gb-0);
+  --p-primary-400: var(--gb-1);
+  --p-primary-500: var(--gb-2);
+  --p-primary-600: #285428;
+  --p-primary-700: #1f4620;
+  --p-primary-800: var(--gb-3);
+  --p-primary-900: #0b2b0b;
+  --p-primary-950: #071d07;
+
+  /* Variables de lo común (contenido-md.css) */
+  --markdown-centrado: 0; /* este tema ya centra el contenido él solo */
+  --titulo-color: var(--fg);
+  --titulo-raya: var(--fg);
+  --subtitulo-color: var(--fg);
+  --subtitulo-raya: transparent; /* el ## ya lleva su raya */
+  --codigo-texto: var(--fg);
+  --codigo-fondo: rgba(15, 56, 15, 0.1);
+  --codigo-borde: 2px solid var(--fg);
+  --codigo-radio: 0;
+
   position: relative;
   -webkit-font-smoothing: none; font-smooth: never;
   text-rendering: optimizeSpeed;
   background: var(--bg);
   color: var(--fg);
-  font: 20px/1.6 'VT323', 'Consolas', monospace;
+  font-family: 'VT323', 'Consolas', monospace;
+  font-size: 22px;
   letter-spacing: .02em;
+  word-wrap: break-word;
   width: min(100%, 1024px);
   margin: 0 auto;
-  --markdown-centrado: 0; /* este tema ya centra el contenido él solo (ver contenido-md.css) */
-  --titulo-color: var(--fg); /* títulos # con el color y la raya propios del tema (ver contenido-md.css) */
-  --titulo-raya: var(--fg);
-  --subtitulo-color: var(--fg);
-  --subtitulo-raya: transparent; /* el ## ya lleva su raya */
-  --codigo-texto: var(--fg); /* code en línea (ver contenido-md.css) */
-  --codigo-fondo: rgba(15, 56, 15, 0.08);
-  --codigo-borde: 2px solid var(--fg);
-  --codigo-radio: 0;
   padding: 2rem 1.5rem 5rem;
   box-sizing: border-box;
 }
 
 .markdown-body * { box-sizing: border-box; }
 
-.markdown-body h1,
-.markdown-body h2,
-.markdown-body h3,
-.markdown-body h4 {
+/* ===== TÍTULOS ===== */
+/* # y ##: Press Start 2P (la letra de las consolas), a un tamaño en el que se lee */
+.markdown-body :is(h1, h2) {
   font-family: 'Press Start 2P', monospace;
   font-weight: 400;
   letter-spacing: 0;
+  line-height: 1.5; /* esta letra es muy alta: con menos, las líneas se tocan */
 }
 
-.markdown-body h1 {
-  font-size: 24px;
-}
-
-.markdown-body h2 { font-size: 18px; }
-.markdown-body h3 { font-size: 14px; }
-.markdown-body h4 { font-size: 12px; }
+.markdown-body h1 { font-size: 26px; }
+.markdown-body h2 { font-size: 20px; }
 
 div.markdown-body h1,
-div.markdown-body h2 { /* div. delante: más fuerte que lo común de contenido-md.css */
+div.markdown-body h2 {
   border-bottom: 2px solid var(--fg);
   padding-bottom: .5em;
 }
 
+/* ### a ######: VT323 grande y en mayúsculas (Press Start 2P, tan pequeña, no se leía) */
+.markdown-body :is(h3, h4, h5, h6) {
+  font-family: 'VT323', monospace;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+
+.markdown-body h3 { font-size: 32px; }
+.markdown-body h4 { font-size: 27px; }
+.markdown-body h5 { font-size: 23px; }
+.markdown-body h6 { font-size: 22px; color: var(--muted); }
+
+/* ===== TEXTO ===== */
+/* Negrita: un bloque de verde medio detrás (VT323 no tiene negrita de verdad y casi no se notaba); no en los
+   widgets, que tienen su propio estilo, ni en títulos y tablas */
+.markdown-body strong:not(:where([data-widget], h1, h2, h3, h4, h5, h6, th, summary) strong) {
+  padding: 0 .15em;
+  background: var(--medio);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
 /* div. delante en enlaces, raya y tablas: más fuerte que lo común de contenido-md.css */
-div.markdown-body a {
+div.markdown-body a:not(:where([data-widget="button"] a)) {
   color: var(--link);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-div.markdown-body a:hover {
+div.markdown-body a:not(:where([data-widget="button"] a)):hover {
   background: var(--fg);
   color: var(--bg);
   text-decoration: none;
@@ -77,33 +135,110 @@ div.markdown-body a:hover {
 .markdown-body li::marker { color: var(--muted); }
 .markdown-body li { --vineta-color: var(--muted); } /* viñetas dibujadas (ver contenido-md.css) */
 
-.markdown-body blockquote {
-  margin-left: 0;
-  padding: .5em 1em;
+/* ===== CITAS Y NOTAS: el aspecto común (contenido-md.css), con una franja de puntos a la izquierda ===== */
+div.markdown-body blockquote {
+  position: relative;
+  margin-inline: 0;
   border-left: 6px solid var(--fg);
-  color: var(--fg);
-  background-image: radial-gradient(var(--medio) 40%, transparent 42%);
-  background-size: 3px 3px;
 }
 
-div.markdown-body code,
+div.markdown-body .markdown-alert {
+  position: relative;
+}
+
+div.markdown-body :is(blockquote, .markdown-alert)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 10px;
+  background-image: radial-gradient(var(--nota, var(--fg)) 35%, transparent 40%);
+  background-size: 4px 4px;
+  pointer-events: none;
+}
+
+.markdown-body .markdown-alert > :first-child { margin-top: 0; }
+.markdown-body .markdown-alert > :last-child,
+.markdown-body blockquote > :last-child { margin-bottom: 0; }
+
+.markdown-body .markdown-alert .markdown-alert-title {
+  display: flex;
+  align-items: center;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+
+.markdown-body .markdown-alert .markdown-alert-title .octicon {
+  margin-right: 0.5rem;
+  display: inline-block;
+  overflow: visible !important;
+  vertical-align: text-bottom;
+  fill: currentColor;
+}
+
+/* ===== CÓDIGO ===== */
+/* En línea: VT323 al tamaño del texto, en una cajita con borde (sin rejilla detrás) */
+div.markdown-body :not(pre) > code,
 div.markdown-body tt,
 div.markdown-body samp {
-  font-family: 'DotGothic16', monospace !important;
-  font-size: 15px;
+  font-family: 'VT323', monospace !important;
+  font-size: 1em;
   color: var(--fg);
-  background: rgba(15, 56, 15, 0.08);
-  border: 2px solid var(--fg);
-  padding: 0.12em 0.45em;
-  border-radius: 0;
+  padding: 0 .35em;
   box-shadow: inset -2px -2px 0 rgba(15, 56, 15, 0.3);
-  background-image:
-    linear-gradient(rgba(15,56,15,0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(15,56,15,0.06) 1px, transparent 1px);
-  background-size: 6px 6px;
-  background-position: 0 0;
 }
 
+/* Bloques: VT323 (todas sus letras ocupan lo mismo: la sangría no se descuadra) */
+.markdown-body pre {
+  background: rgba(139, 172, 15, 0.35);
+  border: 2px solid var(--fg);
+  border-radius: 0;
+  padding: 0;
+  overflow-x: auto;
+  font-size: 20px;
+  line-height: 1.3;
+  box-shadow: inset -4px -4px 0 rgba(15, 56, 15, 0.18);
+}
+
+div.markdown-body pre code,
+div.markdown-body pre tt,
+div.markdown-body pre samp {
+  font-family: 'VT323', monospace !important;
+  font-size: 1em;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: var(--fg);
+  white-space: pre;
+}
+
+/* Resaltado con los 4 verdes: lo importante, en negrita; los textos, en el verde oscuro; los comentarios, en
+   cursiva (el resaltado de highlight.js, Monokai, se queda solo para el fondo, que aquí no se usa) */
+div.markdown-body :is(.hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-tag, .hljs-name, .hljs-built_in,
+  .hljs-section, .hljs-strong) {
+  color: var(--gb-3);
+  font-weight: bold;
+}
+
+div.markdown-body :is(.hljs-string, .hljs-regexp, .hljs-addition, .hljs-template-tag, .hljs-template-variable,
+  .hljs-symbol, .hljs-bullet, .hljs-link, .hljs-number) {
+  color: var(--gb-2);
+}
+
+div.markdown-body :is(.hljs-title, .hljs-title.class_, .hljs-type, .hljs-attr, .hljs-attribute, .hljs-variable,
+  .hljs-params, .hljs-selector-class, .hljs-selector-id, .hljs-selector-attr, .hljs-selector-pseudo, .hljs-property,
+  .hljs-code, .hljs-subst, .hljs-emphasis) {
+  color: var(--gb-3);
+}
+
+div.markdown-body :is(.hljs-comment, .hljs-quote, .hljs-meta, .hljs-deletion) {
+  color: #3f6b28;
+  font-style: italic;
+}
+
+/* Teclas (<kbd>): como botones de la consola */
 div.markdown-body kbd {
   font-family: 'DotGothic16', monospace !important;
   font-size: 15px;
@@ -120,27 +255,7 @@ div.markdown-body kbd {
   display: inline-block;
 }
 
-.markdown-body pre {
-  background: rgba(139, 172, 15, 0.24);
-  border: 2px solid var(--fg);
-  border-radius: 0;
-  padding: .8em 1em;
-  overflow-x: auto;
-  box-shadow: inset -4px -4px 0 rgba(15, 56, 15, 0.18);
-}
-
-div.markdown-body pre code,
-div.markdown-body pre tt,
-div.markdown-body pre samp,
-div.markdown-body pre kbd {
-  background: transparent;
-  border: 0;
-  padding: 0;
-  box-shadow: none;
-  color: var(--fg);
-  font-family: 'DotGothic16', monospace !important;
-}
-
+/* ===== TABLAS ===== */
 .markdown-body table {
   border-collapse: collapse;
   display: block;
@@ -155,14 +270,14 @@ div.markdown-body table td {
   padding: .3em .7em;
 }
 
+/* Cabecera: verde medio liso (sin la trama de cuadros detrás del texto) */
 div.markdown-body table th {
-  background-image: repeating-conic-gradient(var(--muted) 0% 25%, transparent 0% 50%);
-  background-size: 4px 4px;
+  background: var(--medio);
 }
 
+/* ===== IMÁGENES Y RAYA ===== */
 .markdown-body img {
   max-width: 100%;
-  image-rendering: pixelated;
 }
 
 div.markdown-body hr {
@@ -176,6 +291,7 @@ div.markdown-body hr {
   color: var(--bg);
 }
 
+/* El cursor que parpadea al final del tema */
 .markdown-body > *:last-child::after {
   content: "\2588";
   display: inline-block;
@@ -185,35 +301,6 @@ div.markdown-body hr {
 
 @keyframes parpadeo {
   50% { opacity: 0; }
-}
-
-/* Notas: el aspecto común está en contenido-md.css; aquí solo los adornos del tema */
-.markdown-body .markdown-alert {
-  position: relative;
-  box-shadow: inset 0 0 0 1px rgba(15,56,15,0.25);
-  background-image: radial-gradient(var(--medio) 40%, transparent 42%);
-  background-size: 3px 3px;
-}
-
-.markdown-body .markdown-alert>:first-child { margin-top: 0; }
-.markdown-body .markdown-alert>:last-child { margin-bottom: 0; }
-
-.markdown-body .markdown-alert .markdown-alert-title {
-  display: flex;
-  font-weight: 500;
-  align-items: center;
-  line-height: 1;
-  margin-bottom: .35rem;
-  text-transform: uppercase;
-  letter-spacing: .08em;
-}
-
-.markdown-body .markdown-alert .markdown-alert-title .octicon {
-  margin-right: 0.5rem;
-  display: inline-block;
-  overflow: visible !important;
-  vertical-align: text-bottom;
-  fill: currentColor;
 }
 
 @media print {

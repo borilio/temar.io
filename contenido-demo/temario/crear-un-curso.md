@@ -123,8 +123,8 @@ El `config.json` configura **cómo se comporta y cómo se ve la app** con este c
 {
     "nombreCurso": "Mi curso",
     "preset": "MiPresetTeal",
-    "defaultThemeId": "typora",
-    "temasDisponibles": ["typora", "github-light", "hud"],
+    "defaultThemeId": "aula-dark",
+    "temasDisponibles": ["aula-dark", "aula-light", "hud"],
     "guardarPreferencias": false,
     "widgetsAutomaticos": ["table", "list"],
     "seccionesPlegables": false,
@@ -154,7 +154,7 @@ El `config.json` configura **cómo se comporta y cómo se ve la app** con este c
 | `nombreCurso` | sin nombre | Nombre en la pestaña del navegador (`Temar.io - {nombreCurso}`) y en la página del QR. |
 | `preset` | `MiPresetIndigo` | Color principal de la app. Ver [presets](#presets-de-color). |
 | `defaultThemeId` | el primero de `temasDisponibles` | Tema visual con el que se abre el curso. |
-| `temasDisponibles` | todos | Ids de los temas visuales del selector, **en ese orden**. Ver [temas visuales](#temas-visuales). |
+| `temasDisponibles` | todos | Sin poner o vacía (`[]`): todos los temas. Para limitarlos, sus ids en el orden del selector. Ver [temas visuales](#temas-visuales). |
 | `mostrarLigadurasFuentes` | `true` | Ligaduras en la fuente del código (`=>` o `!=` dibujados como un solo símbolo). |
 | `devMode` | `false` | `true` muestra el panel "Labs" en la ventana de configuración, con opciones avanzadas. Con `false`, la ventana queda más sencilla (para cursos en los que esas opciones no aportan nada). |
 | `permitirCodigoFuente` | `false` | `true` permite activar "Ver código fuente" con los 7 toques (apartado "Escribir los temas"). |
@@ -293,32 +293,50 @@ El `temario.json` describe **el contenido del curso**: el título y la portada d
 
 ## 7. Valores posibles
 
-> [!note]
->
-> Las listas de presets y temas visuales pueden cambiar con el tiempo. Las que valen de verdad están en los archivos indicados bajo cada lista.
-
 ### Presets de color
 
-`MiPresetLight`, `MiPresetBlue`, `MiPresetCyan`, `MiPresetNoir`, `MiPresetViolet`, `MiPresetEmerald`, `MiPresetOrange`, `MiPresetTeal`, `MiPresetSky`, `MiPresetIndigo`, `MiPresetPurple`, `MiPresetFuchsia`, `MiPresetPink`, `MiPresetRose`, `MiPresetAmber`, `MiPresetYellow`, `MiPresetWine`, `MiPresetNeon`.
+El preset es el color principal del curso: barra de navegación, botones, cabecera de los temas, widgets… Se elige en `config.json > preset`, por su nombre.
 
-(Definidos en `src/app/shared/presets-aura/preset-colores.ts`).
+Los que hay en cada momento están en `src/app/shared/presets-aura/preset-colores.ts`. Cada uno es una escala de tonos del mismo color (el 500 es el principal), y su nombre es el que se escribe en el `config.json`:
+
+```typescript preset-colores.ts
+export const MiPresetSky = definePreset(Aura, {
+  semantic: {
+    primary: {
+      50:  '#f0f9ff',   // muy claro
+      // …
+      500: '#0ea5e9',   // color principal
+      // …
+      950: '#082f49'    // muy oscuro
+    }
+  }
+});
+```
+
+```json config.json
+"preset": "MiPresetSky"
+```
+
+Cómo crear uno nuevo: README de la app, apartado "Añadir un preset de color".
 
 ### Temas visuales
 
-| id | Nombre en el selector |
-|---|---|
-| `typora` | Oscuro |
-| `github-light` | Claro |
-| `hud` | HUD |
-| `retro` | Retro Gaming |
-| `github-dark` | GitHub Oscuro |
-| `github-sepia` | Sepia |
-
-(Definidos en `src/app/shared/temas.ts`).
+Los temas cambian con frecuencia: los que hay en cada momento, con su id y su nombre en el selector, están en `src/app/shared/temas.ts`.
 
 ### Valores de `severity`
 
-`primary`, `secondary`, `success`, `info`, `warn`, `help`, `danger`, `contrast`.
+`severity` es el color de un botón, con la paleta de PrimeNG. En el temario se usa en el botón de cada tema del índice (`temario.json`), para dar a cada tema, o a un grupo de temas, un color distinto y que se distingan de un vistazo. Si no se pone, el botón sale con el color del curso.
+
+| Valor | Color |
+|---|---|
+| `primary` | El del curso (el preset). Es el de por defecto. |
+| `secondary` | Gris. |
+| `success` | Verde. |
+| `info` | Azul claro. |
+| `warn` | Naranja. |
+| `help` | Morado. |
+| `danger` | Rojo. |
+| `contrast` | Negro en los temas claros y blanco en los oscuros (el de más contraste con el fondo). |
 
 ### Iconos
 

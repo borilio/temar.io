@@ -1,0 +1,348 @@
+/* ==============================================
+   TEMA "CUADERNO CLARO" (cuaderno-dark.css carga este archivo y solo cambia los colores)
+   Unos apuntes de clase: una hoja de cuaderno cuadriculada, con la línea roja del margen, sobre la mesa.
+   - Texto en Atkinson Hyperlegible Next (diseñada para leerse bien, también proyectada).
+   - Títulos #, ## y ### escritos a mano (Caveat); el resto en Atkinson.
+   - Colores: el PRINCIPAL es el del curso (preset de PrimeNG) y el SECUNDARIO, su contrario, calculado solo
+     (mismo brillo e intensidad, con el tono girado --cuaderno-giro grados).
+   Como no parte de un CSS de GitHub, carga la base común de los temas propios (base-propia.css).
+   El espacio entre elementos NO va aquí: es común a todos los temas (contenido-md.css).
+   "div.markdown-body" delante = más fuerte que lo común de contenido-md.css (que se carga después)
+   ============================================== */
+
+/* Cada fuente en su @import: si una fallara, la otra se carga igual */
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;0,800;1,400;1,700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap");
+@import url("base-propia.css"); /* lo que dan los CSS de GitHub y necesitan los widgets */
+
+/* ===== COLORES ===== */
+:root {
+  /* Secundario: los tonos del preset con el tono girado (180 = el contrario; Material Design usa unos 60) */
+  --cuaderno-giro: 180;
+  --cuaderno-sec-300: oklch(from var(--p-primary-300) l c calc(h + var(--cuaderno-giro)));
+  --cuaderno-sec-400: oklch(from var(--p-primary-400) l c calc(h + var(--cuaderno-giro)));
+  --cuaderno-sec-500: oklch(from var(--p-primary-500) l c calc(h + var(--cuaderno-giro)));
+  --cuaderno-sec-700: oklch(from var(--p-primary-700) l c calc(h + var(--cuaderno-giro)));
+
+  /* La mesa y la hoja */
+  --cuaderno-mesa: color-mix(in srgb, var(--p-primary-500) 6%, #e8e4da);
+  --cuaderno-papel: #fffdf6;
+  --cuaderno-cuadricula: rgb(70 120 190 / 0.08);
+  --cuaderno-margen: rgb(222 92 92 / 0.5);
+  --cuaderno-sombra: 0 1px 2px rgb(0 0 0 / 0.06), 0 12px 32px -10px rgb(50 40 20 / 0.3);
+  --cuaderno-tinta: #262a33;
+  --cuaderno-tinta-suave: #5c6270;
+  --cuaderno-seleccion: color-mix(in srgb, var(--p-primary-200) 75%, transparent);
+
+  /* Principal (preset): # y su fosforito, enlaces, viñetas y raya */
+  --cuaderno-acento: color-mix(in srgb, var(--p-primary-700) 85%, #1b2233);
+  --cuaderno-fosforito: color-mix(in srgb, var(--p-primary-300) 45%, transparent);
+  --cuaderno-vineta: color-mix(in srgb, var(--p-primary-500) 85%, #262a33);
+  --cuaderno-raya: color-mix(in srgb, var(--p-primary-400) 75%, transparent);
+  --cuaderno-subtitulo: color-mix(in srgb, var(--p-primary-800) 30%, #27324a);   /* texto del ## */
+
+  /* Secundario (el contrario): subrayados de ## y ###, texto del ###, números de las listas, código en línea
+     y fosforito de las negritas */
+  --cuaderno-secundario: color-mix(in srgb, var(--cuaderno-sec-700) 85%, #1b2233);
+  --cuaderno-secundario-trazo: color-mix(in srgb, var(--cuaderno-sec-400) 75%, transparent);
+  --cuaderno-fosforito-2: color-mix(in srgb, var(--cuaderno-sec-300) 45%, transparent);
+  --cuaderno-codigo-fondo: rgb(255 255 255 / 0.9);
+  --cuaderno-codigo-borde: color-mix(in srgb, var(--cuaderno-sec-300) 60%, transparent);
+
+  /* Pósits (citas y notas), cinta (notas), sombra de las imágenes y tablas.
+     El de las citas es amarillo; el de cada nota, su color mezclado con --cuaderno-nota-base */
+  --cuaderno-postit: #fff3a6;
+  --cuaderno-postit-solapa: #e9d77c;
+  --cuaderno-nota-base: #fffdf8;
+  --cuaderno-nota-tinte: 20%;
+  --cuaderno-postit-texto: #3b3424;
+  --cuaderno-postit-enlace: var(--cuaderno-acento);
+  --cuaderno-postit-sombra: rgb(90 70 10 / 0.22);
+  --cuaderno-celo: rgb(255 255 255 / 0.55);
+  --cuaderno-imagen-sombra: rgb(50 40 20 / 0.22);
+  --cuaderno-tabla-raya: rgb(70 120 190 / 0.28);
+}
+
+/* La mesa: el fondo de la tarjeta, alrededor de la hoja */
+.tarjeta {
+  background-color: var(--cuaderno-mesa);
+}
+
+.markdown-body {
+  --mano: "Caveat", "Segoe Print", cursive;
+
+  /* Variables de lo común (contenido-md.css) y de los widgets (widgets.css) */
+  --markdown-centrado: 0; /* la hoja ya se centra ella sola */
+  --titulo-color: var(--cuaderno-acento);
+  --titulo-raya: transparent;          /* el # lleva fosforito */
+  --subtitulo-color: var(--cuaderno-subtitulo);
+  --subtitulo-raya: transparent;       /* el ## lleva su subrayado ondulado */
+  --codigo-texto: var(--cuaderno-secundario);
+  --codigo-fondo: var(--cuaderno-codigo-fondo);
+  --codigo-borde: 1px solid var(--cuaderno-codigo-borde);
+  --codigo-radio: 0.3rem;
+  --widget-fondo: var(--cuaderno-papel); /* las cajas de los widgets, sobre papel liso (sin cuadrícula) */
+
+  color-scheme: light;
+  color: var(--cuaderno-tinta);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  font-size: 1.1rem;
+}
+
+/* ===== LA HOJA ===== */
+div.markdown-body {
+  --margen-x: 4rem; /* dónde va la línea roja */
+  position: relative;
+  width: min(100% - 3rem, 1000px);
+  margin: 2rem auto 3rem;
+  padding: 3rem 3rem 4rem calc(var(--margen-x) + 1.5rem);
+  border-radius: 0.25rem;
+  /* línea del margen + cuadrícula de 1,5 rem */
+  background-color: var(--cuaderno-papel);
+  background-image:
+    linear-gradient(90deg, transparent var(--margen-x), var(--cuaderno-margen) var(--margen-x),
+      var(--cuaderno-margen) calc(var(--margen-x) + 2px), transparent calc(var(--margen-x) + 2px)),
+    linear-gradient(var(--cuaderno-cuadricula) 1px, transparent 1px),
+    linear-gradient(90deg, var(--cuaderno-cuadricula) 1px, transparent 1px);
+  background-size: auto, 1.5rem 1.5rem, 1.5rem 1.5rem;
+  box-shadow: var(--cuaderno-sombra);
+}
+
+/* Tabletas: la hoja algo más pegada a los bordes */
+@media (max-width: 991px) {
+  div.markdown-body {
+    --margen-x: 2.75rem;
+    width: min(100% - 1.5rem, 1000px);
+    margin: 1.25rem auto 2rem;
+    padding: 2.25rem 1.75rem 3rem calc(var(--margen-x) + 1.25rem);
+  }
+}
+
+/* Móvil: la hoja ocupa todo el ancho y el margen se estrecha */
+@media (max-width: 576px) {
+  div.markdown-body {
+    --margen-x: 1.3rem;
+    width: 100%;
+    margin: 0;
+    padding: 1.75rem 1rem 2.5rem calc(var(--margen-x) + 0.8rem);
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+/* ===== TABLAS (también las del widget): sobre papel liso, sin cuadrícula detrás de las filas ===== */
+.markdown-body table {
+  background-color: var(--cuaderno-papel);
+}
+
+/* ===== TÍTULOS ===== */
+.markdown-body :is(h1, h2, h3, h4, h5, h6) { font-weight: 700; }
+
+/* #, ## y ###: a mano */
+.markdown-body :is(h1, h2, h3) {
+  font-family: var(--mano);
+  letter-spacing: 0.01em;
+}
+
+/* #: grande, con un trazo de fosforito detrás de la mitad baja de las letras (un subrayado gordo y subido:
+   se pinta debajo del texto y sigue cada línea si el título ocupa dos) */
+div.markdown-body h1 {
+  font-size: clamp(2.3rem, 1.7rem + 2vw, 3rem);
+  text-decoration-line: underline;
+  text-decoration-color: var(--cuaderno-fosforito);
+  text-decoration-thickness: 0.32em;
+  text-underline-offset: -0.22em;
+  text-decoration-skip-ink: none;
+}
+
+/* ##: subrayado ondulado, como hecho a boli */
+div.markdown-body h2 {
+  font-size: clamp(1.85rem, 1.45rem + 1.4vw, 2.3rem);
+  text-decoration-line: underline;
+  text-decoration-style: wavy;
+  text-decoration-color: var(--cuaderno-secundario-trazo);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+  text-decoration-skip-ink: none;
+}
+
+/* ###: como el ##, más pequeño, del color secundario y subrayado de puntos */
+div.markdown-body h3 {
+  font-size: clamp(1.55rem, 1.3rem + 0.8vw, 1.8rem);
+  color: var(--cuaderno-secundario);
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--cuaderno-secundario-trazo);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+  text-decoration-skip-ink: none;
+}
+
+.markdown-body h4 { font-size: 1.15rem; }
+.markdown-body h5 { font-size: 1.05rem; }
+.markdown-body h6 { font-size: 1rem; color: var(--cuaderno-tinta-suave); }
+
+/* Secciones plegables: el título fijo arriba (cápsula de cristal) sin fosforito y algo más grande que en otros
+   temas, porque la letra a mano es pequeña */
+@container scroll-state(stuck: top) {
+  div.markdown-body details.seccion > summary > h1 {
+    font-size: 1.5rem;
+    text-decoration-line: none;
+  }
+}
+
+/* ===== TEXTO ===== */
+/* Negrita: pasada de fosforito del color secundario (no en los widgets, que tienen su propio estilo, ni en
+   títulos y tablas) */
+.markdown-body strong:not(:where([data-widget], h1, h2, h3, h4, h5, h6, th, summary) strong) {
+  padding: 0 0.12em;
+  background: linear-gradient(transparent 58%, var(--cuaderno-fosforito-2) 58% 92%, transparent 92%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Enlaces: tinta del curso, subrayado discontinuo (no los de los widgets, como los botones) */
+div.markdown-body a:not(:where([data-widget] a)) {
+  color: var(--cuaderno-acento);
+  text-decoration: underline 1.5px dashed;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 0.22em;
+}
+
+div.markdown-body a:not(:where([data-widget] a)):hover {
+  text-decoration-style: solid;
+  text-decoration-color: currentColor;
+}
+
+/* Viñetas del color del curso (el widget list pone las suyas) */
+.markdown-body li { --vineta-color: var(--cuaderno-vineta); }
+
+/* Números de las listas numeradas, a mano y del color secundario */
+.markdown-body ol:not(:where([data-widget] ol)) > li::marker {
+  font-family: var(--mano);
+  font-weight: 700;
+  font-size: 1.15em;
+  color: var(--cuaderno-secundario);
+}
+
+.markdown-body ::selection {
+  background: var(--cuaderno-seleccion);
+}
+
+/* ===== CITAS (>) Y NOTAS (> [!tipo]): pósits con la esquina de abajo doblada =====
+   La cita, amarilla; cada nota, de su color (--nota, de contenido-md.css), con su icono y una cinta arriba.
+   [class] en las notas: para ganar a lo común de contenido-md.css */
+div.markdown-body blockquote {
+  --postit-papel: var(--cuaderno-postit);
+  --postit-solapa: var(--cuaderno-postit-solapa);
+}
+
+div.markdown-body .markdown-alert[class] {
+  --postit-papel: color-mix(in srgb, var(--nota) var(--cuaderno-nota-tinte), var(--cuaderno-nota-base));
+  --postit-solapa: color-mix(in srgb, var(--nota) calc(var(--cuaderno-nota-tinte) * 2), var(--cuaderno-nota-base));
+}
+
+div.markdown-body :is(blockquote, .markdown-alert[class]) {
+  position: relative;
+  margin-inline: 0;
+  padding: 1rem 1.6rem 1.1rem 1.4rem;
+  color: var(--cuaderno-postit-texto);
+  border: 0;
+  border-radius: 0.15rem;
+  /* la esquina se corta en diagonal… */
+  background: linear-gradient(-45deg, transparent 1.15rem, var(--postit-papel) 1.15rem);
+  /* …la sombra sigue la forma del papel… */
+  filter: drop-shadow(0 6px 7px var(--cuaderno-postit-sombra));
+}
+
+/* …y la solapa doblada ocupa la mitad del cuadrado de la esquina */
+div.markdown-body :is(blockquote, .markdown-alert)::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 1.63rem;
+  height: 1.63rem;
+  background: linear-gradient(to top left, transparent 50%, var(--postit-solapa) 50%);
+  border-top-left-radius: 0.2rem;
+}
+
+div.markdown-body :is(blockquote, .markdown-alert) a:not(:where([data-widget] a)) {
+  color: var(--cuaderno-postit-enlace);
+}
+
+/* Dentro de un pósit, lo que lleva el papel de la hoja (tablas y cajas de widgets) recupera el texto y los enlaces
+   de la hoja: en el oscuro, el pósit es claro con texto oscuro, y la hoja oscura con texto claro. Los widgets sin
+   caja (listas, botones…) van sobre el pósit y siguen con su texto */
+div.markdown-body :is(blockquote, .markdown-alert) :is(table, [data-widget="alert"], [data-widget="details"], .widget-filled) {
+  color: var(--cuaderno-tinta);
+}
+
+div.markdown-body :is(blockquote, .markdown-alert) :is(table, [data-widget="alert"], [data-widget="details"], .widget-filled) a:not(:where([data-widget="button"] a)) {
+  color: var(--cuaderno-acento);
+}
+
+/* Título de la nota (con su icono), del color de la nota oscurecido: el pósit es claro también en el tema oscuro */
+div.markdown-body .markdown-alert[class] .markdown-alert-title[class] {
+  color: color-mix(in srgb, var(--nota) 75%, #000);
+}
+
+/* Cinta adhesiva arriba de las notas */
+div.markdown-body .markdown-alert::before {
+  content: "";
+  position: absolute;
+  top: -0.7rem;
+  left: 50%;
+  width: 5.5rem;
+  height: 1.35rem;
+  translate: -50% 0;
+  rotate: -2deg;
+  background: color-mix(in srgb, var(--nota) 28%, var(--cuaderno-celo));
+  /* bordes rasgados a los lados */
+  clip-path: polygon(0 8%, 4% 0, 96% 0, 100% 14%, 97% 32%, 100% 52%, 96% 72%, 100% 92%, 95% 100%, 4% 100%, 0 88%, 3% 68%, 0 48%, 3% 28%);
+}
+
+/* ===== IMÁGENES: tal cual, solo con una sombra apoyada en la hoja =====
+   drop-shadow sigue la forma de lo que se ve: en una captura, un rectángulo; en un logo transparente, su silueta
+   (sin recuadro). No en las de los widgets, las de en línea ni las que llevan su propio brillo (glow) */
+div.markdown-body img:not(.img-inline, .ventana-icono, .glow, [data-widget] img, table img) {
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.08)) drop-shadow(0 6px 8px var(--cuaderno-imagen-sombra));
+}
+
+/* El carrusel, sobre papel liso: su fondo es transparente en el centro */
+div.markdown-body [data-widget="grid"].widget-carousel {
+  background-color: var(--cuaderno-papel);
+}
+
+/* ===== RAYA (---): una línea ondulada a mano que se desvanece por los lados ===== */
+div.markdown-body hr {
+  width: min(100%, 32rem);
+  height: 12px;
+  margin-inline: auto;
+  padding: 0;
+  border: 0;
+  background: var(--cuaderno-raya);
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 6 Q6 1 12 6 T24 6' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") left center / 24px 12px repeat-x,
+    linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+  mask-composite: intersect;
+}
+
+/* ===== TABLAS (fuera del widget table): rayadas con tinta azul, cabecera con un toque de color ===== */
+div.markdown-body table:not(:where([data-widget="table"] table)) :is(th, td) {
+  border: 1px solid var(--cuaderno-tabla-raya);
+}
+
+div.markdown-body table:not(:where([data-widget="table"] table)) th {
+  color: var(--cuaderno-acento);
+  background-color: color-mix(in srgb, var(--p-primary-300) 25%, var(--cuaderno-papel));
+}
+
+div.markdown-body table:not(:where([data-widget="table"] table)) tr:nth-child(2n) {
+  background-color: color-mix(in srgb, var(--cuaderno-tabla-raya) 20%, transparent);
+}
+
+@media print {
+  div.markdown-body { width: auto; margin: 0; padding: 0; background: #fff; box-shadow: none; }
+  .tarjeta { background: #fff; }
+}

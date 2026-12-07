@@ -1,0 +1,26 @@
+/* Aula Oscuro (el de por defecto): Aula Claro (aula-light.css), con los colores de noche */
+@import url("aula-light.css");
+
+:root {
+  /* Texto (el fondo es el de la app, que ya es oscuro) */
+  --tema-texto: #e3e5e8;
+  --tema-texto-suave: #a0a6b1;
+  --tema-seleccion: color-mix(in srgb, var(--p-primary-500) 40%, transparent);
+
+  /* Principal (preset) */
+  --tema-acento: var(--p-primary-300);
+  --tema-barra: var(--p-primary-400);
+  --tema-vineta: var(--p-primary-400);
+  --tema-subtitulo: color-mix(in srgb, var(--p-primary-200) 25%, #e3e5e8);
+
+  /* Secundario (el contrario) */
+  --tema-secundario: var(--tema-sec-300);
+  --tema-barra-2: var(--tema-sec-400);
+  --tema-fosforito: color-mix(in srgb, var(--tema-sec-500) 35%, transparent);
+  --tema-codigo-fondo: color-mix(in srgb, var(--tema-sec-500) 12%, var(--tema-fondo));
+  --tema-codigo-borde: color-mix(in srgb, var(--tema-sec-400) 35%, transparent);
+}
+
+.markdown-body {
+  color-scheme: dark;
+}

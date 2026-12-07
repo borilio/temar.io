@@ -1,0 +1,6 @@
+/* Título de cada grupo del selector (Oscuros / Claros): icono y nombre */
+.grupo-temas {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}

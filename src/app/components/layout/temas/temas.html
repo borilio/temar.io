@@ -1,10 +1,22 @@
-<!-- Selector de tema visual (el texto que lo acompaña lo pone la ventana de configuración) -->
+<!-- Selector de tema visual (el texto que lo acompaña lo pone la ventana de configuración).
+     Agrupado en oscuros y claros (si el curso ofrece de los dos tipos; si no, la lista sin grupos) -->
 <p-select
   appendTo="body"
   inputId="selector-tema"
-  [options]="temasDisponibles"
+  [options]="agrupar ? grupos : temasDisponibles"
+  [group]="agrupar"
+  optionGroupLabel="etiqueta"
+  optionGroupChildren="temas"
   [(ngModel)]="temaSeleccionado"
   optionLabel="name"
   (onChange)="onCambiarTema()"
   placeholder="Selecciona un tema">
+
+  <!-- Título de cada grupo: su icono y su nombre -->
+  <ng-template #group let-grupo>
+    <div class="grupo-temas">
+      <i [class]="grupo.icono"></i>
+      <span>{{ grupo.etiqueta }}</span>
+    </div>
+  </ng-template>
 </p-select>

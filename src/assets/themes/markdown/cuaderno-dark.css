@@ -1,0 +1,45 @@
+/* Cuaderno Oscuro: Cuaderno Claro (cuaderno-light.css), con los colores de noche.
+   Hoja gris carbón sobre una mesa casi negra; el pósit, amarillo apagado (con texto oscuro) para que no deslumbre */
+@import url("cuaderno-light.css");
+
+:root {
+  /* La mesa y la hoja */
+  --cuaderno-mesa: color-mix(in srgb, var(--p-primary-500) 5%, #101114);
+  --cuaderno-papel: #1e2026;
+  --cuaderno-cuadricula: rgb(170 190 230 / 0.07);
+  --cuaderno-margen: rgb(230 100 100 / 0.38);
+  --cuaderno-sombra: 0 1px 2px rgb(0 0 0 / 0.4), 0 14px 34px -10px rgb(0 0 0 / 0.65);
+  --cuaderno-tinta: #e4e6eb;
+  --cuaderno-tinta-suave: #a3a9b5;
+  --cuaderno-seleccion: color-mix(in srgb, var(--p-primary-500) 45%, transparent);
+
+  /* Principal (preset) */
+  --cuaderno-acento: color-mix(in srgb, var(--p-primary-300) 90%, #fff);
+  --cuaderno-fosforito: color-mix(in srgb, var(--p-primary-500) 40%, transparent);
+  --cuaderno-vineta: var(--p-primary-400);
+  --cuaderno-raya: color-mix(in srgb, var(--p-primary-400) 80%, transparent);
+  --cuaderno-subtitulo: color-mix(in srgb, var(--p-primary-200) 30%, #e4e6eb);
+
+  /* Secundario (el contrario) */
+  --cuaderno-secundario: var(--cuaderno-sec-300);
+  --cuaderno-secundario-trazo: color-mix(in srgb, var(--cuaderno-sec-400) 80%, transparent);
+  --cuaderno-fosforito-2: color-mix(in srgb, var(--cuaderno-sec-500) 35%, transparent);
+  --cuaderno-codigo-fondo: color-mix(in srgb, #fff 7%, var(--cuaderno-papel));
+  --cuaderno-codigo-borde: color-mix(in srgb, var(--cuaderno-sec-400) 45%, transparent);
+
+  /* Pósit, cinta, sombra de las imágenes y tablas */
+  --cuaderno-postit: #d8c766;
+  --cuaderno-postit-solapa: #b3a24a;
+  --cuaderno-nota-base: #d4cfc0;  /* las notas, pósits apagados como el amarillo, con texto oscuro */
+  --cuaderno-nota-tinte: 32%;
+  --cuaderno-postit-texto: #2b2614;
+  --cuaderno-postit-enlace: color-mix(in srgb, var(--p-primary-800) 80%, #000);
+  --cuaderno-postit-sombra: rgb(0 0 0 / 0.45);
+  --cuaderno-celo: rgb(255 255 255 / 0.22);
+  --cuaderno-imagen-sombra: rgb(0 0 0 / 0.5);
+  --cuaderno-tabla-raya: rgb(170 190 230 / 0.22);
+}
+
+.markdown-body {
+  color-scheme: dark;
+}

@@ -1,0 +1,277 @@
+/* ==============================================
+   TEMA "EDITORIAL CLARO" (editorial-dark.css carga este archivo y solo cambia los colores)
+   Un artículo de revista: letra con serifa y citas destacadas, para leer con calma.
+   - Texto en Literata (hecha para leer en pantalla); títulos en Fraunces (serifa de titular).
+   - Colores: el PRINCIPAL es el del curso (preset de PrimeNG) y el SECUNDARIO, su contrario, calculado solo
+     (mismo brillo e intensidad, con el tono girado --editorial-giro grados).
+   Como no parte de un CSS de GitHub, carga la base común de los temas propios (base-propia.css).
+   El espacio entre elementos NO va aquí: es común a todos los temas (contenido-md.css).
+   "div.markdown-body" delante = más fuerte que lo común de contenido-md.css (que se carga después)
+   ============================================== */
+
+/* Cada fuente en su @import: si una fallara, la otra se carga igual */
+@import url("https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..800&display=swap");
+@import url("base-propia.css"); /* lo que dan los CSS de GitHub y necesitan los widgets */
+
+/* ===== COLORES ===== */
+:root {
+  /* Secundario: los tonos del preset con el tono girado (180 = el contrario; Material Design usa unos 60) */
+  --editorial-giro: 180;
+  --editorial-sec-300: oklch(from var(--p-primary-300) l c calc(h + var(--editorial-giro)));
+  --editorial-sec-400: oklch(from var(--p-primary-400) l c calc(h + var(--editorial-giro)));
+  --editorial-sec-500: oklch(from var(--p-primary-500) l c calc(h + var(--editorial-giro)));
+  --editorial-sec-700: oklch(from var(--p-primary-700) l c calc(h + var(--editorial-giro)));
+
+  /* El papel (blanco roto cálido, de revista) y la tinta */
+  --editorial-papel: #fbf8f2;
+  --editorial-texto: #2a2621;
+  --editorial-texto-suave: #6b645a;
+  --editorial-negrita: #14110d;
+  --editorial-seleccion: color-mix(in srgb, var(--p-primary-300) 40%, transparent);
+
+  /* Principal (preset): # y ## rellenos, ###, comillas, enlaces, viñetas y adorno de la raya */
+  --editorial-acento: color-mix(in srgb, var(--p-primary-700) 85%, #1b1712);   /* texto del # y enlaces */
+  --editorial-barra: var(--p-primary-500);   /* raya corta del ### y adorno de la raya (⁂) */
+  --editorial-h3-texto: color-mix(in srgb, var(--p-primary-800) 25%, #2a2621);
+  --editorial-comillas: var(--p-primary-400);
+  --editorial-vineta: var(--p-primary-500);
+
+  /* Títulos rellenos: el # en una franja clara con el texto oscuro y el ## en una franja oscura con el texto
+     del color del papel (en el oscuro, al revés) */
+  --editorial-h1-fondo: color-mix(in srgb, var(--p-primary-200) 75%, var(--editorial-papel));
+  --editorial-h2-fondo: color-mix(in srgb, var(--p-primary-900) 80%, #1b1712);
+  --editorial-h2-texto: var(--editorial-papel);
+
+  /* Secundario (el contrario): ####, #####, ######, números de las listas y código en línea */
+  --editorial-secundario: color-mix(in srgb, var(--editorial-sec-700) 85%, #1b1712);
+  --editorial-codigo-fondo: color-mix(in srgb, var(--editorial-sec-500) 8%, var(--editorial-papel));
+  --editorial-codigo-borde: color-mix(in srgb, var(--editorial-sec-400) 35%, transparent);
+}
+
+/* El papel: toda la tarjeta (también la cabecera del tema), como una página de revista */
+.tarjeta {
+  background-color: var(--editorial-papel);
+}
+
+.markdown-body {
+  --titulos: "Fraunces", Georgia, "Times New Roman", serif;
+
+  /* Variables de lo común (contenido-md.css) */
+  --titulo-color: var(--editorial-acento);
+  --titulo-raya: transparent;          /* el # va relleno */
+  --subtitulo-color: var(--editorial-h2-texto);
+  --subtitulo-raya: transparent;       /* el ## también */
+  --codigo-texto: var(--editorial-secundario);
+  --codigo-fondo: var(--editorial-codigo-fondo);
+  --codigo-borde: 1px solid var(--editorial-codigo-borde);
+  --codigo-radio: 0.3rem;
+
+  color-scheme: light;
+  color: var(--editorial-texto);
+  background-color: var(--editorial-papel);
+  font-family: "Literata", Georgia, "Times New Roman", serif;
+  font-size: 1.15rem;
+}
+
+/* Más interlineado que el común (la serifa lo agradece) */
+div.markdown-body {
+  line-height: 1.75;
+}
+
+/* Párrafos sin una palabra suelta en la última línea (Chrome/Edge) */
+.markdown-body p {
+  text-wrap: pretty;
+}
+
+/* ===== TÍTULOS ===== */
+.markdown-body :is(h1, h2, h3, h4, h5) {
+  font-family: var(--titulos);
+  text-wrap: balance; /* si ocupa dos líneas, más o menos iguales */
+}
+
+/* # y ##: rellenos, en una franja de todo el ancho (como las cabeceras de sección de una revista) */
+div.markdown-body h1 {
+  font-size: clamp(2.2rem, 1.7rem + 1.8vw, 2.9rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  padding: 0.3em 0.5em;
+  background: var(--editorial-h1-fondo);
+}
+
+div.markdown-body h2 {
+  font-size: clamp(1.35rem, 1.2rem + 0.6vw, 1.6rem);
+  font-weight: 650;
+  line-height: 1.25;
+  padding: 0.4em 0.75em;
+  background: var(--editorial-h2-fondo);
+}
+
+/* ###: en versalitas, con una raya corta del color del curso debajo */
+div.markdown-body h3 {
+  font-size: 1.45rem;
+  font-weight: 650;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.03em;
+  color: var(--editorial-h3-texto);
+}
+
+div.markdown-body h3::after {
+  content: "";
+  display: block;
+  width: 3rem;
+  height: 2px;
+  margin-top: 0.4em;
+  background: var(--editorial-barra);
+}
+
+/* ####: en cursiva, del color secundario */
+div.markdown-body h4 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  font-style: italic;
+  color: var(--editorial-secundario);
+}
+
+/* #####: derecho, más pequeño, del color secundario */
+div.markdown-body h5 {
+  font-size: 1.1rem;
+  font-weight: 650;
+  color: var(--editorial-secundario);
+}
+
+/* ######: etiqueta en mayúsculas (como un antetítulo), con la letra del texto, del color secundario */
+div.markdown-body h6 {
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--editorial-secundario);
+}
+
+/* ===== TEXTO ===== */
+/* Negrita: semi-negrita de la tinta, sin fosforito (no en los widgets, que tienen su propio estilo, ni en títulos y
+   tablas) */
+.markdown-body strong:not(:where([data-widget], h1, h2, h3, h4, h5, h6, th, summary) strong) {
+  font-weight: 650;
+  color: var(--editorial-negrita);
+}
+
+/* Enlaces: del color del curso, con el subrayado fino común (no los de los widgets, como los botones) */
+div.markdown-body a:not(:where([data-widget] a)) {
+  color: var(--editorial-acento);
+}
+
+/* Viñetas del color del curso (el widget list pone las suyas) y números del color secundario, con la letra de los
+   títulos */
+.markdown-body li { --vineta-color: var(--editorial-vineta); }
+
+.markdown-body ol:not(:where([data-widget] ol)) > li::marker {
+  font-family: var(--titulos);
+  font-weight: 700;
+  color: var(--editorial-secundario);
+}
+
+.markdown-body ::selection {
+  background: var(--editorial-seleccion);
+}
+
+/* ===== CITAS (>): cita destacada de revista, sin caja =====
+   Cursiva grande y centrada, con unas comillas grandes del color del curso encima. Solo los párrafos: si la cita
+   lleva listas, código, tablas o widgets, esos se ven normales */
+div.markdown-body blockquote {
+  position: relative;
+  max-width: 42rem;
+  margin-inline: auto;
+  padding: 2.6rem 1rem 0.25rem;
+  color: var(--editorial-texto);
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
+div.markdown-body blockquote::before {
+  content: "\201C";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  font-family: var(--titulos);
+  font-size: 4.5rem;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--editorial-comillas);
+}
+
+div.markdown-body blockquote > p {
+  font-family: var(--titulos);
+  font-size: 1.3em;
+  font-style: italic;
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* ===== NOTAS (> [!tipo]): sin caja, con una raya fina a la izquierda del color de la nota =====
+   [class]: para ganar a lo común de contenido-md.css */
+div.markdown-body .markdown-alert[class] {
+  padding: 0.2rem 0 0.2rem 1.25rem;
+  background: none;
+  border: 0;
+  border-left: 3px solid var(--nota);
+  border-radius: 0;
+}
+
+/* El título, en versalitas */
+div.markdown-body .markdown-alert[class] .markdown-alert-title[class] {
+  font-variant-caps: all-small-caps;
+  font-size: 1.1em;
+  letter-spacing: 0.08em;
+}
+
+/* ===== RAYA (---): un adorno centrado (⁂) en lugar de la línea ===== */
+div.markdown-body hr {
+  height: auto;
+  overflow: visible;
+  border: 0;
+  background: none;
+  text-align: center;
+}
+
+div.markdown-body hr::after {
+  content: "\2042";
+  display: block;
+  font-family: "Literata", "Segoe UI Symbol", serif;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--editorial-barra);
+}
+
+/* ===== TABLAS (fuera del widget table): de libro =====
+   Una raya gruesa arriba y abajo, una fina bajo la cabecera y sin líneas verticales ni filas de color */
+div.markdown-body table:not(:where([data-widget="table"] table)) {
+  border-top: 2px solid var(--editorial-texto);
+  border-bottom: 2px solid var(--editorial-texto);
+}
+
+div.markdown-body table:not(:where([data-widget="table"] table)) :is(th, td) {
+  padding: 0.5em 1em;
+  border: 0;
+}
+
+div.markdown-body table:not(:where([data-widget="table"] table)) th {
+  font-weight: 700;
+  background: none;
+  border-bottom: 1px solid var(--editorial-texto);
+}
+
+div.markdown-body table:not(:where([data-widget="table"] table)) tr:nth-child(2n) {
+  background: none;
+}
+
+@media print {
+  .markdown-body { background: #fff; color: #000; }
+  .tarjeta { background: #fff; }
+}

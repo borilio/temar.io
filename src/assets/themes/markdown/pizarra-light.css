@@ -1,0 +1,265 @@
+/* ==============================================
+   TEMA "PIZARRA CLARO": una pizarra blanca de rotulador, con marco de aluminio
+   (pizarra-dark.css carga este archivo y lo convierte en la pizarra verde de tiza, con marco de madera,
+   cambiando solo variables).
+   - Títulos # y ## a mano (rotulador: Permanent Marker; tiza: Cabin Sketch), subrayados con un trazo a mano.
+   - Texto y el resto de títulos en Atkinson Hyperlegible Next (diseñada para leerse bien, también proyectada).
+   - Colores: el PRINCIPAL es el del curso (preset de PrimeNG) y el SECUNDARIO, su contrario, calculado solo
+     (mismo brillo e intensidad, con el tono girado --pizarra-giro grados). El fondo de la pizarra es fijo.
+   Como no parte de un CSS de GitHub, carga la base común de los temas propios (base-propia.css).
+   El espacio entre elementos NO va aquí: es común a todos los temas (contenido-md.css).
+   "div.markdown-body" delante = más fuerte que lo común de contenido-md.css (que se carga después)
+   ============================================== */
+
+/* Cada fuente en su @import: si una fallara, las otras se cargan igual */
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;0,800;1,400;1,700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Cabin+Sketch:wght@700&display=swap");
+@import url("base-propia.css"); /* lo que dan los CSS de GitHub y necesitan los widgets */
+
+/* ===== COLORES ===== */
+:root {
+  /* Secundario: los tonos del preset con el tono girado (180 = el contrario; Material Design usa unos 60) */
+  --pizarra-giro: 180;
+  --pizarra-sec-300: oklch(from var(--p-primary-300) l c calc(h + var(--pizarra-giro)));
+  --pizarra-sec-400: oklch(from var(--p-primary-400) l c calc(h + var(--pizarra-giro)));
+  --pizarra-sec-500: oklch(from var(--p-primary-500) l c calc(h + var(--pizarra-giro)));
+  --pizarra-sec-700: oklch(from var(--p-primary-700) l c calc(h + var(--pizarra-giro)));
+
+  /* Letra a mano de los títulos # y ##: rotulador. Permanent Marker solo tiene un grosor (con más, el navegador
+     la engordaría a lo bruto) */
+  --pizarra-mano: "Permanent Marker", "Segoe Print", cursive;
+  --pizarra-mano-peso: 400;
+  --pizarra-polvo: none;   /* sombra de esos títulos (en la de tiza, el polvo) */
+
+  /* La pizarra (blanca, con restos de lo borrado y un reflejo en diagonal) y el marco (aluminio) */
+  --pizarra-fondo: #f6f8fa;
+  --pizarra-mancha: rgb(110 120 135 / 0.05);
+  --pizarra-brillo: rgb(255 255 255 / 0.95);
+  --pizarra-marco: linear-gradient(135deg, #e4e7eb, #aab0b8 28%, #f0f2f4 50%, #9fa6ae 74%, #d6dade);
+  --pizarra-sombra: inset 0 1px 4px rgb(0 0 0 / 0.18), 0 10px 26px -10px rgb(0 0 0 / 0.35);
+
+  /* Tinta */
+  --pizarra-texto: #1e2530;
+  --pizarra-texto-suave: #5f6875;
+  --pizarra-seleccion: color-mix(in srgb, var(--p-primary-300) 40%, transparent);
+
+  /* Principal (preset): # y su trazo, enlaces y viñetas */
+  --pizarra-acento: color-mix(in srgb, var(--p-primary-700) 85%, #1b2233);
+  --pizarra-trazo-color: var(--p-primary-500);
+  --pizarra-vineta: var(--p-primary-500);
+  --pizarra-subtitulo: color-mix(in srgb, var(--p-primary-800) 30%, #1e2530);   /* texto del ## */
+
+  /* Secundario (el contrario): trazo del ##, ###, #### y #####, negritas, números de las listas y código en línea */
+  --pizarra-secundario: color-mix(in srgb, var(--pizarra-sec-700) 85%, #1b2233);
+  --pizarra-trazo-2: var(--pizarra-sec-400);
+  --pizarra-codigo-fondo: color-mix(in srgb, var(--pizarra-sec-500) 8%, #fff);
+  --pizarra-codigo-borde: color-mix(in srgb, var(--pizarra-sec-400) 35%, transparent);
+
+  /* Citas, notas (cuánto de su color: en la de tiza, mezclado con blanco), tablas y raya */
+  --pizarra-cita-borde: color-mix(in srgb, var(--pizarra-texto) 55%, transparent);
+  --pizarra-nota-mezcla: 100%;
+  --pizarra-trama: 11%;   /* el rayado de las notas */
+  --pizarra-tabla-raya: color-mix(in srgb, var(--pizarra-texto) 25%, transparent);
+  --pizarra-tabla-raya-fuerte: color-mix(in srgb, var(--pizarra-texto) 70%, transparent);
+  --pizarra-raya: color-mix(in srgb, var(--pizarra-texto) 45%, transparent);
+
+  /* El trazo a mano (debajo del # y el ##, y la raya): rotulador, de una pasada */
+  --pizarra-trazo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 14' preserveAspectRatio='none'%3E%3Cpath d='M4 9 C 60 5, 110 11, 160 7 S 255 5, 296 8' fill='none' stroke='%23000' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+/* ===== LA PIZARRA: toda la tarjeta (también la cabecera del tema), con su marco =====
+   Capas (la primera, encima): tres manchas de lo borrado repetidas con tamaños distintos (para que no se note la
+   repetición; cada mancha cabe entera en su trozo, así no hay cortes), el reflejo, el fondo y, debajo de todo y
+   solo en el borde, el marco.
+   El reflejo, con un degradado que se repite él solo en diagonal (en trozos, la franja cruzaba el borde de cada
+   trozo y se veía el corte) */
+div.tarjeta {
+  border: 0.75rem solid transparent;
+  border-radius: 0.4rem;
+  background:
+    radial-gradient(ellipse 18rem 5rem at 30% 40%, var(--pizarra-mancha), transparent 70%) 0 0 / 70rem 45rem padding-box,
+    radial-gradient(ellipse 24rem 7rem at 70% 70%, var(--pizarra-mancha), transparent 70%) 0 0 / 85rem 60rem padding-box,
+    radial-gradient(ellipse 14rem 6rem at 20% 85%, var(--pizarra-mancha), transparent 70%) 0 0 / 55rem 75rem padding-box,
+    repeating-linear-gradient(115deg, transparent 0 20rem, var(--pizarra-brillo) 27rem, transparent 34rem 60rem) padding-box,
+    linear-gradient(var(--pizarra-fondo), var(--pizarra-fondo)) padding-box,
+    var(--pizarra-marco) border-box;
+  box-shadow: var(--pizarra-sombra);
+}
+
+@media (max-width: 576px) {
+  div.tarjeta { border-width: 0.4rem; }
+}
+
+.markdown-body {
+  /* Variables de lo común (contenido-md.css) */
+  --titulo-color: var(--pizarra-acento);
+  --titulo-raya: transparent;          /* el # lleva su trazo a mano */
+  --subtitulo-color: var(--pizarra-subtitulo);
+  --subtitulo-raya: transparent;       /* el ## también */
+  --codigo-texto: var(--pizarra-secundario);
+  --codigo-fondo: var(--pizarra-codigo-fondo);
+  --codigo-borde: 1px solid var(--pizarra-codigo-borde);
+  --codigo-radio: 0.35rem;
+
+  color-scheme: light;
+  color: var(--pizarra-texto);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  font-size: 1.1rem;
+}
+
+/* ===== TÍTULOS ===== */
+/* # y ##: a mano, del ancho del texto (así el trazo de debajo mide lo que el título) */
+.markdown-body :is(h1, h2) {
+  width: fit-content;
+  max-width: 100%;
+  font-family: var(--pizarra-mano);
+  font-weight: var(--pizarra-mano-peso);
+  font-synthesis: none;
+  letter-spacing: 0.01em;
+  line-height: 1.25;
+  text-shadow: var(--pizarra-polvo);
+  text-wrap: balance;
+}
+
+div.markdown-body h1 {
+  font-size: clamp(2.1rem, 1.7rem + 1.6vw, 2.7rem);
+}
+
+div.markdown-body h2 {
+  font-size: clamp(1.55rem, 1.35rem + 0.8vw, 1.9rem);
+}
+
+/* El trazo a mano: debajo de todo el # (color principal) y de casi la mitad del ## (secundario) */
+.markdown-body :is(h1, h2)::after {
+  content: "";
+  display: block;
+  mask: var(--pizarra-trazo) center / 100% 100% no-repeat;
+}
+
+div.markdown-body h1::after {
+  width: calc(100% + 0.3em);
+  height: 0.3em;
+  margin: 0.1em 0 0 -0.15em;
+  background: var(--pizarra-trazo-color);
+}
+
+div.markdown-body h2::after {
+  width: 45%;
+  height: 0.25em;
+  margin-top: 0.1em;
+  background: var(--pizarra-trazo-2);
+}
+
+/* Secciones plegables: el título fijo arriba (cápsula de cristal), sin su trazo */
+@container scroll-state(stuck: top) {
+  div.markdown-body details.seccion > summary > h1::after {
+    display: none;
+  }
+}
+
+/* ###, #### y #####: como en Aula, del color secundario; ##### y ######, etiqueta en mayúsculas (el ###### en gris) */
+.markdown-body :is(h3, h4, h5, h6) {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.markdown-body :is(h3, h4, h5) {
+  color: var(--pizarra-secundario);
+}
+
+.markdown-body h3 { font-size: 1.3rem; }
+.markdown-body h4 { font-size: 1.12rem; }
+
+.markdown-body :is(h5, h6) {
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.markdown-body h6 { color: var(--pizarra-texto-suave); }
+
+/* ===== TEXTO ===== */
+/* Negrita: de otro color (el secundario), como otra tiza u otro rotulador (no en los widgets, que tienen su propio
+   estilo, ni en títulos y tablas) */
+.markdown-body strong:not(:where([data-widget], h1, h2, h3, h4, h5, h6, th, summary) strong) {
+  color: var(--pizarra-secundario);
+}
+
+/* Enlaces: del color del curso, con el subrayado fino común (no los de los widgets, como los botones) */
+div.markdown-body a:not(:where([data-widget] a)) {
+  color: var(--pizarra-acento);
+}
+
+/* Viñetas del color del curso (el widget list pone las suyas) y números del color secundario */
+.markdown-body li { --vineta-color: var(--pizarra-vineta); }
+
+.markdown-body ol:not(:where([data-widget] ol)) > li::marker {
+  font-weight: 700;
+  color: var(--pizarra-secundario);
+}
+
+.markdown-body ::selection {
+  background: var(--pizarra-seleccion);
+}
+
+/* ===== CITAS (>) Y NOTAS (> [!tipo]): recuadros dibujados a mano, sin relleno =====
+   Bordes de distinto grosor y esquinas desiguales (el truco de los border-radius dispares).
+   La cita, con la tinta; cada nota, de su color (--nota, de contenido-md.css; en la de tiza, más claro).
+   [class] en las notas: para ganar a lo común de contenido-md.css */
+div.markdown-body blockquote,
+div.markdown-body .markdown-alert[class] {
+  margin-inline: 0;
+  padding: 1rem 1.4rem;
+  background: none;
+  border-style: solid;
+  border-width: 2px 3px 2.5px 2px;
+  border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
+}
+
+div.markdown-body blockquote {
+  border-color: var(--pizarra-cita-borde);
+}
+
+/* Las notas, además, sombreadas a mano: un rayado fino en diagonal de su color (--pizarra-trama: cuánto se nota) */
+div.markdown-body .markdown-alert[class] {
+  --nota-pizarra: color-mix(in srgb, var(--nota) var(--pizarra-nota-mezcla), #fff);
+  border-color: var(--nota-pizarra);
+  background: repeating-linear-gradient(-45deg,
+    color-mix(in srgb, var(--nota-pizarra) var(--pizarra-trama), transparent) 0 1px,
+    transparent 1px 7px);
+}
+
+/* ===== RAYA (---): un trazo a mano que se desvanece por los lados ===== */
+div.markdown-body hr {
+  width: min(100%, 36rem);
+  height: 10px;
+  margin-inline: auto;
+  padding: 0;
+  border: 0;
+  background: var(--pizarra-raya);
+  mask:
+    var(--pizarra-trazo) center / 100% 100% no-repeat,
+    linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+  mask-composite: intersect;
+}
+
+/* ===== TABLAS (fuera del widget table): líneas finas y un trazo más grueso bajo la cabecera, sin rellenos ===== */
+div.markdown-body table:not(:where([data-widget="table"] table)) :is(th, td) {
+  border: 1px solid var(--pizarra-tabla-raya);
+}
+
+div.markdown-body table:not(:where([data-widget="table"] table)) th {
+  background: none;
+  border-bottom: 2px solid var(--pizarra-tabla-raya-fuerte);
+}
+
+div.markdown-body table:not(:where([data-widget="table"] table)) tr:nth-child(2n) {
+  background: none;
+}
+
+@media print {
+  div.tarjeta { background: #fff; border: 0; box-shadow: none; }
+  .markdown-body { color: #000; }
+}

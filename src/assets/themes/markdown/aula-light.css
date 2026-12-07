@@ -1,0 +1,164 @@
+/* ==============================================
+   TEMA "AULA CLARO" (aula-dark.css carga este archivo y solo cambia los colores; Aula Oscuro es el de por defecto)
+   Sobrio, para el día a día, con lo más legible del Cuaderno pero sin sus adornos:
+   - Todo en Atkinson Hyperlegible Next (diseñada para leerse bien, también proyectada); títulos en negrita gruesa.
+   - Colores: el PRINCIPAL es el del curso (preset de PrimeNG) y el SECUNDARIO, su contrario, calculado solo
+     (mismo brillo e intensidad, con el tono girado --tema-giro grados).
+   - Citas, notas, tablas, imágenes y raya: el estilo común de la app (contenido-md.css).
+   Como no parte de un CSS de GitHub, carga la base común de los temas propios (base-propia.css).
+   El espacio entre elementos NO va aquí: es común a todos los temas (contenido-md.css).
+   "div.markdown-body" delante = más fuerte que lo común de contenido-md.css (que se carga después)
+   ============================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;0,800;1,400;1,700&display=swap");
+@import url("base-propia.css"); /* lo que dan los CSS de GitHub y necesitan los widgets */
+
+/* ===== COLORES ===== */
+:root {
+  /* Secundario: los tonos del preset con el tono girado (180 = el contrario; Material Design usa unos 60) */
+  --tema-giro: 180;
+  --tema-sec-300: oklch(from var(--p-primary-300) l c calc(h + var(--tema-giro)));
+  --tema-sec-400: oklch(from var(--p-primary-400) l c calc(h + var(--tema-giro)));
+  --tema-sec-500: oklch(from var(--p-primary-500) l c calc(h + var(--tema-giro)));
+  --tema-sec-700: oklch(from var(--p-primary-700) l c calc(h + var(--tema-giro)));
+
+  /* Fondo (el de la app) y texto */
+  --tema-fondo: var(--p-content-background);
+  --tema-texto: #1f2430;
+  --tema-texto-suave: #5b6270;
+  --tema-seleccion: color-mix(in srgb, var(--p-primary-300) 40%, transparent);
+
+  /* Principal (preset): # y su barra, enlaces y viñetas */
+  --tema-acento: color-mix(in srgb, var(--p-primary-700) 85%, #1b2233);
+  --tema-barra: var(--p-primary-500);
+  --tema-vineta: var(--p-primary-500);
+  --tema-subtitulo: color-mix(in srgb, var(--p-primary-800) 25%, #1f2430);   /* texto del ## */
+
+  /* Secundario (el contrario): barras del ## y el ###, texto de ###, #### y #####, números de las listas, código en línea y
+     fosforito de las negritas */
+  --tema-secundario: color-mix(in srgb, var(--tema-sec-700) 85%, #1b2233);
+  --tema-barra-2: var(--tema-sec-400);
+  --tema-fosforito: color-mix(in srgb, var(--tema-sec-300) 45%, transparent);
+  --tema-codigo-fondo: color-mix(in srgb, var(--tema-sec-500) 8%, var(--tema-fondo));
+  --tema-codigo-borde: color-mix(in srgb, var(--tema-sec-400) 35%, transparent);
+}
+
+.markdown-body {
+  /* Variables de lo común (contenido-md.css) */
+  --titulo-color: var(--tema-acento);
+  --titulo-raya: transparent;          /* el # lleva su barra corta */
+  --subtitulo-color: var(--tema-subtitulo);
+  --subtitulo-raya: transparent;       /* el ## también */
+  --codigo-texto: var(--tema-secundario);
+  --codigo-fondo: var(--tema-codigo-fondo);
+  --codigo-borde: 1px solid var(--tema-codigo-borde);
+  --codigo-radio: 0.35rem;
+
+  color-scheme: light;
+  color: var(--tema-texto);
+  background-color: var(--tema-fondo);
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  font-size: 1.1rem;
+}
+
+/* ===== TÍTULOS ===== */
+.markdown-body :is(h1, h2, h3, h4, h5, h6) {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+/* #, ## y ###: con una barra debajo, más larga cuanto más importante es el título (separa más las secciones):
+   # al 70 % (color principal), ## al 40 % y ### cortita (color secundario) */
+.markdown-body :is(h1, h2, h3)::after {
+  content: "";
+  display: block;
+  border-radius: 999px;
+}
+
+div.markdown-body h1 {
+  font-size: clamp(2rem, 1.6rem + 1.4vw, 2.5rem);
+}
+
+div.markdown-body h1::after {
+  width: 70%;
+  height: 5px;
+  margin-top: 0.4em;
+  background: var(--tema-barra);
+}
+
+div.markdown-body h2 {
+  font-size: clamp(1.5rem, 1.3rem + 0.7vw, 1.75rem);
+}
+
+div.markdown-body h2::after {
+  width: 40%;
+  height: 3px;
+  margin-top: 0.4em;
+  background: var(--tema-barra-2);
+}
+
+/* ###, #### y #####: del color secundario */
+.markdown-body :is(h3, h4, h5) {
+  color: var(--tema-secundario);
+}
+
+.markdown-body h3 {
+  font-size: 1.3rem;
+}
+
+div.markdown-body h3::after {
+  width: 2.25rem;
+  height: 2px;
+  margin-top: 0.35em;
+  background: var(--tema-barra-2);
+}
+
+.markdown-body h4 { font-size: 1.12rem; }
+
+/* ##### y ######: etiqueta en mayúsculas (como un antetítulo), para distinguirlos del ####; el ###### en gris */
+.markdown-body :is(h5, h6) {
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.markdown-body h6 { color: var(--tema-texto-suave); }
+
+/* Secciones plegables: el título fijo arriba (cápsula de cristal), sin su barra */
+@container scroll-state(stuck: top) {
+  div.markdown-body details.seccion > summary > h1::after {
+    display: none;
+  }
+}
+
+/* ===== TEXTO ===== */
+/* Negrita: pasada de fosforito del color secundario, para que se note (no en los widgets, que tienen su propio
+   estilo, ni en títulos y tablas) */
+.markdown-body strong:not(:where([data-widget], h1, h2, h3, h4, h5, h6, th, summary) strong) {
+  padding: 0 0.12em;
+  background: linear-gradient(transparent 58%, var(--tema-fosforito) 58% 92%, transparent 92%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Enlaces: del color del curso, con el subrayado común (no los de los widgets, como los botones) */
+div.markdown-body a:not(:where([data-widget] a)) {
+  color: var(--tema-acento);
+}
+
+/* Viñetas del color del curso (el widget list pone las suyas) y números del color secundario */
+.markdown-body li { --vineta-color: var(--tema-vineta); }
+
+.markdown-body ol:not(:where([data-widget] ol)) > li::marker {
+  font-weight: 700;
+  color: var(--tema-secundario);
+}
+
+.markdown-body ::selection {
+  background: var(--tema-seleccion);
+}
+
+@media print {
+  .markdown-body { background: #fff; color: #000; }
+}
