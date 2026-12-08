@@ -37,6 +37,7 @@
   /* Secundario (el contrario): barras del ## y el ###, texto de ###, #### y #####, números de las listas, código en línea y
      fosforito de las negritas */
   --tema-secundario: color-mix(in srgb, var(--tema-sec-700) 85%, #1b2233);
+  --color-secundario: var(--tema-secundario); /* para la clase color-secundario (styles.css) */
   --tema-barra-2: var(--tema-sec-400);
   --tema-fosforito: color-mix(in srgb, var(--tema-sec-300) 45%, transparent);
   --tema-codigo-fondo: color-mix(in srgb, var(--tema-sec-500) 8%, var(--tema-fondo));

@@ -45,6 +45,7 @@
 
   /* Secundario (el contrario): ####, #####, ######, números de las listas y código en línea */
   --editorial-secundario: color-mix(in srgb, var(--editorial-sec-700) 85%, #1b1712);
+  --color-secundario: var(--editorial-secundario); /* para la clase color-secundario (styles.css) */
   --editorial-codigo-fondo: color-mix(in srgb, var(--editorial-sec-500) 8%, var(--editorial-papel));
   --editorial-codigo-borde: color-mix(in srgb, var(--editorial-sec-400) 35%, transparent);
 }

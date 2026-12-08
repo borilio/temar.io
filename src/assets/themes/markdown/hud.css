@@ -4,6 +4,7 @@
   --hud-color: #3fd0ff;                 /* el color del HUD: bordes, enlaces, viñetas, brillos… */
   --hud-color-claro: #8ee7ff;           /* títulos */
   --hud-secundario: #ffc046;            /* segundo color (dorado): h3, h4 y código en línea */
+  --color-secundario: var(--hud-secundario); /* para la clase color-secundario (styles.css) */
   --hud-texto: #c3e7fb;
   --hud-texto-suave: #93bad2;
   --hud-fondo: rgba(7, 18, 28, 0.82);   /* la tarjeta del tema */

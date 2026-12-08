@@ -17,6 +17,7 @@
   --gb-1: #8bac0f;   /* claro */
   --gb-2: #306230;   /* oscuro */
   --gb-3: #0f380f;   /* el más oscuro: el texto */
+  --color-secundario: var(--gb-2); /* clase color-secundario (styles.css): un verde (el contrario del verde no pega) */
 }
 
 .tarjeta {

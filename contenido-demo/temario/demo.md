@@ -344,6 +344,113 @@ Este [enlace se abre en otra pestaña](https://angular.dev){target="_blank"}.
 >
 > No pongas un id propio a un título (`# Apartado {#mi-id}`): el índice del tema sigue usando el id automático y ese apartado desaparecería de él.
 
+Además de las clases de Bootstrap, la app trae las suyas. Se pueden combinar varias en el mismo elemento, separadas por espacios: `{.rounded-circle .shadow-lg}`. Estas son las más útiles:
+
+## Clases de la app
+
+| Clase | Qué hace |
+| --- | --- |
+| `glow` | Brillo que respira alrededor (texto, enlaces, imágenes). Del color del curso o del que se le añada: `primary`, `info`, `success`, `warning`, `danger`, `light`, `dark` |
+| `shine` | Destello de luz que cruza el borde de arriba. En elementos con caja (no en imágenes sueltas); se ve mejor en los widgets (tema **Widgets**) |
+| `color-primario` | Texto del color del curso |
+| `color-secundario` | Texto del color secundario del tema visual (el contrario del color del curso) |
+| `img-inline` | Imagen dentro de la línea de texto (ver **Imágenes**) |
+| `img-preview` | Imagen que se amplía al pulsarla (ver **Imágenes**) |
+
+Una palabra con **brillo**{.glow}, otra con **brillo rojo**{.glow .danger}, otra en el **color del curso**{.color-primario} y otra en el **color secundario**{.color-secundario}.
+
+![Logo de Temar.io](img/widgets/logo-temario.png){.glow width=120}
+
+```markdown
+Una palabra con **brillo**{.glow}, otra con **brillo rojo**{.glow .danger}, otra en el **color del curso**{.color-primario} y otra en el **color secundario**{.color-secundario}.
+
+![Logo de Temar.io](img/widgets/logo-temario.png){.glow width=120}
+```
+
+## Clases para imágenes
+
+| Clase | Qué hace |
+| --- | --- |
+| `rounded-0` / `rounded-4` | Esquinas rectas / más redondeadas |
+| `rounded-circle` | Redonda. Con una imagen que no sea cuadrada, añade `object-fit-cover` y el mismo ancho y alto con `style`: `{.rounded-circle .object-fit-cover style="width: 150px; height: 150px"}` |
+| `shadow` / `shadow-lg` | Sombra / sombra más grande |
+| `border` | Borde fino |
+| `img-thumbnail` | Marco blanco, como una foto |
+| `opacity-50` | Semitransparente |
+
+::: grid
+![Wally](img/wally.jpg){.rounded-0 width=200}
+`rounded-0`
+
+![Wally](img/wally.jpg){.rounded-circle .object-fit-cover style="width: 150px; height: 150px"}
+`rounded-circle`
+
+![Wally](img/wally.jpg){.shadow-lg width=200}
+`shadow-lg`
+:::
+
+::: grid
+![Wally](img/wally.jpg){.border width=200}
+`border`
+
+![Wally](img/wally.jpg){.img-thumbnail width=200}
+`img-thumbnail`
+
+![Wally](img/wally.jpg){.opacity-50 width=200}
+`opacity-50`
+:::
+
+```markdown
+![Wally](img/wally.jpg){.rounded-0 width=200}
+![Wally](img/wally.jpg){.rounded-circle .object-fit-cover style="width: 150px; height: 150px"}
+![Wally](img/wally.jpg){.shadow-lg width=200}
+![Wally](img/wally.jpg){.border width=200}
+![Wally](img/wally.jpg){.img-thumbnail width=200}
+![Wally](img/wally.jpg){.opacity-50 width=200}
+```
+
+## Clases para texto
+
+Se ponen en la línea de debajo del párrafo (o detrás de un trozo de texto, como `**texto**{.clase}`):
+
+| Clase | Qué hace |
+| --- | --- |
+| `text-center` / `text-end` | Centrado / alineado a la derecha |
+| `lead` | Párrafo destacado, algo más grande |
+| `small` | Más pequeño |
+| `fs-1` … `fs-6` | Tamaños, de más grande (`fs-1`) a más pequeño (`fs-6`) |
+| `fw-bold` / `fst-italic` | Negrita / cursiva |
+| `text-uppercase` | En mayúsculas |
+| `text-secondary` | En gris |
+
+Un párrafo destacado, para empezar un apartado con la idea principal.
+{.lead}
+
+Una frase grande y centrada.
+{.fs-4 .text-center}
+
+Firmado: el profesor.
+{.text-end .fst-italic}
+
+Una nota pequeña y en gris, como las de pie de página.
+{.small .text-secondary}
+
+```markdown
+Un párrafo destacado, para empezar un apartado con la idea principal.
+{.lead}
+
+Una frase grande y centrada.
+{.fs-4 .text-center}
+
+Firmado: el profesor.
+{.text-end .fst-italic}
+
+Una nota pequeña y en gris, como las de pie de página.
+{.small .text-secondary}
+```
+
+Los colores de Bootstrap (`text-primary`, `text-success`…) son los suyos, no los del curso, y algunos no se leen en los temas oscuros: para el color del curso, `color-primario`. Los márgenes de Bootstrap (`mt-5`…) tampoco conviene usarlos: el espacio entre elementos lo pone la app.
+
 # 12. Línea horizontal
 
 Tres guiones solos en una línea (`---`) dibujan una línea que separa partes del texto:

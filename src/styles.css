@@ -39,6 +39,13 @@ body {
   color: var(--p-primary-500, #fff);
 }
 
+/* Para usar el color secundario del tema visual (el contrario del color del curso). Los temas que tienen el suyo
+   lo dejan en --color-secundario (ajustado para leerse en claro u oscuro); si no, el contrario calculado: mismo
+   brillo e intensidad que el principal, con el tono girado 180° */
+.color-secundario {
+  color: var(--color-secundario, oklch(from var(--p-primary-500) l c calc(h + 180)));
+}
+
 /* Aplicamos un degrado usando los colores del preset */
 .degradado {
   background: linear-gradient(

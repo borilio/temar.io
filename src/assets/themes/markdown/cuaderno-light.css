@@ -44,6 +44,7 @@
   /* Secundario (el contrario): subrayados de ## y ###, texto del ###, números de las listas, código en línea
      y fosforito de las negritas */
   --cuaderno-secundario: color-mix(in srgb, var(--cuaderno-sec-700) 85%, #1b2233);
+  --color-secundario: var(--cuaderno-secundario); /* para la clase color-secundario (styles.css) */
   --cuaderno-secundario-trazo: color-mix(in srgb, var(--cuaderno-sec-400) 75%, transparent);
   --cuaderno-fosforito-2: color-mix(in srgb, var(--cuaderno-sec-300) 45%, transparent);
   --cuaderno-codigo-fondo: rgb(255 255 255 / 0.9);

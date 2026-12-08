@@ -52,6 +52,7 @@
 
   /* Secundario (el contrario): trazo del ##, ###, #### y #####, negritas, números de las listas y código en línea */
   --pizarra-secundario: color-mix(in srgb, var(--pizarra-sec-700) 85%, #1b2233);
+  --color-secundario: var(--pizarra-secundario); /* para la clase color-secundario (styles.css) */
   --pizarra-trazo-2: var(--pizarra-sec-400);
   --pizarra-codigo-fondo: color-mix(in srgb, var(--pizarra-sec-500) 8%, #fff);
   --pizarra-codigo-borde: color-mix(in srgb, var(--pizarra-sec-400) 35%, transparent);
