@@ -68,6 +68,14 @@
                 "disabled": true
             },
             {
+                "icon": "pi pi-calendar",
+                "desc": "Enlace con fechas (desde / hasta)",
+                "descLarga": "Solo se puede pulsar entre esas dos fechas; antes y después sale deshabilitado con un aviso",
+                "href": "https://www.google.com/",
+                "desde": "2099-01-01",
+                "hasta": "2099-01-31"
+            },
+            {
                 "icon": "pi pi-clock",
                 "desc": "Enlace sin dirección (href vacío)",
                 "descLarga": "Sin dirección también sale deshabilitado: útil para algo que se publicará más adelante",

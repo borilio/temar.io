@@ -51,6 +51,10 @@ export interface Enlace {
     botonIcon?:  string;    // Icono del botón (si no, pi pi-external-link)
     href:        string;    // Dirección. Vacía: el enlace sale deshabilitado
     disabled?:   boolean;   // true: el enlace sale deshabilitado
+    desde?:      string;    // AAAA-MM-DD: antes de ese día, deshabilitado ("Disponible a partir del…")
+    hasta?:      string;    // AAAA-MM-DD: después de ese día (incluido como último), deshabilitado ("Ya no está disponible")
+    // Ojo: desde/hasta y disabled solo ocultan el botón. La dirección está en el código de la web y la fecha es la
+    // del equipo del alumno: nada que no deba ver puede ir aquí (las restricciones reales, en el destino)
 }
 
 export interface Caducidad {

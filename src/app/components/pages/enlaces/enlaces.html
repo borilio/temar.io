@@ -18,7 +18,7 @@
                     <td class="color-primario"><i [class]="enlace.icon"></i></td>
                     <td>{{enlace.desc}}</td>
                     <td class="text-center">
-                        @if (enlace.href && !enlace.disabled) {
+                        @if (disponible(enlace)) {
                             <a 
                                 [href]="enlace.href" 
                                 target="_blank" 
@@ -36,7 +36,7 @@
                                 rounded="true" 
                                 label="Deshabilitado" 
                                 disabled="true" 
-                                pTooltip="El acceso está deshabilitado temporalmente"
+                                [pTooltip]="aviso(enlace)"
                                 tooltipPosition="bottom"
                             />
                         }

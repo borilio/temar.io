@@ -182,6 +182,14 @@ Cada enlace de `enlacesExternos.enlaces[]`:
 | `botonText` | No | Texto del botón (por defecto, `Abrir`). |
 | `botonIcon` | No | Icono del botón (por defecto, `pi pi-external-link`). |
 | `disabled` | No | `true` muestra el enlace deshabilitado. |
+| `desde` | No | Fecha `AAAA-MM-DD`. Antes de ese día, el enlace sale deshabilitado con el aviso "Disponible a partir del…". |
+| `hasta` | No | Fecha `AAAA-MM-DD`, último día en que se puede usar. Después, sale deshabilitado con el aviso "Ya no está disponible". |
+
+> [!CAUTION]
+>
+> `disabled`, `desde` y `hasta` solo ocultan el botón: **no protegen nada**. La dirección del enlace va dentro del código de la web (cualquiera la encuentra con F12, aunque el botón esté deshabilitado) y las fechas son las del equipo del alumno (basta con cambiarla). Sirven para ordenar el curso sin tener que hacer push en cada fecha.
+>
+> Nada que un alumno no deba ver puede ir en `config.json` (ni en un `.md`). Para un examen o una entrega, las fechas de apertura y cierre se ponen en el destino (Moodle, Google Forms, Microsoft Forms…): ahí las controla el servidor.
 
 > [!WARNING]
 >
