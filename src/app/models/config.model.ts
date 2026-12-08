@@ -1,4 +1,4 @@
-// Estructura de json/config.json de cada curso (guía completa en cursos/plantilla/README.md).
+// Estructura de json/config.json de cada curso (guía completa: tema "Crear un curso" del demo, contenido-demo/temario/crear-un-curso.md)
 // Casi todo es opcional: si a un curso le falta un campo, la app usa el valor por defecto que se indica
 // (los pone el ConfigService), así no se rompe con un config.json antiguo o incompleto.
 

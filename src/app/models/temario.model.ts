@@ -1,4 +1,4 @@
-// Estructura de json/temario.json de cada curso (guía completa en cursos/plantilla/README.md)
+// Estructura de json/temario.json de cada curso (guía completa: tema "Crear un curso" del demo, contenido-demo/temario/crear-un-curso.md)
 
 export interface Temario {
     tituloGeneral:          string;     // Título grande del índice
