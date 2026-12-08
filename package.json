@@ -1,8 +1,8 @@
 {
   "name": "Temar.io",
-  "version": "0.4.0b",
-  "codename": "kratos",
-  "date": "2026-12-01",
+  "version": "0.5.0b",
+  "codename": "Altaïr Aliquindoi",
+  "date": "2026-12-08",
   "scripts": {
     "ng": "ng",
     "curso": "node scripts/curso.mjs",
