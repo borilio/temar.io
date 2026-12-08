@@ -693,3 +693,35 @@ li .code-block-wrapper {
 .markdown-body.sin-animacion details.seccion::details-content {
   transition: none;
 }
+
+/* Búsqueda global: lo buscado, resaltado con fosforito del color del curso al llegar al tema; se apaga solo
+   (contenido.ts > resaltarBuscado quita la marca al terminar). Espera un poco a que acabe de bajar la página */
+div.markdown-body mark.busqueda-llegada {
+  background-color: color-mix(in srgb, var(--p-primary-500) 45%, transparent);
+  color: inherit;
+  padding: 0;
+  border-radius: 0.2rem;
+  box-decoration-break: clone; /* si la palabra se parte en dos líneas, cada trozo con su halo */
+  -webkit-box-decoration-break: clone;
+  /* El fosforito se apaga; a la vez, un halo del color del curso late dos veces (como el modificador glow) */
+  animation:
+    busqueda-llegada 3s ease-out 0.6s both,
+    busqueda-llegada-halo 0.8s ease-in-out 0.6s 2;
+}
+
+@keyframes busqueda-llegada {
+  0%, 55% { background-color: color-mix(in srgb, var(--p-primary-500) 45%, transparent); }
+  100% { background-color: transparent; }
+}
+
+/* Con "reducir movimiento" en el sistema, sin halo: solo el fosforito */
+@media (prefers-reduced-motion: reduce) {
+  div.markdown-body mark.busqueda-llegada {
+    animation: busqueda-llegada 3s ease-out 0.6s both;
+  }
+}
+
+@keyframes busqueda-llegada-halo {
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  50% { box-shadow: 0 0 0.9rem 0.3rem color-mix(in srgb, var(--p-primary-500) 60%, transparent); }
+}

@@ -1,16 +1,17 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit, ViewChild } from '@angular/core';
 import { PRIMENG_IMPORTS } from '../../../shared/primeng.imports';
 import { MenuItem, MessageService, PrimeIcons } from 'primeng/api';
 import { TemarioService } from '../../../services/temario.service';
 import { RouterModule } from '@angular/router';
 import { Config } from '../config/config';
+import { Busqueda } from '../busqueda/busqueda';
 import { ThemeService } from '../../../services/theme.service';
 import { ConfigService } from '../../../services/config.service';
 import { PreferenciasService } from '../../../services/preferencias.service';
 
 @Component({
   selector: 'app-cabecera',
-  imports: [PRIMENG_IMPORTS, Config, RouterModule],
+  imports: [PRIMENG_IMPORTS, Config, Busqueda, RouterModule],
   providers: [MessageService],
   templateUrl: './cabecera.html',
   styleUrl: './cabecera.css'
@@ -18,6 +19,9 @@ import { PreferenciasService } from '../../../services/preferencias.service';
 export class Cabecera implements OnInit {
   public items: MenuItem[] = [];
   public visible: boolean = false;
+  /** Ventana de la búsqueda global (botón de la lupa) */
+  public visibleBusqueda: boolean = false;
+  @ViewChild('busqueda') private busqueda?: Busqueda;
 
   constructor(
     private messageService: MessageService,
@@ -57,6 +61,18 @@ export class Cabecera implements OnInit {
       }
 
     ];
+  }
+
+  /**
+   * Ctrl+K (Cmd+K en Mac) abre la búsqueda global desde cualquier página (se le quita al navegador, que lo usa
+   * para su propio buscador). Si ya está abierta, vuelve a poner el cursor en el campo
+   */
+  @HostListener('document:keydown', ['$event'])
+  alPulsarTecla(evento: KeyboardEvent): void {
+    if (!(evento.ctrlKey || evento.metaKey) || evento.altKey || evento.shiftKey || evento.key?.toLowerCase() !== 'k') return;
+    evento.preventDefault();
+    if (this.visibleBusqueda) this.busqueda?.enfocar();
+    else this.visibleBusqueda = true;
   }
 
   // Función para que se muestre la ventana de dialogo

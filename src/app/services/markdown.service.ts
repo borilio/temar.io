@@ -22,13 +22,18 @@ import { ConfigService } from './config.service';
 export class MarkdownService {
   private mdParser: Parser;
   private retardoActivo: boolean; // Se configura en config.json > retardoCarga (si no está, true)
+  /** Solo para calcular la dirección (id) de un título sin pintar todo el tema (ver anclaTitulo) */
+  private parserTitulos: Parser;
+
+  // Creamos una función 'slugify' consistente para crear los enlaces ancla a las secciones del documento
+  // Convierte espacios a guiones y luego codifica de forma segura CUALQUIER caracter restante.
+  private readonly slugify = (s: string) => encodeURIComponent(String(s).trim().toLowerCase().replace(/\s+/g, '-'));
 
   constructor(private http: HttpClient, private configService: ConfigService) {
     this.retardoActivo = this.configService.getRetardoCarga();
+    const slugify = this.slugify;
 
-    // Creamos una función 'slugify' consistente para crear los enlaces ancla a las secciones del documento
-    // Convierte espacios a guiones y luego codifica de forma segura CUALQUIER caracter restante.
-    const slugify = (s: string) => encodeURIComponent(String(s).trim().toLowerCase().replace(/\s+/g, '-'));
+    this.parserTitulos = new MarkdownIt({ html: true, linkify: true, typographer: true }).use(katex);
 
     // Cargamos la configuración básica
     this.mdParser = new MarkdownIt({
@@ -113,6 +118,18 @@ export class MarkdownService {
     });
   }
 
+
+  /**
+   * La dirección (id) que tendrá un título al pintar el tema, calculada igual que markdown-it-anchor: el texto del
+   * título ya procesado (comillas tipográficas, fórmulas fuera…) pasado por slugify. Sin el -1, -2… de los títulos
+   * repetidos: eso lo añade quien la usa (la búsqueda global), contando los del tema.
+   * @param titulo El texto del título tal como está en el .md, sin los #
+   */
+  anclaTitulo(titulo: string): string {
+    const piezas = this.parserTitulos.parseInline(titulo, {})[0]?.children ?? [];
+    const texto = piezas.filter(p => p.type === 'text' || p.type === 'code_inline').map(p => p.content).join('');
+    return this.slugify(texto);
+  }
 
   /**
    * Convierte un archivo Markdown (.md) a HTML usando markdown-it.

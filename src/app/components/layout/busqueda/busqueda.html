@@ -1,0 +1,77 @@
+<!-- Búsqueda global (dentro de la ventana "Buscar" de la cabecera) -->
+<div class="busqueda">
+
+  <!-- Campo de búsqueda, con la lupa dentro (busca al escribir) -->
+  <div class="busqueda-campo">
+    <i class="pi pi-search"></i>
+    <input #campo type="search" [(ngModel)]="texto" (ngModelChange)="buscar()" (keydown)="alPulsarTecla($event)" placeholder="Buscar en todos los temas…"
+      autocomplete="off" />
+  </div>
+
+  @if (cargando) {
+    <!-- Mientras se descargan los temas: barra con el avance real (temas terminados de un total) -->
+    <div class="busqueda-progreso">
+      <p-progressbar [value]="total ? (descargados * 100 / total) : 0" [showValue]="false" />
+      <p class="busqueda-aviso">Cargando temas… {{ descargados }} de {{ total }}</p>
+    </div>
+  } @else if (temas) {
+
+    @if (resultados === null) {
+      <!-- Sin buscar todavía: cuántos temas hay -->
+      <p class="busqueda-aviso">
+        {{ temas.length }} {{ temas.length === 1 ? 'tema listo' : 'temas listos' }} para buscar.
+        @if (fallidos > 0) {
+          <br />No se {{ fallidos === 1 ? 'ha' : 'han' }} podido cargar {{ fallidos }}
+          {{ fallidos === 1 ? 'tema' : 'temas' }}.
+        }
+      </p>
+    } @else if (resultados.length === 0) {
+      <p class="busqueda-aviso">Sin resultados.</p>
+    } @else {
+      <!-- Resumen y resultados agrupados por tema -->
+      <p class="busqueda-resumen">
+        {{ totalCoincidencias }} {{ totalCoincidencias === 1 ? 'coincidencia' : 'coincidencias' }} en
+        {{ resultados.length }} {{ resultados.length === 1 ? 'tema' : 'temas' }}
+      </p>
+
+      @for (resultado of resultados; track resultado.tema.id) {
+        <section class="busqueda-tema">
+          <!-- Título del tema y su bloque debajo; a la derecha, cuántas veces aparece en el tema -->
+          <header class="busqueda-tema-cabecera">
+            <div>
+              <div class="busqueda-tema-titulo">{{ resultado.tema.titulo }}</div>
+              <div class="busqueda-tema-bloque">{{ resultado.bloque }}</div>
+            </div>
+            <p-badge [value]="resultado.total"
+              [pTooltip]="resultado.total + (resultado.total === 1 ? ' coincidencia' : ' coincidencias') + ' en este tema'"
+              tooltipPosition="left" />
+          </header>
+
+          <!-- Las primeras coincidencias (o todas, si se ha pulsado "Ver más"). Al pulsar una, se va a su apartado -->
+          @for (coincidencia of (resultado.abierto ? resultado.coincidencias : resultado.coincidencias.slice(0, visibles)); track $index) {
+            <div class="busqueda-coincidencia" [class.seleccionada]="coincidencia === seleccionada" role="button" tabindex="0" (click)="ir(resultado, coincidencia)"
+              (keydown.enter)="ir(resultado, coincidencia)">
+              @if (coincidencia.apartado) {
+                <div class="busqueda-apartado">{{ coincidencia.apartado }}</div>
+              }
+              <!-- El trocito, con lo encontrado resaltado (todo en una línea: sin espacios de más entre trozos) -->
+              <div class="busqueda-texto">
+                @for (trozo of coincidencia.trozos; track $index) {<span [class.busqueda-marca]="trozo.marca">{{ trozo.texto }}</span>}
+              </div>
+            </div>
+          }
+
+          <!-- Ver más / Ver menos (solo si el tema tiene más de las que se ven) -->
+          @if (resultado.coincidencias.length > visibles) {
+            <p-button [text]="true" size="small" styleClass="busqueda-ver-mas"
+              [label]="resultado.abierto ? 'Ver menos' : 'Ver ' + (resultado.coincidencias.length - visibles) + ' más'"
+              [icon]="resultado.abierto ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
+              (onClick)="resultado.abierto = !resultado.abierto" />
+          }
+        </section>
+      }
+    }
+
+  }
+
+</div>

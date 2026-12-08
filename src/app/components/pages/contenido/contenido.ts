@@ -8,7 +8,7 @@ import { Image } from 'primeng/image';
 // Importamos DomSanitizer para evitar que Angular elimine los estilos
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { EstadoTema, TemarioService } from '../../../services/temario.service';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { NgTemplateOutlet } from '@angular/common';
 
 // Patrones decorativos de la cabecera y el pie (definidos en contenido.css: patron-a … patron-n)
@@ -27,6 +27,9 @@ interface EntradaIndice {
 
 /** Texto sin tildes y en minúsculas, para buscar sin distinguirlas ("Fórmulas" = "formulas") */
 const normalizar = (texto: string) => texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+/** Como normalizar, pero letra a letra: mide lo mismo que el original (una posición vale en los dos). Igual que la
+ *  de la búsqueda global */
+const normalizarLetras = (texto: string) => Array.from(texto, letra => normalizar(letra).charAt(0) || letra).join('');
 
 /** Escapa el HTML de un texto (para pintarlo con innerHTML sin riesgos) */
 const escaparHtml = (texto: string) =>
@@ -61,6 +64,7 @@ export class Contenido implements OnInit {
   public hayError: boolean;
   public fraseCargando: string = "Cargando contenidos..."; // Se cambia por una al azar en el constructor
   private routeSuscripcion!: Subscription; // Para estar al corriente de los cambios que se hacen de url
+  private navegacionSuscripcion?: Subscription; // Para ir al apartado de la dirección (#apartado) sin recargar el tema
   private pintadoSuscripcion?: Subscription; // Cambios de widgets automáticos o secciones plegables (ventana de configuración)
 
   // Para la navegación, tener info del tema actual, siguiente y anterior
@@ -151,6 +155,12 @@ export class Contenido implements OnInit {
         // Cargamos el contenido md de la id del tema que tenemos en la url
         this.cargarContenidoDelTema(id);
       }
+    });
+
+    // Si se navega al mismo tema (p. ej. desde la búsqueda global, con #apartado), no se recarga: solo se baja
+    // al apartado. Un tema nuevo lo atiende cargarContenidoDelTema al terminar de pintarlo
+    this.navegacionSuscripcion = this.router.events.subscribe(evento => {
+      if (evento instanceof NavigationEnd) this.alNavegar();
     });
 
     // Al marcar o desmarcar un widget automático en la configuración, el tema abierto se vuelve a pintar
@@ -358,7 +368,9 @@ export class Contenido implements OnInit {
           this.construirIndice(); // Construye el índice lateral a partir del [TOC] del tema
           this.transformarImagenesPreview();
           this.prepararWidgetsAnimados(); // Widgets con "animated": se animan en bucle con el ratón encima
-          this.restaurarScrollTrasRecarga(id); // Si venimos de recargar la página, vuelve a donde se estaba
+          // Si venimos de recargar la página, vuelve a donde se estaba; si no, y la dirección lleva #apartado
+          // (p. ej. desde la búsqueda global), baja a ese apartado
+          if (!this.restaurarScrollTrasRecarga(id)) this.irAlFragmento();
           this.actualizarSecciones();
         }, 0);
 
@@ -529,32 +541,181 @@ export class Contenido implements OnInit {
     } catch { /* si el navegador no deja usar sessionStorage, no pasa nada */ }
   }
 
-  /** Si la página viene de una recarga y es el mismo tema, vuelve a la posición guardada */
-  private restaurarScrollTrasRecarga(id: string): void {
-    if (this.scrollRestaurado) return;
+  /**
+   * Si la página viene de una recarga y es el mismo tema, vuelve a la posición guardada.
+   * Devuelve true si la restaura (entonces no se va al #apartado de la dirección: manda donde se estaba)
+   */
+  private restaurarScrollTrasRecarga(id: string): boolean {
+    if (this.scrollRestaurado) return false;
     this.scrollRestaurado = true;
 
     let guardado: { id: string; y: number; abiertas?: number[] | null } | null = null;
     try {
       guardado = JSON.parse(sessionStorage.getItem(CLAVE_SCROLL) ?? 'null');
       sessionStorage.removeItem(CLAVE_SCROLL);
-    } catch { return; }
+    } catch { return false; }
 
     const navegacion = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
-    if (!guardado || guardado.id !== id || navegacion?.type !== 'reload') return;
+    if (!guardado || guardado.id !== id || navegacion?.type !== 'reload') return false;
 
-    // Esperamos a que carguen las imágenes (si no, la página aún es más corta), como mucho 3 segundos,
-    // y a que se pinte el siguiente fotograma (las cabeceras de los bloques de código se pintan después)
+    const y = guardado.y;
+    if (guardado.abiertas) this.abrirSecciones(guardado.abiertas); // las secciones plegables que estaban abiertas
+    this.esperarImagenes().then(() => window.scrollTo({ top: y, behavior: 'instant' }));
+    return true;
+  }
+
+  /**
+   * Espera a que carguen las imágenes del tema (si no, la página aún es más corta y el scroll cae en otro sitio),
+   * como mucho 3 segundos, y a que se pinte el siguiente fotograma (las cabeceras de los bloques de código se
+   * pintan después)
+   */
+  private esperarImagenes(): Promise<void> {
     const imagenes: HTMLImageElement[] = Array.from(this.elementRef.nativeElement.querySelectorAll('.markdown-body img'));
     const cargadas = imagenes.map(img => img.complete ? Promise.resolve() : new Promise(fin => {
       img.addEventListener('load', fin, { once: true });
       img.addEventListener('error', fin, { once: true });
     }));
     const limite = new Promise(fin => setTimeout(fin, 3000));
-    const y = guardado.y;
-    if (guardado.abiertas) this.abrirSecciones(guardado.abiertas); // las secciones plegables que estaban abiertas
-    Promise.race([Promise.all(cargadas), limite])
-      .then(() => requestAnimationFrame(() => window.scrollTo({ top: y, behavior: 'instant' })));
+    return Promise.race([Promise.all(cargadas), limite])
+      .then(() => new Promise<void>(fin => requestAnimationFrame(() => fin())));
+  }
+
+  /**
+   * Si la dirección lleva #apartado, baja a ese apartado cuando el tema esté listo (abriendo su sección); si se
+   * viene de la búsqueda global, a lo buscado, resaltado
+   */
+  private irAlFragmento(): void {
+    const fragmento = this.router.parseUrl(this.router.url).fragment;
+    const buscado = this.buscadoAlLlegar();
+    if (fragmento || buscado) this.esperarImagenes().then(() => this.irAlDestino(fragmento, buscado));
+  }
+
+  /** Lo que manda la búsqueda global al navegar (lo buscado y cuál de sus apariciones en el apartado), si viene de ella */
+  private buscadoAlLlegar(): { texto: string; ordinal: number } | null {
+    const buscado = history.state?.busqueda;
+    return typeof buscado?.texto === 'string' && typeof buscado?.ordinal === 'number' ? buscado : null;
+  }
+
+  /**
+   * Va a lo buscado (resaltado) o, si no se encuentra o no se viene de la búsqueda, al apartado; sin apartado,
+   * arriba del todo. En la vista de código no se resalta: va a la línea del título
+   */
+  private irAlDestino(fragmento: string | null, buscado: { texto: string; ordinal: number } | null): void {
+    if (buscado && !this.verCodigoFuente && this.resaltarBuscado(fragmento, buscado.texto, buscado.ordinal)) return;
+    if (fragmento) this.irAApartado(fragmento);
+    else window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /**
+   * Busca en el apartado (desde su título hasta el siguiente; sin apartado, lo que hay antes del primer título)
+   * la aparición número "ordinal" de lo buscado (sin tildes ni mayúsculas; si no está, la primera), la marca con
+   * fosforito (mark.busqueda-llegada, se apaga solo; ver contenido-md.css) y baja hasta ella, dejándola en el
+   * centro de la pantalla. Abre los desplegables y secciones plegadas que la tapen.
+   * Devuelve false si no la encuentra o no se puede ver (p. ej. en una pestaña oculta): entonces se va al apartado
+   */
+  private resaltarBuscado(fragmento: string | null, texto: string, ordinal: number): boolean {
+    const cuerpo: HTMLElement | null = this.elementRef.nativeElement.querySelector('.markdown-body');
+    const buscado = normalizarLetras(texto.trim());
+    if (!cuerpo || !buscado) return false;
+
+    let inicio: HTMLElement | null = null;
+    if (fragmento) {
+      let codificado = fragmento;
+      try { codificado = encodeURIComponent(decodeURIComponent(fragmento)); } catch { /* se busca tal cual */ }
+      inicio = document.getElementById(fragmento) ?? document.getElementById(codificado);
+      if (!inicio) return false;
+    }
+
+    // Los trozos de texto del apartado, en orden (sin el índice oculto, la cabecera de los bloques de código ni
+    // la copia invisible de las fórmulas)
+    const nodos: Text[] = [];
+    const recorrido = document.createTreeWalker(cuerpo, NodeFilter.SHOW_TEXT);
+    let dentro = !inicio;
+    for (let nodo = recorrido.nextNode() as Text | null; nodo; nodo = recorrido.nextNode() as Text | null) {
+      const padre = nodo.parentElement;
+      if (!padre || padre.closest('.table-of-contents, .code-block-header, .katex-mathml')) continue;
+      const titulo = padre.closest('h1, h2, h3, h4, h5, h6');
+      if (!dentro) {
+        if (titulo !== inicio) continue;
+        dentro = true;
+      } else if (titulo && titulo !== inicio) {
+        break; // el siguiente título: se acaba el apartado
+      }
+      nodos.push(nodo);
+    }
+
+    // Todo el texto seguido (lo buscado puede caer entre dos trozos, p. ej. con negrita en medio)
+    const comienzos: number[] = [];
+    let seguido = '';
+    for (const nodo of nodos) {
+      comienzos.push(seguido.length);
+      seguido += nodo.data;
+    }
+    const normal = normalizarLetras(seguido);
+    let posicion = -1;
+    for (let n = 0, desde = 0; n <= ordinal; n++) {
+      posicion = normal.indexOf(buscado, desde);
+      if (posicion === -1) break;
+      desde = posicion + buscado.length;
+    }
+    if (posicion === -1) posicion = normal.indexOf(buscado); // si el recuento no cuadra, la primera
+    if (posicion === -1) return false;
+    const fin = posicion + buscado.length;
+
+    // Se envuelve en <mark> cada trozo de texto que toca
+    const marcas: HTMLElement[] = [];
+    nodos.forEach((nodo, i) => {
+      const desde = Math.max(posicion, comienzos[i]) - comienzos[i];
+      const hasta = Math.min(fin, comienzos[i] + nodo.length) - comienzos[i];
+      if (desde >= hasta) return;
+      let pieza = nodo;
+      if (hasta < pieza.length) pieza.splitText(hasta);
+      if (desde > 0) pieza = pieza.splitText(desde);
+      const marca = document.createElement('mark');
+      marca.className = 'busqueda-llegada';
+      pieza.parentNode!.insertBefore(marca, pieza);
+      marca.appendChild(pieza);
+      marcas.push(marca);
+    });
+
+    // Se abren las secciones y desplegables plegados que la contienen
+    let abiertas = 0;
+    for (let plegado = marcas[0].closest('details'); plegado; plegado = plegado.parentElement?.closest('details') ?? null) {
+      if (!plegado.open) { plegado.open = true; abiertas++; }
+    }
+    if (!marcas[0].checkVisibility()) { // p. ej. en una pestaña que no está a la vista
+      this.quitarMarcas(marcas);
+      return false;
+    }
+
+    // Se baja hasta ella (si se ha abierto algo, al terminar la animación) y se quita la marca al apagarse
+    const bajar = () => marcas[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (abiertas) setTimeout(bajar, 350);
+    else bajar();
+    setTimeout(() => this.quitarMarcas(marcas), 4000);
+    return true;
+  }
+
+  /** Quita las marcas del fosforito dejando el texto como estaba */
+  private quitarMarcas(marcas: HTMLElement[]): void {
+    for (const marca of marcas) {
+      const padre = marca.parentNode;
+      if (!padre) continue; // el tema se ha vuelto a pintar: ya no está
+      while (marca.firstChild) padre.insertBefore(marca.firstChild, marca);
+      padre.removeChild(marca);
+      padre.normalize(); // vuelve a juntar los trozos de texto
+    }
+  }
+
+  /**
+   * Al terminar una navegación con el tema ya pintado (mismo tema: el router no lo recarga), baja a lo buscado
+   * (desde la búsqueda global), al #apartado de la dirección o, si no lleva, sube arriba del todo. Mientras carga un tema nuevo no hace nada: lo hace
+   * cargarContenidoDelTema al terminar de pintarlo
+   */
+  private alNavegar(): void {
+    if (this.cargandoContenido || this.estadoTema !== 'normal' || this.hayError) return;
+    const fragmento = this.router.parseUrl(this.router.url).fragment;
+    setTimeout(() => this.irAlDestino(fragmento, this.buscadoAlLlegar()));
   }
 
   /** Secciones plegables del tema (si las hay) */
@@ -1061,6 +1222,7 @@ export class Contenido implements OnInit {
       this.routeSuscripcion.unsubscribe();
     }
     this.pintadoSuscripcion?.unsubscribe();
+    this.navegacionSuscripcion?.unsubscribe();
     this.consultaAncho?.removeEventListener('change', this.alCambiarAncho);
     this.quitarAnimaciones?.();
   }

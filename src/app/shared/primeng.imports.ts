@@ -24,6 +24,7 @@ import { MessageModule } from 'primeng/message';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { DividerModule } from 'primeng/divider';
 import { CheckboxModule } from 'primeng/checkbox';
+import { BadgeModule } from 'primeng/badge';
 
 //1. Pega aquí
 
@@ -53,7 +54,8 @@ export const PRIMENG_IMPORTS = [
     MessageModule,
     ToggleSwitchModule,
     DividerModule,
-    CheckboxModule
+    CheckboxModule,
+    BadgeModule
 
 
     //2. Añade aquí

@@ -1,0 +1,137 @@
+/* Todo el ancho de la ventana: el ancho normal lo pone la ventana (cabecera.html), y a pantalla completa ocupa
+   toda la pantalla */
+.busqueda {
+  width: 100%;
+}
+
+/* Campo de búsqueda: cápsula con la lupa dentro, como el buscador del índice lateral */
+.busqueda-campo {
+  position: relative;
+}
+
+.busqueda-campo i {
+  position: absolute;
+  left: 0.9rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--p-text-muted-color);
+  pointer-events: none;
+}
+
+.busqueda-campo input {
+  width: 100%;
+  padding: 0.65rem 1rem 0.65rem 2.6rem;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--p-text-color);
+  font: inherit;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.busqueda-campo input:focus {
+  border-color: var(--p-primary-color);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--p-primary-500) 20%, transparent);
+}
+
+/* Barra de progreso mientras se descargan los temas (fina, con el texto debajo) */
+.busqueda-progreso {
+  margin-top: 1.5rem;
+  --p-progressbar-height: 0.4rem;
+}
+
+.busqueda-progreso .busqueda-aviso {
+  margin-top: 0.75rem;
+}
+
+/* ===== RESULTADOS ===== */
+.busqueda-resumen {
+  margin: 1.25rem 0 0.75rem;
+  font-size: 0.9rem;
+  color: var(--p-text-muted-color);
+}
+
+/* Cada tema: su título y su bloque, y debajo sus coincidencias */
+.busqueda-tema {
+  margin-bottom: 1.25rem;
+}
+
+.busqueda-tema-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.35rem;
+  margin-bottom: 0.4rem;
+  border-bottom: 1px solid var(--p-content-border-color);
+}
+
+.busqueda-tema-titulo {
+  font-weight: 700;
+  color: var(--p-primary-color);
+}
+
+.busqueda-tema-bloque {
+  font-size: 0.8rem;
+  color: var(--p-text-muted-color);
+}
+
+/* El badge, sin encogerse aunque el título sea largo, y siempre redondo: con una y con dos cifras, un círculo del
+   mismo tamaño (con tres, se alarga en cápsula). Las variables son las de PrimeNG para el badge */
+.busqueda-tema-cabecera p-badge {
+  flex-shrink: 0;
+  --p-badge-min-width: 1.6rem;
+  --p-badge-height: 1.6rem;
+  --p-badge-border-radius: 999px;
+  --p-badge-padding: 0 0.35rem;
+}
+
+/* "Ver más": discreto, alineado con el texto de las coincidencias */
+:host ::ng-deep .busqueda-ver-mas {
+  margin-left: 0.1rem;
+  font-size: 0.85rem;
+}
+
+/* Cada coincidencia: el apartado (pequeño, en gris) y el trocito de texto */
+.busqueda-coincidencia {
+  padding: 0.45rem 0.6rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+/* Se puede pulsar: se ilumina con el color del curso al pasar el ratón, con el foco del teclado o al elegirla
+   con ↑ ↓ desde el campo */
+.busqueda-coincidencia:hover,
+.busqueda-coincidencia.seleccionada,
+.busqueda-coincidencia:focus-visible {
+  background: color-mix(in srgb, var(--p-primary-500) 10%, transparent);
+  outline: none;
+}
+
+.busqueda-apartado {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--p-text-muted-color);
+}
+
+.busqueda-texto {
+  font-size: 0.92rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* Lo encontrado, resaltado con el color del curso (como en el buscador del índice) */
+.busqueda-marca {
+  background: color-mix(in srgb, var(--p-primary-500) 35%, transparent);
+  border-radius: 0.2rem;
+  padding: 0 0.1rem;
+}
+
+/* Aviso (temas listos, sin resultados) */
+.busqueda-aviso {
+  margin: 1.5rem 0 0.5rem;
+  text-align: center;
+  color: var(--p-text-muted-color);
+}

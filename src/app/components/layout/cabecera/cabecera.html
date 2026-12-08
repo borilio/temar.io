@@ -27,8 +27,16 @@
                             tooltipPosition="bottom"
                             text="true"
                         /> -->
-                        <p-button 
-                            icon="pi pi-cog" 
+                        <p-button
+                            icon="pi pi-search"
+                            (onClick)="visibleBusqueda = true"
+                            pTooltip="Buscar (Ctrl+K)"
+                            tooltipPosition="left"
+                            text="true"
+                            rounded="true"
+                        />
+                        <p-button
+                            icon="pi pi-cog"
                             (onClick)="this.mostrarDialogo()" 
                             pTooltip="Configuración"
                             tooltipPosition="left" 
@@ -56,4 +64,12 @@
             <p-button label="Aceptar" severity="primary" (click)="visible = false" />
         </div>
     </ng-template>
+</p-dialog>
+
+<!-- Búsqueda global: misma ventana que la configuración (se mueve y se amplía); se cierra con la X.
+     Al abrirse (onShow), avisa al componente para que ponga el cursor en el campo y descargue los temas (solo la
+     primera vez). También se abre con Ctrl+K (cabecera.ts) -->
+<p-dialog header="Buscar" [modal]="true" [(visible)]="visibleBusqueda" [maximizable]="true"
+    [style]="{ width: 'min(44rem, 92vw)' }" (onShow)="busqueda.alAbrir()">
+    <app-busqueda #busqueda (elegido)="visibleBusqueda = false"></app-busqueda>
 </p-dialog>
