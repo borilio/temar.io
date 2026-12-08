@@ -54,7 +54,9 @@ export function widgets(md: Parser): void {
       // widgets.css). Hasta tres emojis, uno por nivel (lista, sublistas y las de dentro de estas)
       // En "code", un modificador "pi-algo" es el icono del bloque de código (data-icono; lo usa code-header)
       const icono = nombre === 'code' ? partes.find(parte => /^pi-[\w-]+$/.test(parte)) : undefined;
-      const modificadores = partes.filter(parte => /^[\w-]+$/.test(parte) && parte !== icono);
+      // En "code", los números y rangos ("2", "5-7") son las líneas que se resaltan (data-resaltar; contenido.ts)
+      const resaltar = nombre === 'code' ? partes.filter(parte => /^\d+(-\d+)?$/.test(parte)) : [];
+      const modificadores = partes.filter(parte => /^[\w-]+$/.test(parte) && parte !== icono && !resaltar.includes(parte));
       const marcas = nombre === 'list' ? partes.filter(parte => !/^[\w-]+$/.test(parte)).slice(0, 3) : [];
       if (marcas.length) modificadores.push('marca');
       const clases = modificadores.map(modificador => `widget-${modificador}`).join(' ');
@@ -62,7 +64,8 @@ export function widgets(md: Parser): void {
         `--lista-marca${n ? `-${n + 1}` : ''}: &quot;${escapar(marca.replace(/["\\]/g, ''))} &quot;`);
       const estilo = variables.length ? ` style="${variables.join('; ')}"` : '';
       const atributos = `data-widget="${escapar(nombre)}"${clases ? ` class="${escapar(clases)}"` : ''}${estilo}` +
-        (icono ? ` data-icono="${escapar(icono)}"` : '');
+        (icono ? ` data-icono="${escapar(icono)}"` : '') +
+        (resaltar.length ? ` data-resaltar="${escapar(resaltar.join(' '))}"` : '');
       // Alert con imagen: la imagen sale aparte y el título se busca al principio del texto (tras el cierre de la imagen)
       const conImagen = nombre === 'alert' &&
         modificadores.some(modificador => ['image-left', 'image-right', 'image-banner'].includes(modificador));

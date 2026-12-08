@@ -168,18 +168,25 @@ export class MarkdownService {
   async codigoFuenteHTML(url: string): Promise<string> {
     const markdown = await firstValueFrom(this.http.get(url, { responseType: "text" }));
     const resaltado = hljs.highlight(markdown, { language: 'markdown' }).value;
+    // Cada línea en su span (para ir a una línea concreta)
+    return `<pre><code class="hljs language-markdown">${this.partirEnLineas(resaltado)}</code></pre>`;
+  }
 
-    // Cada línea, en su <span class="linea" data-linea="n"> (para ir a una línea concreta). Un color puede
-    // abarcar varias líneas (p. ej. un bloque de código): se cierra al final de cada línea y se reabre en la siguiente
+  /**
+   * Mete cada línea de un código ya resaltado en su <span class="linea" data-linea="n"> (n desde 0). Lo usan
+   * "Ver código fuente" (para ir a una línea concreta) y el widget code con "numbered" (números de línea).
+   * Un color puede abarcar varias líneas (p. ej. un comentario largo): se cierra al final de cada línea y se
+   * reabre en la siguiente
+   */
+  partirEnLineas(resaltado: string): string {
     let abiertos: string[] = [];
-    const lineas = resaltado.split('\n').map((linea, n) => {
+    return resaltado.split('\n').map((linea, n) => {
       const inicio = abiertos.join('');
       for (const etiqueta of linea.match(/<span[^>]*>|<\/span>/g) ?? []) {
         if (etiqueta === '</span>') abiertos.pop(); else abiertos.push(etiqueta);
       }
       return `<span class="linea" data-linea="${n}">${inicio}${linea}${'</span>'.repeat(abiertos.length)}</span>`;
-    });
-    return `<pre><code class="hljs language-markdown">${lineas.join('\n')}</code></pre>`;
+    }).join('\n');
   }
 
   // Función que limpia la url de las imágenes en url válidas

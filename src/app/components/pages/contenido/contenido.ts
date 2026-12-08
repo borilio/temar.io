@@ -760,6 +760,24 @@ export class Contenido implements OnInit {
       componentRef.instance.codeToCopy = code.innerText;
       // Fondo y color base del tema de resaltado (el plugin no siempre pone la clase si el bloque lleva atributos)
       code.classList.add('hljs');
+      // ::: code numbered y ::: code 2 5-7 (líneas resaltadas): cada línea en su span.linea (sin la línea vacía
+      // del final), que widgets.css numera o resalta
+      const widgetCodigo = pre.closest<HTMLElement>('[data-widget="code"]');
+      const resaltar = widgetCodigo?.dataset['resaltar'];
+      if ((widgetCodigo?.classList.contains('widget-numbered') || resaltar) && !code.querySelector('.linea')) {
+        const html = code.innerHTML.replace(/\n$/, '');
+        code.innerHTML = this.markdownService.partirEnLineas(html);
+        // Cifras del número más alto: los números ocupan solo lo que necesitan
+        code.style.setProperty('--digitos', String(html.split('\n').length).length.toString());
+        // Las líneas que se resaltan ("2" o "5-7"; data-linea empieza en 0)
+        for (const parte of resaltar?.split(' ') ?? []) {
+          const [desde, hasta = desde] = parte.split('-').map(Number);
+          code.querySelectorAll<HTMLElement>('.linea').forEach(linea => {
+            const numero = Number(linea.dataset['linea']) + 1;
+            if (numero >= desde && numero <= hasta) linea.classList.add('linea-resaltada');
+          });
+        }
+      }
 
       const wrapper = this.renderer.createElement('div');
       this.renderer.addClass(wrapper, 'code-block-wrapper');

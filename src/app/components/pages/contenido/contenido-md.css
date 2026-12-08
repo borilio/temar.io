@@ -473,15 +473,15 @@ li .code-block-wrapper {
    normal (::marker) no se puede mover y, al agrandarla, quedaba alta. Niveles como el navegador:
    círculo, círculo hueco y cuadrado. Color: --vineta-color (el widget list pone el suyo; HUD y Retro, el
    del tema); sin él, el del texto. Fuera: las de símbolo y emoji del widget list (✓, →, –, emoji), que
-   siguen con ::marker, y los que dibujan su propia marca (stepper y lista de tareas) */
-.markdown-body ul:not(:is(.widget-check, .widget-arrow, .widget-dash, .widget-marca, [data-widget="stepper"]) ul) > li:not(.widget-tarea) {
+   siguen con ::marker, y los que dibujan su propia marca (stepper, lista de tareas y árbol) */
+.markdown-body ul:not(:is(.widget-check, .widget-arrow, .widget-dash, .widget-marca, .widget-tree, [data-widget="stepper"]) ul) > li:not(.widget-tarea) {
   --vineta-tamano: 0.5em;
   position: relative;
   list-style-type: none;
   line-height: 1.65em; /* fijo (en px): la viñeta se centra con media línea */
 }
 
-.markdown-body ul:not(:is(.widget-check, .widget-arrow, .widget-dash, .widget-marca, [data-widget="stepper"]) ul) > li:not(.widget-tarea)::before {
+.markdown-body ul:not(:is(.widget-check, .widget-arrow, .widget-dash, .widget-marca, .widget-tree, [data-widget="stepper"]) ul) > li:not(.widget-tarea)::before {
   content: "";
   position: absolute;
   left: -1.15em;

@@ -887,6 +887,83 @@ html:not(.dark-mode) :is(.shine, .markdown-body [data-widget].widget-shine) {
     content: var(--lista-marca-3, var(--lista-marca-2, var(--lista-marca)));
 }
 
+/* Árbol (::: list tree): las sublistas cuelgan de su elemento con ramas (├─ y └─, esquinas rectas) en vez de
+   viñetas; los del primer nivel son las raíces, sin rama. Cada rama es el ::before del elemento (el trozo de
+   arriba y el horizontal) y, si no es el último de su nivel, el ::after sigue la línea hasta el siguiente.
+   Con "files", además, icono de carpeta si el elemento tiene sublista y de archivo si no (con ::marker, que
+   admite la fuente de PrimeIcons) */
+.markdown-body [data-widget="list"].widget-tree {
+    --arbol-color: color-mix(in srgb, var(--widget-color-texto) 55%, transparent);
+    --arbol-grosor: 1.5px;
+}
+
+.markdown-body [data-widget="list"].widget-tree ul {
+    list-style-type: none;
+    padding-left: 0;
+    margin-block: 0;
+}
+
+/* Las sublistas, debajo del principio del texto (o del icono) de su elemento: ahí cae la línea vertical */
+.markdown-body [data-widget="list"].widget-tree ul ul {
+    margin-left: 0.5em;
+}
+
+.markdown-body [data-widget="list"].widget-tree li {
+    position: relative;
+    margin: 0;
+    line-height: 1.65em;
+}
+
+.markdown-body [data-widget="list"].widget-tree li > p {
+    margin: 0;
+}
+
+/* Elementos de las sublistas: sitio a la izquierda para la rama */
+.markdown-body [data-widget="list"].widget-tree ul ul > li {
+    padding-left: 1.3em;
+}
+
+/* La rama: de arriba hasta la mitad de la primera línea y, desde ahí, hacia el texto (└─) */
+.markdown-body [data-widget="list"].widget-tree ul ul > li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1em;
+    height: 0.825em;
+    border-left: var(--arbol-grosor) solid var(--arbol-color);
+    border-bottom: var(--arbol-grosor) solid var(--arbol-color);
+}
+
+/* Si no es el último de su nivel, la línea vertical sigue hasta el siguiente (├─). Empieza donde acaba la rama
+   (a media línea): si se solaparan, ese tramo se vería más intenso (el color es semitransparente) */
+.markdown-body [data-widget="list"].widget-tree ul ul > li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.825em;
+    bottom: 0;
+    border-left: var(--arbol-grosor) solid var(--arbol-color);
+}
+
+/* files: icono de archivo (en gris) o de carpeta (del color del widget) delante de cada elemento */
+.markdown-body [data-widget="list"].widget-tree.widget-files ul {
+    list-style-type: disc; /* para que haya ::marker (su contenido lo cambia la regla de abajo) */
+    list-style-position: inside;
+}
+
+.markdown-body [data-widget="list"].widget-tree.widget-files li::marker {
+    content: "\e958\00a0\00a0"; /* pi-file */
+    font-family: 'primeicons';
+    font-weight: normal;
+    color: var(--p-text-muted-color);
+}
+
+.markdown-body [data-widget="list"].widget-tree.widget-files li:has(> :is(ul, ol))::marker {
+    content: "\e963\00a0\00a0"; /* pi-folder */
+    color: var(--widget-color-texto);
+}
+
 /* ================================
    WIDGET - TABLE (tablas)
    Una tabla normal de Markdown con otro aspecto: cabecera con fondo suave y texto del color del widget,
@@ -994,6 +1071,50 @@ html:not(.dark-mode) :is(.shine, .markdown-body [data-widget].widget-shine) {
     color: inherit;
     font-style: inherit;
     font-weight: inherit;
+}
+
+/* numbered (solo de este widget): números de línea a la izquierda. contenido.ts mete cada línea en su
+   span.linea y aquí se numeran con un contador. Los números van en ::before: no se copian ni se seleccionan */
+.markdown-body [data-widget="code"].widget-numbered pre code {
+    counter-reset: linea;
+    padding-left: 0.6em; /* menos margen a la izquierda: los números ya separan el código del borde */
+}
+
+/* --digitos: cifras del número más alto (lo pone contenido.ts), para que la columna ocupe solo lo justo */
+.markdown-body [data-widget="code"].widget-numbered pre code .linea::before {
+    counter-increment: linea;
+    content: counter(linea);
+    display: inline-block;
+    box-sizing: content-box; /* el ancho es el de las cifras; el hueco hasta la raya va aparte */
+    width: calc(var(--digitos, 2) * 1ch);
+    margin-right: 0.75em;
+    padding-right: 0.45em;
+    text-align: right;
+    opacity: 0.45; /* el color del texto del código, atenuado: se ve en cualquier tema de resaltado */
+    border-right: 1px solid var(--widget-color, var(--p-primary-500));
+    user-select: none;
+}
+
+/* Líneas resaltadas (::: code 2 5-7): franja del color del widget de lado a lado con una barra a la izquierda
+   (sombra interior: no mueve el texto; sin esquinas redondeadas, para que varias seguidas formen una barra
+   continua); con numbered, su número del color del widget y en negrita. contenido.ts les pone la clase
+   linea-resaltada */
+.markdown-body [data-widget="code"] pre code .linea-resaltada {
+    display: inline-block;
+    vertical-align: top; /* sin huecos entre líneas seguidas */
+    /* La franja empieza un poco antes (en el margen del bloque): la barra no toca los números ni el texto,
+       que se quedan en su sitio */
+    margin-left: -0.5em;
+    padding-left: 0.5em;
+    min-width: calc(100% + 0.5em);
+    background-color: color-mix(in srgb, var(--widget-color, var(--p-primary-500)) 25%, transparent);
+    box-shadow: inset 3px 0 0 var(--widget-color, var(--p-primary-500));
+}
+
+.markdown-body [data-widget="code"].widget-numbered pre code .linea-resaltada::before {
+    color: var(--widget-color, var(--p-primary-500));
+    font-weight: 700;
+    opacity: 1;
 }
 
 /* filled y bordered: un marco alrededor de la ventana, sin tocarla */

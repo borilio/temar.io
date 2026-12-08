@@ -625,6 +625,60 @@ En lugar de un modificador de viñeta, se puede poner un emoji. Se pueden poner 
 >
 > Lo único que importa es el orden entre los emojis.
 
+### En árbol (`tree`)
+
+Con `tree`, las sublistas cuelgan de su elemento con ramas, como el comando `tree` de la consola. Los elementos del primer nivel son las raíces. Sirve para esquemas y para estructuras de carpetas:
+
+::: list tree
+
+- Programación
+  - Lenguajes
+    - Compilados
+    - Interpretados
+  - Paradigmas
+    - Imperativo
+  - Funcional
+
+:::
+
+````markdown
+::: list tree
+- Programación
+  - Lenguajes
+    - Compilados
+    - Interpretados
+  - Paradigmas
+    - Imperativo
+    - Funcional
+:::
+````
+
+### Carpetas y archivos (`files`)
+
+Junto con `tree`, añade un icono a cada elemento: carpeta si tiene elementos dentro y archivo si no:
+
+::: list tree files
+- mi-proyecto
+  - src
+    - app
+      - `app.ts`
+    - `index.html`
+  - `package.json`
+  - `README.md`
+  :::
+
+````markdown
+::: list tree files
+- mi-proyecto
+  - src
+    - app
+      - `app.ts`
+    - `index.html`
+  - `package.json`
+  - `README.md`
+:::
+````
+
 ### Con modificadores
 
 ::: list arrow center bordered filled success
@@ -1734,6 +1788,82 @@ const saludo: string = "Hola";
 ::: code mono
 ```ts
 const saludo: string = "Hola";
+```
+:::
+`````
+
+### Números de línea (`numbered`)
+
+Con `numbered` (solo de este widget), cada línea lleva su número a la izquierda. Al copiar el código (con el botón o seleccionándolo), los números no se copian.
+
+::: code numbered
+```js
+const a = 1;
+const b = 2;
+console.log(a + b);
+```
+:::
+
+`````markdown
+::: code numbered
+```js
+const a = 1;
+const b = 2;
+console.log(a + b);
+```
+:::
+`````
+
+### Líneas resaltadas
+
+Poniendo números de línea detrás del widget, esas líneas se resaltan con el color del widget: sueltas (`3`) o en rangos (`11-13`). Funciona con números de línea o sin ellos, y en cualquier orden respecto a los demás modificadores.
+
+::: code numbered 3 11-13
+```js
+// Calcula la media de las notas de un alumno
+function media(notas) {
+  if (notas.length === 0) return 0;
+  let suma = 0;
+  for (const nota of notas) {
+    suma += nota;
+  }
+  return suma / notas.length;
+}
+
+const notas = [7, 8.5, 6, 9];
+const resultado = media(notas);
+console.log(`Media: ${resultado}`);
+
+if (resultado >= 5) {
+  console.log("Aprobado");
+} else {
+  console.log("Suspenso");
+}
+```
+:::
+
+`````markdown
+::: code numbered 3 11-13
+```js
+// Calcula la media de las notas de un alumno
+function media(notas) {
+  if (notas.length === 0) return 0;
+  let suma = 0;
+  for (const nota of notas) {
+    suma += nota;
+  }
+  return suma / notas.length;
+}
+
+const notas = [7, 8.5, 6, 9];
+const resultado = media(notas);
+console.log(`Media: ${resultado}`);
+
+if (resultado >= 5) {
+  console.log("Aprobado");
+} else {
+  console.log("Suspenso");
+}
 ```
 :::
 `````
