@@ -3,15 +3,45 @@
     @if (cargandoContenido) {
     <!-- Si está cargando todavía contenidos...-->
     <p-card>
-        <div class="text-center">
-            <p class="lead">{{fraseCargando}}</p>
-            <p-progress-spinner aria-label="Cargando contenidos"></p-progress-spinner>
-            <div class="p-4">
-                <p-skeleton width="60%" height="2.5rem" class="mb-4"></p-skeleton>
-                <p-skeleton class="mb-2"></p-skeleton>
-                <p-skeleton width="85%" class="mb-4"></p-skeleton>
-                <p-skeleton height="200px" class="mb-4"></p-skeleton>
-                <p-skeleton width="40%" height="2rem" class="mb-3"></p-skeleton>
+        <!-- Esqueleto con forma de tema que se va "escribiendo" (p-skeleton de PrimeNG; colocación y aparición: .carga-* en contenido.css) -->
+        <div class="carga-tema" role="status">
+            <!-- Monitor retro (carcasa, pantalla de fósforo y LED) con la frase y la barra de terminal -->
+            <div class="carga-monitor">
+                <div class="carga-pantalla">
+                    <p class="carga-frase">{{fraseCargando}}<span class="carga-cursor" aria-hidden="true">▌</span></p>
+                    <p class="carga-barra" aria-hidden="true">[<span class="carga-barra-llena">{{cargaLlena}}</span><span
+                            class="carga-barra-vacia">{{cargaVacia}}</span>] <span class="carga-barra-por">{{progresoCarga}}</span> %</p>
+                </div>
+                <span class="carga-led" aria-hidden="true"></span>
+            </div>
+            <div class="carga-pagina" aria-hidden="true">
+                <p-skeleton class="carga-pieza carga-titulo" style="--n: 0" width="55%" height="2.4rem" />
+                <p-skeleton class="carga-pieza carga-linea" style="--n: 1" />
+                <p-skeleton class="carga-pieza carga-linea" style="--n: 2" width="94%" />
+                <p-skeleton class="carga-pieza carga-linea carga-fin-parrafo" style="--n: 3" width="62%" />
+                <div class="carga-pieza carga-vineta" style="--n: 4"><p-skeleton shape="circle" size="0.5rem" animation="none" /><p-skeleton width="70%" /></div>
+                <div class="carga-pieza carga-vineta" style="--n: 5"><p-skeleton shape="circle" size="0.5rem" animation="none" /><p-skeleton width="52%" /></div>
+                <div class="carga-pieza carga-vineta carga-fin-parrafo" style="--n: 6"><p-skeleton shape="circle" size="0.5rem" animation="none" /><p-skeleton width="64%" /></div>
+                <p-skeleton class="carga-pieza carga-subtitulo" style="--n: 7" width="35%" height="1.7rem" />
+                <div class="carga-pieza carga-codigo" style="--n: 8">
+                    <div class="carga-codigo-barra">
+                        <p-skeleton shape="circle" size="0.65rem" animation="none" />
+                        <p-skeleton shape="circle" size="0.65rem" animation="none" />
+                        <p-skeleton shape="circle" size="0.65rem" animation="none" />
+                    </div>
+                    <div class="carga-codigo-cuerpo">
+                        <p-skeleton class="carga-linea" width="45%" height="0.7rem" />
+                        <p-skeleton class="carga-linea carga-sangria" width="60%" height="0.7rem" />
+                        <p-skeleton class="carga-linea carga-sangria" width="38%" height="0.7rem" />
+                        <p-skeleton class="carga-linea" width="12%" height="0.7rem" />
+                    </div>
+                </div>
+                <p-skeleton class="carga-pieza carga-linea" style="--n: 9" />
+                <p-skeleton class="carga-pieza carga-linea carga-fin-parrafo" style="--n: 10" width="80%" />
+                <div class="carga-pieza carga-imagen" style="--n: 11">
+                    <p-skeleton height="11rem" />
+                    <i class="pi pi-image"></i>
+                </div>
             </div>
         </div>
     </p-card>

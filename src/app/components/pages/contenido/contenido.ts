@@ -45,6 +45,11 @@ const CLAVE_SCROLL = 'temario-scroll';
 // Clave en sessionStorage que recuerda el truco de "Ver código fuente" (se olvida al cerrar la pestaña)
 const CLAVE_CODIGO_FUENTE = 'temario-codigo-fuente';
 
+// Barra de progreso de la pantalla de carga: llega al 100 % algo antes del retardo de markdown.service (2 s)
+const BARRA_DURACION = 1800; // ms
+const BARRA_PASOS = 15;      // saltos al azar hasta el 100 %
+const BARRA_BLOQUES = 20;    // caracteres █/░ de la barra
+
 @Component({
   selector: 'app-contenido',
   imports: [PRIMENG_IMPORTS, NgTemplateOutlet],
@@ -62,7 +67,9 @@ export class Contenido implements OnInit {
   public contenidoHTML: SafeHtml;
   public cargandoContenido: boolean;
   public hayError: boolean;
-  public fraseCargando: string = "Cargando contenidos..."; // Se cambia por una al azar en el constructor
+  public fraseCargando: string = "Cargando contenidos..."; // Se cambia por una al azar al cargar cada tema
+  public progresoCarga = 0; // % de la barra de la pantalla de carga (animarBarraCarga)
+  private temporizadorBarra = 0;
   private routeSuscripcion!: Subscription; // Para estar al corriente de los cambios que se hacen de url
   private navegacionSuscripcion?: Subscription; // Para ir al apartado de la dirección (#apartado) sin recargar el tema
   private pintadoSuscripcion?: Subscription; // Cambios de widgets automáticos o secciones plegables (ventana de configuración)
@@ -128,10 +135,6 @@ export class Contenido implements OnInit {
     this.cargandoContenido = true;
     this.hayError = false;
     this.mostrarDrawer = false;
-    
-    // Inicializamos el array con frases aleatorias 
-    this.fraseCargando = this.elegirFrase();
-
   }
 
   ngOnInit(): void {
@@ -249,7 +252,31 @@ export class Contenido implements OnInit {
       "Recopilando conocimientos ancestrales...",
       "Escaneando memes educativos...",
       "Formateando la paciencia...",
-      "Subiendo de nivel académico..."
+      "Subiendo de nivel académico...",
+      "Probando a apagar y encender...",
+      "Echándole la culpa a la caché...",
+      "Esperando a que termine el npm install...",
+      "Contando hasta 10 en binario...",
+      "Resolviendo conflictos de merge...",
+      "Buscando la respuesta en Stack Overflow...",
+      "Centrando un div (esto puede tardar)...",
+      "Cerrando etiquetas que alguien dejó abiertas...",
+      "Quitando los console.log olvidados...",
+      "Leyendo la documentación (por fin)...",
+      "Renombrando variables llamadas «x»...",
+      "Pidiéndole permiso a sudo...",
+      "Haciendo un commit «arreglos varios»...",
+      "Calentando las neuronas del procesador...",
+      "Esquivando los 404...",
+      "Negociando con el firewall...",
+      "Aguantando la respiración del servidor...",
+      "Desenredando cables de red...",
+      "Copiando del compañero de al lado...",
+      "Funcionaba en mi máquina...",
+      "Rellenando huecos con Lorem Ipsum...",
+      "Sobornando al profesor con galletas 🍪",
+      "Dibujando esquemas en la pizarra...",
+      "Pasando lista a los píxeles..."
     ];
 
     const indice = Math.floor(Math.random() * frases.length);
@@ -319,6 +346,33 @@ export class Contenido implements OnInit {
     }
   }
 
+  /**
+   * Barra de terminal de la pantalla de carga: reparte el 100 % en saltos al azar (algunos de 0,
+   * para que se pare un momento), distintos en cada carga. Se para si el tema termina antes de cargar.
+   */
+  private animarBarraCarga(): void {
+    clearInterval(this.temporizadorBarra);
+    const saltos = Array.from({ length: BARRA_PASOS }, () => Math.random() < 0.25 ? 0 : Math.random());
+    const total = saltos.reduce((suma, salto) => suma + salto, 0) || 1;
+    let acumulado = 0;
+    let paso = 0;
+    this.progresoCarga = 0;
+    this.temporizadorBarra = window.setInterval(() => {
+      acumulado += saltos[paso++];
+      this.progresoCarga = paso >= BARRA_PASOS ? 100 : Math.round(acumulado / total * 100);
+      if (paso >= BARRA_PASOS || !this.cargandoContenido) clearInterval(this.temporizadorBarra);
+    }, BARRA_DURACION / BARRA_PASOS);
+  }
+
+  // Trozos llena y vacía de la barra de carga (█ y ░)
+  get cargaLlena(): string {
+    return '█'.repeat(Math.round(this.progresoCarga / 100 * BARRA_BLOQUES));
+  }
+
+  get cargaVacia(): string {
+    return '░'.repeat(BARRA_BLOQUES - this.cargaLlena.length);
+  }
+
   // Vuelca el contenido HTML según la id de un tema recibido
   private cargarContenidoDelTema(id: string) {
     // Vamos a cargar contenido, por lo que iniciamos la animación de carga...
@@ -336,6 +390,9 @@ export class Contenido implements OnInit {
       this.cargandoContenido = false;
       return;
     }
+    // Frase al azar y barra en cada tema (Angular reutiliza el componente al cambiar de tema: el constructor no vuelve a ejecutarse)
+    this.fraseCargando = this.elegirFrase();
+    this.animarBarraCarga();
 
     // Obtenemos el nombre del archivo md que tenemos que cargar
     const archivoMd = this.temarioService.getTemaById(id)?.archivoMd;
@@ -1243,6 +1300,7 @@ export class Contenido implements OnInit {
     this.navegacionSuscripcion?.unsubscribe();
     this.consultaAncho?.removeEventListener('change', this.alCambiarAncho);
     this.quitarAnimaciones?.();
+    clearInterval(this.temporizadorBarra);
   }
 
 }
