@@ -1118,6 +1118,21 @@ export class Contenido implements OnInit {
     if (objetivo.closest('a')) return; // los demás enlaces, a lo suyo
     this.cambiarPestana(objetivo);
     this.alternarTarea(objetivo);
+    this.alternarMonitor(objetivo);
+  }
+
+  /**
+   * Widget "terminal": al pulsar su LED, el monitor se apaga (animación de tele de tubo, LED gris) o se vuelve a
+   * encender. Las animaciones van en widgets.css (clases widget-apagado y widget-encendiendo).
+   */
+  private alternarMonitor(objetivo: HTMLElement): void {
+    const led = objetivo.closest('.markdown-body [data-widget="terminal"] > .widget-terminal-led');
+    if (!led) return;
+    const monitor = led.parentElement!;
+    monitor.classList.remove('widget-off'); // "off" (empezar apagado sin animación) solo vale al principio
+    const apagar = !monitor.classList.contains('widget-apagado');
+    monitor.classList.toggle('widget-apagado', apagar);
+    monitor.classList.toggle('widget-encendiendo', !apagar);
   }
 
   /**
@@ -1181,6 +1196,12 @@ export class Contenido implements OnInit {
       // El jumbotron es la excepción: su rótulo se mueve siempre (y se puede arrastrar)
       if (widget.dataset['widget'] === 'jumbotron') {
         const quitar = this.prepararRotulo(widget);
+        if (quitar) limpiezas.push(quitar);
+        return;
+      }
+      // El terminal también: se escribe solo al aparecer en pantalla (y otra vez al pulsarlo)
+      if (widget.dataset['widget'] === 'terminal') {
+        const quitar = this.prepararMaquinaDeEscribir(widget);
         if (quitar) limpiezas.push(quitar);
         return;
       }
@@ -1288,6 +1309,113 @@ export class Contenido implements OnInit {
       titular.removeEventListener('pointermove', arrastrar);
       titular.removeEventListener('pointerup', soltar);
       titular.removeEventListener('pointercancel', soltar);
+    };
+  }
+
+  /**
+   * Terminal "animated": lo de la pantalla se escribe letra a letra (en DURACION ms en total, haya lo que haya: 5 s, o
+   * los segundos del modificador numérico, data-segundos), con el cursor detrás de la última letra. Empieza cuando el widget aparece en pantalla (una vez) y vuelve a empezar al
+   * pulsarlo. Mientras, las viñetas y bloques que aún no han empezado no se ven (clase widget-por-escribir).
+   * Se mueve fuera de Angular (requestAnimationFrame). Devuelve la función que lo para.
+   */
+  private prepararMaquinaDeEscribir(widget: HTMLElement): (() => void) | undefined {
+    const DURACION = (Number(widget.dataset['segundos']) || 5) * 1000; // widgets-markdown.ts solo deja del 1 al 15
+    const pantalla = widget.querySelector<HTMLElement>('.widget-terminal-pantalla');
+    if (!pantalla) return;
+
+    // Los textos que se escriben (sin los de la barra oculta de los bloques de código ni los huecos entre etiquetas)
+    const nodos: Text[] = [];
+    const recorrido = document.createTreeWalker(pantalla, NodeFilter.SHOW_TEXT, {
+      acceptNode: nodo => nodo.textContent!.trim() && !nodo.parentElement!.closest('.code-block-header')
+        ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
+    });
+    while (recorrido.nextNode()) nodos.push(recorrido.currentNode as Text);
+    if (!nodos.length) return;
+    const textos = nodos.map(nodo => nodo.data);
+    const total = textos.reduce((suma, texto) => suma + texto.length, 0);
+    // El bloque de cada texto (lo que se oculta hasta que le toca: así no se ven viñetas ni huecos vacíos)
+    const bloques = nodos.map(nodo => nodo.parentElement!.closest<HTMLElement>('li, pre, p, h1, h2, h3, h4, h5, h6, tr, blockquote'));
+
+    const cursor = document.createElement('span');
+    cursor.className = 'widget-terminal-cursor';
+    cursor.textContent = '▌';
+    cursor.setAttribute('aria-hidden', 'true');
+
+    let fotograma = 0;
+    // El monitor mide desde el principio lo que medirá escrito: se mide con todo el texto y se fija como mínimo.
+    // El ancho, en la carcasa (el widget): en la pantalla no vale, porque el widget se ajusta a su contenido
+    const soltarTamano = () => widget.style.minWidth = pantalla.style.minHeight = '';
+    const fijarTamano = () => {
+      cursor.remove();
+      nodos.forEach((nodo, i) => nodo.data = textos[i]);
+      soltarTamano();
+      widget.style.minWidth = `min(${widget.offsetWidth}px, 100%)`;
+      pantalla.style.minHeight = `${pantalla.offsetHeight}px`;
+    };
+    // Todo vacío y oculto, con el cursor al principio, esperando a escribirse
+    const vaciar = () => {
+      cancelAnimationFrame(fotograma);
+      fijarTamano();
+      nodos.forEach(nodo => nodo.data = '');
+      bloques.forEach(bloque => bloque?.classList.add('widget-por-escribir'));
+      nodos[0].before(cursor);
+      widget.classList.add('widget-escribiendo');
+    };
+    const escribir = () => {
+      vaciar();
+      const inicio = performance.now();
+      const paso = (ahora: number) => {
+        let quedan = Math.min(total, Math.floor((ahora - inicio) / DURACION * total)); // letras escritas hasta ahora
+        for (let i = 0; i < nodos.length; i++) {
+          const letras = Math.min(quedan, textos[i].length);
+          if (nodos[i].data.length !== letras) nodos[i].data = textos[i].slice(0, letras);
+          quedan -= letras;
+          if (letras > 0) bloques[i]?.classList.remove('widget-por-escribir');
+          // El cursor va tras el texto que se está escribiendo (el último que tiene letras)
+          if (letras > 0 && (letras < textos[i].length || quedan === 0)) nodos[i].after(cursor);
+          if (quedan === 0) break;
+        }
+        if (Math.floor((ahora - inicio) / DURACION * total) < total) {
+          fotograma = requestAnimationFrame(paso);
+        } else {
+          // Escrito: el cursor se queda donde ha terminado, parpadeando
+          widget.classList.remove('widget-escribiendo');
+          soltarTamano();
+        }
+      };
+      fotograma = requestAnimationFrame(paso);
+    };
+
+    // Empieza al aparecer en pantalla (una vez); al pulsarlo, otra vez desde el principio (no al pulsar un enlace)
+    const observador = new IntersectionObserver(entradas => {
+      if (!entradas[0].isIntersecting) return;
+      observador.disconnect();
+      if (!widget.classList.contains('widget-apagado')) escribir(); // apagado ("off"): se escribe al encenderlo
+    }, { threshold: 0.4 });
+    // El LED lo gestiona alternarMonitor (que va después: este escuchador está más cerca del clic). Aquí solo:
+    // si el monitor estaba apagado y se enciende, vuelve a escribirse; apagado, pulsar la pantalla no hace nada
+    const pulsar = (evento: MouseEvent) => {
+      const objetivo = evento.target as HTMLElement;
+      const apagado = widget.classList.contains('widget-apagado');
+      if (objetivo.closest('.widget-terminal-led')) {
+        if (apagado) { observador.disconnect(); escribir(); }
+        return;
+      }
+      if (objetivo.closest('a') || apagado) return;
+      observador.disconnect();
+      escribir();
+    };
+
+    this.zona.runOutsideAngular(() => {
+      vaciar();
+      observador.observe(widget);
+      widget.addEventListener('click', pulsar);
+    });
+
+    return () => {
+      cancelAnimationFrame(fotograma);
+      observador.disconnect();
+      widget.removeEventListener('click', pulsar);
     };
   }
 

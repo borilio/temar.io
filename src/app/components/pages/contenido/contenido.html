@@ -5,14 +5,14 @@
     <p-card>
         <!-- Esqueleto con forma de tema que se va "escribiendo" (p-skeleton de PrimeNG; colocación y aparición: .carga-* en contenido.css) -->
         <div class="carga-tema" role="status">
-            <!-- Monitor retro (carcasa, pantalla de fósforo y LED) con la frase y la barra de terminal -->
-            <div class="carga-monitor">
-                <div class="carga-pantalla">
+            <!-- Monitor retro (el widget "terminal", estilos en widgets.css) con la frase y la barra de terminal -->
+            <div class="carga-monitor" data-widget="terminal">
+                <div class="widget-terminal-pantalla">
                     <p class="carga-frase">{{fraseCargando}}<span class="carga-cursor" aria-hidden="true">▌</span></p>
                     <p class="carga-barra" aria-hidden="true">[<span class="carga-barra-llena">{{cargaLlena}}</span><span
                             class="carga-barra-vacia">{{cargaVacia}}</span>] <span class="carga-barra-por">{{progresoCarga}}</span> %</p>
                 </div>
-                <span class="carga-led" aria-hidden="true"></span>
+                <span class="widget-terminal-led" aria-hidden="true"></span>
             </div>
             <div class="carga-pagina" aria-hidden="true">
                 <p-skeleton class="carga-pieza carga-titulo" style="--n: 0" width="55%" height="2.4rem" />

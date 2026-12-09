@@ -444,74 +444,11 @@
   padding: 1rem 1rem 2rem;
 }
 
-/* Monitor retro: carcasa (gris oscura en el modo oscuro, beis de ordenador antiguo en el claro) y LED */
+/* Monitor retro: es el widget "terminal" (widgets.css); aquí solo su sitio */
 .carga-monitor {
-  position: relative;
   width: fit-content;
   max-width: 100%;
   margin: 0 auto 2.5rem;
-  padding: 1rem 1rem 1.6rem;
-  border-radius: 1.4rem;
-  background: linear-gradient(#3b3e44, #2a2c31);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.12),
-    inset 0 -3px 0 rgb(0 0 0 / 0.35),
-    0 12px 28px rgb(0 0 0 / 0.35);
-}
-
-html:not(.dark-mode) .carga-monitor {
-  background: linear-gradient(#ece5d2, #d5cbb2);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.7),
-    inset 0 -3px 0 rgb(0 0 0 / 0.12),
-    0 12px 28px rgb(0 0 0 / 0.2);
-}
-
-.carga-led {
-  position: absolute;
-  right: 1.5rem;
-  bottom: 0.6rem;
-  width: 0.45rem;
-  height: 0.45rem;
-  border-radius: 50%;
-  background: var(--p-primary-400);
-  box-shadow: 0 0 6px var(--p-primary-400);
-}
-
-/* Pantalla de fósforo: siempre oscura, abombada, con líneas de barrido, reflejo y un parpadeo suave */
-.carga-pantalla {
-  --fosforo: var(--p-primary-300);
-  position: relative;
-  overflow: hidden;
-  padding: 1.25rem 1.75rem;
-  border-radius: 1rem / 1.4rem;
-  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--p-primary-500) 10%, #0b0d10), #040506);
-  box-shadow:
-    inset 0 0 1.5rem rgb(0 0 0 / 0.9),
-    inset 0 0 0.3rem color-mix(in srgb, var(--p-primary-500) 35%, transparent),
-    0 0 0 3px #111;
-  animation: carga-parpadeo 3s ease-in-out infinite;
-}
-
-.carga-pantalla::before,
-.carga-pantalla::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.carga-pantalla::before {
-  background: radial-gradient(ellipse at 25% 15%, rgb(255 255 255 / 0.08), transparent 55%);
-}
-
-.carga-pantalla::after {
-  background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.28) 0 1px, transparent 1px 3px);
-}
-
-@keyframes carga-parpadeo {
-  0%, 100% { filter: brightness(1); }
-  50% { filter: brightness(1.1); }
 }
 
 /* Frase al azar con cursor de terminal */
@@ -520,8 +457,6 @@ html:not(.dark-mode) .carga-monitor {
   text-align: center;
   font-family: "Fira Code", monospace;
   font-size: 1.05rem;
-  color: var(--fosforo);
-  text-shadow: 0 0 6px color-mix(in srgb, var(--fosforo) 70%, transparent);
 }
 
 .carga-cursor {
@@ -540,8 +475,6 @@ html:not(.dark-mode) .carga-monitor {
   font-family: "Fira Code", monospace;
   font-size: 0.95rem;
   white-space: pre;
-  color: var(--fosforo);
-  text-shadow: 0 0 6px color-mix(in srgb, var(--fosforo) 70%, transparent);
 }
 
 .carga-barra-vacia {
@@ -559,20 +492,6 @@ html:not(.dark-mode) .carga-monitor {
 @media (max-width: 576px) {
   .carga-tema {
     padding-inline: 0;
-  }
-
-  .carga-monitor {
-    padding: 0.6rem 0.6rem 1.3rem;
-    border-radius: 1rem;
-  }
-
-  .carga-led {
-    right: 1rem;
-    bottom: 0.45rem;
-  }
-
-  .carga-pantalla {
-    padding: 0.9rem 0.8rem;
   }
 
   .carga-frase {

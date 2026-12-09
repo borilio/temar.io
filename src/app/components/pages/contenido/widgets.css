@@ -1124,6 +1124,303 @@ html:not(.dark-mode) :is(.shine, .markdown-body [data-widget].widget-shine) {
 }
 
 /* ================================
+   WIDGET - TERMINAL (monitor retro)
+   Carcasa (gris oscura en el modo oscuro, beis de ordenador antiguo en el claro) con LED de encendido y una pantalla
+   de fósforo siempre oscura: abombada, con líneas de barrido, reflejo y un parpadeo suave (se anima siempre: es su
+   gracia). Lo de dentro sale en Fira Code del color del fósforo (el del widget, aclarado); el título común va en la
+   carcasa, como placa de marca. Los bloques de código salen como texto de la pantalla (sin su barra):
+     ::: terminal success
+     **Servidor de desarrollo**
+
+     ```bash
+     ssh alumno@192.168.1.185
+     ```
+     :::
+   widgets-markdown.ts > abrirPantalla. También lo usa la pantalla de carga de los temas (contenido.html)
+   ================================ */
+
+[data-widget="terminal"] {
+    --terminal-fosforo: color-mix(in oklab, var(--widget-color) 65%, white);
+    position: relative;
+    min-width: min(16rem, 100%); /* con poco texto, que quepa la placa del título */
+    padding: 1rem 1rem 1.9rem;
+    border-radius: 1.4rem;
+    background: linear-gradient(#3b3e44, #2a2c31);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.12),
+        inset 0 -3px 0 rgb(0 0 0 / 0.35),
+        0 12px 28px rgb(0 0 0 / 0.35);
+}
+
+html:not(.dark-mode) [data-widget="terminal"] {
+    background: linear-gradient(#ece5d2, #d5cbb2);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.7),
+        inset 0 -3px 0 rgb(0 0 0 / 0.12),
+        0 12px 28px rgb(0 0 0 / 0.2);
+}
+
+/* LED de encendido, abajo a la derecha */
+.widget-terminal-led {
+    position: absolute;
+    right: 1.5rem;
+    bottom: 0.75rem;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--terminal-fosforo);
+    box-shadow: 0 0 6px var(--terminal-fosforo);
+    transition: background-color 0.3s, box-shadow 0.3s;
+}
+
+/* En los widgets es un botón (apaga y enciende): sin el aspecto de botón y con más zona para pulsar */
+button.widget-terminal-led {
+    padding: 0;
+    border: 0;
+    cursor: pointer;
+}
+
+button.widget-terminal-led::before {
+    content: "";
+    position: absolute;
+    inset: -0.6rem;
+}
+
+/* ─── Apagar y encender (al pulsar el LED; contenido.ts > alternarMonitor) ───
+   Como una tele de tubo: el texto da un fogonazo y se va, y encima la imagen se encoge a una raya y a un punto que
+   se desvanece (::before de la pantalla, que en reposo es el reflejo). Al encender, al revés */
+.widget-apagado .widget-terminal-led {
+    background: #6b6e73;
+    box-shadow: none;
+}
+
+.widget-apagado .widget-terminal-pantalla {
+    animation: none;
+}
+
+.widget-apagado .widget-terminal-pantalla > * {
+    opacity: 0;
+    animation: terminal-apagar-texto 0.25s ease-in;
+}
+
+.widget-apagado .widget-terminal-pantalla::before {
+    inset: 0;
+    background: var(--terminal-fosforo);
+    box-shadow: 0 0 1.5rem var(--terminal-fosforo);
+    opacity: 0;
+}
+
+.widget-apagado .widget-terminal-pantalla::before {
+    animation: terminal-apagar 0.6s ease-in;
+}
+
+/* off: empieza apagado, sin la animación de apagarse (contenido.ts le quita la clase al pulsar el LED) */
+.widget-off .widget-terminal-pantalla > *,
+.widget-off .widget-terminal-pantalla::before {
+    animation: none;
+}
+
+.widget-encendiendo .widget-terminal-pantalla > * {
+    animation: terminal-encender-texto 0.6s ease-out;
+}
+
+.widget-encendiendo .widget-terminal-pantalla::before {
+    animation: terminal-encender 0.5s ease-out;
+}
+
+@keyframes terminal-apagar-texto {
+    0% { opacity: 1; filter: brightness(1); }
+    40% { opacity: 1; filter: brightness(2.5); }
+    100% { opacity: 0; filter: brightness(2.5); }
+}
+
+@keyframes terminal-apagar {
+    0% { opacity: 0.5; transform: scale(1, 1); }
+    40% { opacity: 1; transform: scale(1, 0.015); }
+    75% { opacity: 1; transform: scale(0.02, 0.015); }
+    100% { opacity: 0; transform: scale(0, 0); }
+}
+
+/* El color del fogonazo va en los fotogramas: al terminar, la pantalla recupera su reflejo */
+@keyframes terminal-encender {
+    0% { opacity: 1; transform: scale(0.02, 0.015); background: var(--terminal-fosforo); box-shadow: 0 0 1.5rem var(--terminal-fosforo); }
+    40% { opacity: 1; transform: scale(1, 0.015); background: var(--terminal-fosforo); box-shadow: 0 0 1.5rem var(--terminal-fosforo); }
+    80% { opacity: 0.5; transform: scale(1, 1); background: var(--terminal-fosforo); box-shadow: none; }
+    100% { opacity: 0; transform: scale(1, 1); background: var(--terminal-fosforo); box-shadow: none; }
+}
+
+@keyframes terminal-encender-texto {
+    0%, 60% { opacity: 0; }
+    100% { opacity: 1; }
+}
+
+/* Título = placa de marca, abajo a la izquierda (letras pequeñas en mayúsculas, como grabadas) */
+.markdown-body [data-widget="terminal"] > .widget-titulo {
+    position: absolute;
+    left: 1.5rem;
+    right: 3rem;
+    bottom: 0.4rem;
+    margin: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    line-height: 1.5;
+    color: rgb(255 255 255 / 0.45);
+    text-shadow: 0 -1px 0 rgb(0 0 0 / 0.6);
+}
+
+html:not(.dark-mode) .markdown-body [data-widget="terminal"] > .widget-titulo {
+    color: rgb(0 0 0 / 0.45);
+    text-shadow: 0 1px 0 rgb(255 255 255 / 0.6);
+}
+
+/* Pantalla de fósforo */
+.widget-terminal-pantalla {
+    position: relative;
+    overflow: hidden;
+    padding: 1.25rem 1.75rem;
+    border-radius: 1rem / 1.4rem;
+    background: radial-gradient(ellipse at center, color-mix(in srgb, var(--widget-color) 10%, #0b0d10), #040506);
+    box-shadow:
+        inset 0 0 1.5rem rgb(0 0 0 / 0.9),
+        inset 0 0 0.3rem color-mix(in srgb, var(--widget-color) 35%, transparent),
+        0 0 0 3px #111;
+    font-family: "Fira Code", monospace;
+    color: var(--terminal-fosforo);
+    text-shadow: 0 0 6px color-mix(in srgb, var(--terminal-fosforo) 70%, transparent);
+    animation: terminal-parpadeo 3s ease-in-out infinite;
+}
+
+/* Reflejo arriba a la izquierda y líneas de barrido por encima del texto */
+.widget-terminal-pantalla::before,
+.widget-terminal-pantalla::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.widget-terminal-pantalla::before {
+    background: radial-gradient(ellipse at 25% 15%, rgb(255 255 255 / 0.08), transparent 55%);
+}
+
+.widget-terminal-pantalla::after {
+    background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.28) 0 1px, transparent 1px 3px);
+}
+
+@keyframes terminal-parpadeo {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.1); }
+}
+
+/* Lo de dentro, todo del color del fósforo (sin los colores ni fondos del tema visual) */
+.markdown-body .widget-terminal-pantalla :is(p, li, h1, h2, h3, h4, h5, h6, strong, em, a, code, kbd, pre, td, th) {
+    color: inherit;
+    font-family: inherit;
+    background: none;
+    border-color: color-mix(in srgb, var(--terminal-fosforo) 40%, transparent);
+    box-shadow: none;
+}
+
+.markdown-body .widget-terminal-pantalla {
+    --vineta-color: var(--terminal-fosforo);
+}
+
+.markdown-body .widget-terminal-pantalla > :last-child {
+    margin-bottom: 0;
+}
+
+/* Bloques de código: sin la barra de la ventana, como texto de la propia pantalla */
+.markdown-body .widget-terminal-pantalla .code-block-header {
+    display: none;
+}
+
+.markdown-body .widget-terminal-pantalla .code-block-wrapper {
+    width: auto;
+    min-width: 0;
+    margin: 0 0 1rem;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: none;
+}
+
+.markdown-body .widget-terminal-pantalla pre code.hljs,
+.markdown-body .widget-terminal-pantalla pre code.hljs span {
+    padding: 0;
+    color: inherit;
+    background: none;
+    font-style: inherit;
+    font-weight: inherit;
+}
+
+/* Cursor que parpadea al final del último párrafo */
+.markdown-body .widget-terminal-pantalla > p:last-child::after {
+    content: "▌";
+    margin-left: 0.15em;
+    animation: terminal-cursor 1s steps(1) infinite;
+}
+
+@keyframes terminal-cursor {
+    50% { opacity: 0; }
+}
+
+/* animated: se escribe solo letra a letra (contenido.ts > prepararMaquinaDeEscribir). El cursor va tras la última
+   letra escrita y, al terminar, se queda ahí parpadeando (en lugar del cursor fijo del último párrafo); lo que aún
+   no ha empezado (viñetas, bloques) está oculto. Al pulsar, vuelve a escribirse */
+.markdown-body [data-widget="terminal"].widget-animated {
+    cursor: pointer;
+}
+
+.markdown-body [data-widget="terminal"].widget-animated .widget-terminal-pantalla > p:last-child::after {
+    content: none; /* tiene el suyo, que se queda donde termina de escribir */
+}
+
+.widget-terminal-cursor {
+    margin-left: 0.05em;
+    animation: terminal-cursor 1s steps(1) infinite;
+}
+
+/* Los cursores no ocupan sitio (se pintan tras la última letra, pero sin ensanchar la pantalla) */
+.widget-terminal-cursor,
+.markdown-body .widget-terminal-pantalla > p:last-child::after {
+    position: absolute;
+}
+
+.markdown-body .widget-terminal-pantalla .widget-por-escribir {
+    visibility: hidden;
+}
+
+/* Móvil: menos relleno, para que quepa más texto */
+@media (max-width: 576px) {
+    [data-widget="terminal"] {
+        padding: 0.6rem 0.6rem 1.6rem;
+        border-radius: 1rem;
+    }
+
+    .widget-terminal-led {
+        right: 1rem;
+        bottom: 0.6rem;
+    }
+
+    .widget-terminal-pantalla {
+        padding: 0.9rem 0.8rem;
+    }
+}
+
+/* Sin parpadeos si el sistema lo pide */
+@media (prefers-reduced-motion: reduce) {
+    .widget-terminal-pantalla,
+    .widget-terminal-pantalla *,
+    .widget-terminal-pantalla *::after {
+        animation: none !important;
+    }
+}
+
+/* ================================
    WIDGET - YOUTUBE (vídeo)
    El enlace del vídeo y, si se quiere, un pie en negrita:
      ::: youtube

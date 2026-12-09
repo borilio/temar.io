@@ -1886,3 +1886,155 @@ SELECT * FROM alumnos WHERE nota >= 5;
 :::
 `````
 
+
+## Terminal (`terminal`)
+
+Un monitor retro: carcasa con su LED de encendido y una pantalla de fósforo (siempre oscura, con líneas de barrido) donde sale lo que se escriba dentro, en letra de terminal y del color del widget. Se anima siempre (la pantalla respira y un cursor parpadea al final del último párrafo); con `animated`, además, se escribe solo. Pulsando su luz, el monitor se apaga (como una tele de tubo) y se vuelve a encender.
+
+### Básico
+
+::: terminal
+Iniciando servidor de desarrollo...
+
+Todo listo. Ya puedes conectarte.
+:::
+
+```markdown
+::: terminal
+Iniciando servidor de desarrollo...
+
+Todo listo. Ya puedes conectarte.
+:::
+```
+
+### Con título
+
+El título común no va en la pantalla: sale en la carcasa, como la placa de la marca.
+
+::: terminal
+**Servidor de desarrollo**
+
+alumno@debian-server:~$ hostname -I
+
+192.168.1.185
+:::
+
+```markdown
+::: terminal
+**Servidor de desarrollo**
+
+alumno@debian-server:~$ hostname -I
+
+192.168.1.185
+:::
+```
+
+### Con código y listas
+
+Dentro vale cualquier Markdown. Los bloques de código pierden su barra y salen como texto de la pantalla.
+
+::: terminal
+**Debian 13**
+
+```bash
+sudo apt update && sudo apt upgrade
+```
+
+- Sistema actualizado
+- Utilidades instaladas
+:::
+
+`````markdown
+::: terminal
+**Debian 13**
+
+```bash
+sudo apt update && sudo apt upgrade
+```
+
+- Sistema actualizado
+- Utilidades instaladas
+:::
+`````
+
+### Escribiéndose (`animated`)
+
+Lo de la pantalla se escribe solo, letra a letra (unos 5 segundos, haya lo que haya), con el cursor avanzando detrás. Empieza cuando el widget aparece en pantalla y, al pulsarlo, vuelve a escribirse desde el principio.
+
+Para que tarde más o menos, se añade un número entero del 1 al 15: los segundos que dura (`::: terminal animated 10`). Otros números se ignoran.
+
+::: terminal animated
+**Servidor de desarrollo**
+
+alumno@debian-server:~$ sudo apt update
+
+Obteniendo paquetes... hecho.
+
+- 0 actualizados
+- 0 nuevos
+:::
+
+```markdown
+::: terminal animated
+**Servidor de desarrollo**
+
+alumno@debian-server:~$ sudo apt update
+
+Obteniendo paquetes... hecho.
+
+- 0 actualizados
+- 0 nuevos
+:::
+```
+
+### Apagado (`off`)
+
+Empieza apagado: hay que pulsar su luz para encenderlo y ver lo que hay dentro (con `animated`, se escribe al encenderlo).
+
+::: terminal off animated 3
+**TOC TOC NEO**
+
+Sigue al conejo blanco... 🐇
+:::
+
+```markdown
+::: terminal off animated 3
+**TOC TOC NEO**
+
+Sigue al conejo blanco... 🐇
+:::
+```
+
+### Con modificadores
+
+El color cambia el del fósforo y el LED: `success` es el verde clásico y `warning`, el ámbar.
+
+:::: row
+::: terminal success
+**Fósforo verde**
+
+READY.
+:::
+
+::: terminal warning
+**Fósforo ámbar**
+
+SYSTEM READY
+:::
+::::
+
+```markdown
+:::: row
+::: terminal success
+**Fósforo verde**
+
+READY.
+:::
+
+::: terminal warning
+**Fósforo ámbar**
+
+SYSTEM READY
+:::
+::::
+```

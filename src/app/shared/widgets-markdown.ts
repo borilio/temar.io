@@ -22,6 +22,7 @@ import contenedor from 'markdown-it-container';
  * - grid: junta cada imagen con el texto de debajo (su pie).
  * - alert: con image-left, image-right o image-banner, la imagen sale aparte del texto (separarImagenAlert).
  * - button: icono propio si el texto del enlace empieza por "pi-algo".
+ * - terminal: monitor retro; lo de dentro va en su pantalla y el título, en la carcasa (abrirPantalla).
  * Además, los widgets automáticos: tablas y listas sueltas envueltas en su widget sin escribir ::: (envolverAutomaticos).
  *
  * Uso: mdParser.use(widgets)
@@ -42,6 +43,7 @@ export function widgets(md: Parser): void {
         if (nombre === 'tabs') return '</div>\n</div>\n'; // cierra la última pestaña y el widget
         if (nombre === 'youtube') return '</figure>\n';
         if (nombre === 'alert-imagen') return '</div>\n</div>\n'; // cierra el texto y el widget
+        if (nombre === 'terminal') return '</div>\n' + LED_TERMINAL + '</div>\n'; // cierra la pantalla y la carcasa
         return '</div>\n';
       }
 
@@ -56,16 +58,24 @@ export function widgets(md: Parser): void {
       const icono = nombre === 'code' ? partes.find(parte => /^pi-[\w-]+$/.test(parte)) : undefined;
       // En "code", los números y rangos ("2", "5-7") son las líneas que se resaltan (data-resaltar; contenido.ts)
       const resaltar = nombre === 'code' ? partes.filter(parte => /^\d+(-\d+)?$/.test(parte)) : [];
-      const modificadores = partes.filter(parte => /^[\w-]+$/.test(parte) && parte !== icono && !resaltar.includes(parte));
+      // En "terminal", un número entero del 1 al 15 son los segundos que tarda en escribirse con animated
+      // (data-segundos; contenido.ts). Otros números no valen y se ignoran
+      const numeros = nombre === 'terminal' ? partes.filter(parte => /^\d+$/.test(parte)) : [];
+      const segundos = numeros.find(numero => +numero >= 1 && +numero <= 15);
+      const modificadores = partes.filter(parte => /^[\w-]+$/.test(parte) && parte !== icono && !resaltar.includes(parte) &&
+        !numeros.includes(parte));
       const marcas = nombre === 'list' ? partes.filter(parte => !/^[\w-]+$/.test(parte)).slice(0, 3) : [];
       if (marcas.length) modificadores.push('marca');
+      // Terminal "off": empieza apagado (la misma clase que pone el LED al apagarlo; contenido.ts > alternarMonitor)
+      if (nombre === 'terminal' && modificadores.includes('off')) modificadores.push('apagado');
       const clases = modificadores.map(modificador => `widget-${modificador}`).join(' ');
       const variables = marcas.map((marca, n) =>
         `--lista-marca${n ? `-${n + 1}` : ''}: &quot;${escapar(marca.replace(/["\\]/g, ''))} &quot;`);
       const estilo = variables.length ? ` style="${variables.join('; ')}"` : '';
       const atributos = `data-widget="${escapar(nombre)}"${clases ? ` class="${escapar(clases)}"` : ''}${estilo}` +
         (icono ? ` data-icono="${escapar(icono)}"` : '') +
-        (resaltar.length ? ` data-resaltar="${escapar(resaltar.join(' '))}"` : '');
+        (resaltar.length ? ` data-resaltar="${escapar(resaltar.join(' '))}"` : '') +
+        (segundos ? ` data-segundos="${+segundos}"` : '');
       // Alert con imagen: la imagen sale aparte y el título se busca al principio del texto (tras el cierre de la imagen)
       const conImagen = nombre === 'alert' &&
         modificadores.some(modificador => ['image-left', 'image-right', 'image-banner'].includes(modificador));
@@ -88,6 +98,7 @@ export function widgets(md: Parser): void {
         if (barra) return `<div ${atributos}>\n${barra}`;
         abiertos[abiertos.length - 1] = 'tabs-vacio'; // sin pestañas: se cierra como un <div> normal
       }
+      if (nombre === 'terminal') return `<div ${atributos}>\n` + abrirPantalla(tokens, indice, conTitulo);
       if (nombre === 'youtube') {
         const video = prepararYoutube(md, tokens, indice);
         if (video) return `<figure ${atributos}>\n${video}`;
@@ -274,6 +285,24 @@ function marcarTareas(tokens: any[], inicio: number): void {
     }
     tokens[i - 1].attrJoin('class', 'widget-tarea-texto');
   }
+}
+
+/** LED de encendido de la carcasa del widget "terminal": al pulsarlo, apaga o enciende el monitor (contenido.ts) */
+const LED_TERMINAL = '<button type="button" class="widget-terminal-led" title="Apagar / encender"></button>\n';
+
+/**
+ * Widget "terminal" (monitor retro): el widget es la carcasa y lo de dentro va en la pantalla
+ * (<div class="widget-terminal-pantalla">). El título no va en la pantalla, sino en la carcasa, como placa de marca:
+ * se pinta antes de la pantalla (la pantalla se abre al cerrar su párrafo) y widgets.css lo coloca abajo.
+ * Devuelve lo que va tras la apertura del widget: la pantalla, o nada si se abre tras el título.
+ */
+function abrirPantalla(tokens: any[], indice: number, conTitulo: boolean): string {
+  const pantalla = '<div class="widget-terminal-pantalla">\n';
+  if (!conTitulo) return pantalla;
+  const cierreTitulo = tokens[indice + 3]; // párrafo del título: apertura, contenido y cierre
+  cierreTitulo.type = 'html_block';
+  cierreTitulo.content = '</p>\n' + pantalla;
+  return '';
 }
 
 /**
