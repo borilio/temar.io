@@ -45,8 +45,8 @@ const CLAVE_SCROLL = 'temario-scroll';
 // Clave en sessionStorage que recuerda el truco de "Ver código fuente" (se olvida al cerrar la pestaña)
 const CLAVE_CODIGO_FUENTE = 'temario-codigo-fuente';
 
-// Barra de progreso de la pantalla de carga: llega al 100 % algo antes del retardo de markdown.service (2 s)
-const BARRA_DURACION = 1800; // ms
+// Barra de progreso [[progress]] del widget "terminal" (prepararBarra)
+const BARRA_DURACION = 3;    // segundos que tarda en llegar al 100 % si no se indican ([[progress 10]])
 const BARRA_PASOS = 15;      // saltos al azar hasta el 100 %
 const BARRA_BLOQUES = 20;    // caracteres █/░ de la barra
 
@@ -68,8 +68,6 @@ export class Contenido implements OnInit {
   public cargandoContenido: boolean;
   public hayError: boolean;
   public fraseCargando: string = "Cargando contenidos..."; // Se cambia por una al azar al cargar cada tema
-  public progresoCarga = 0; // % de la barra de la pantalla de carga (animarBarraCarga)
-  private temporizadorBarra = 0;
   private routeSuscripcion!: Subscription; // Para estar al corriente de los cambios que se hacen de url
   private navegacionSuscripcion?: Subscription; // Para ir al apartado de la dirección (#apartado) sin recargar el tema
   private pintadoSuscripcion?: Subscription; // Cambios de widgets automáticos o secciones plegables (ventana de configuración)
@@ -346,33 +344,6 @@ export class Contenido implements OnInit {
     }
   }
 
-  /**
-   * Barra de terminal de la pantalla de carga: reparte el 100 % en saltos al azar (algunos de 0,
-   * para que se pare un momento), distintos en cada carga. Se para si el tema termina antes de cargar.
-   */
-  private animarBarraCarga(): void {
-    clearInterval(this.temporizadorBarra);
-    const saltos = Array.from({ length: BARRA_PASOS }, () => Math.random() < 0.25 ? 0 : Math.random());
-    const total = saltos.reduce((suma, salto) => suma + salto, 0) || 1;
-    let acumulado = 0;
-    let paso = 0;
-    this.progresoCarga = 0;
-    this.temporizadorBarra = window.setInterval(() => {
-      acumulado += saltos[paso++];
-      this.progresoCarga = paso >= BARRA_PASOS ? 100 : Math.round(acumulado / total * 100);
-      if (paso >= BARRA_PASOS || !this.cargandoContenido) clearInterval(this.temporizadorBarra);
-    }, BARRA_DURACION / BARRA_PASOS);
-  }
-
-  // Trozos llena y vacía de la barra de carga (█ y ░)
-  get cargaLlena(): string {
-    return '█'.repeat(Math.round(this.progresoCarga / 100 * BARRA_BLOQUES));
-  }
-
-  get cargaVacia(): string {
-    return '░'.repeat(BARRA_BLOQUES - this.cargaLlena.length);
-  }
-
   // Vuelca el contenido HTML según la id de un tema recibido
   private cargarContenidoDelTema(id: string) {
     // Vamos a cargar contenido, por lo que iniciamos la animación de carga...
@@ -390,9 +361,8 @@ export class Contenido implements OnInit {
       this.cargandoContenido = false;
       return;
     }
-    // Frase al azar y barra en cada tema (Angular reutiliza el componente al cambiar de tema: el constructor no vuelve a ejecutarse)
+    // Frase al azar en cada tema (Angular reutiliza el componente al cambiar de tema: el constructor no vuelve a ejecutarse)
     this.fraseCargando = this.elegirFrase();
-    this.animarBarraCarga();
 
     // Obtenemos el nombre del archivo md que tenemos que cargar
     const archivoMd = this.temarioService.getTemaById(id)?.archivoMd;
@@ -424,7 +394,7 @@ export class Contenido implements OnInit {
           this.mejorarBloquesDeCodigo(); // Mejora los bloques de código del HTML generado original
           this.construirIndice(); // Construye el índice lateral a partir del [TOC] del tema
           this.transformarImagenesPreview();
-          this.prepararWidgetsAnimados(); // Widgets con "animated": se animan en bucle con el ratón encima
+          this.prepararWidgetsAnimados(); // Widgets con "animated": se animan al aparecer en pantalla y al pulsarlos
           // Si venimos de recargar la página, vuelve a donde se estaba; si no, y la dirección lleva #apartado
           // (p. ej. desde la búsqueda global), baja a ese apartado
           if (!this.restaurarScrollTrasRecarga(id)) this.irAlFragmento();
@@ -1179,11 +1149,11 @@ export class Contenido implements OnInit {
 
 
   /**
-   * Widgets con el modificador "animated": se animan en bucle mientras el ratón está encima (al quitarlo se paran
-   * y vuelven a su aspecto normal). Es la forma de animar cualquier widget: en widgets.css, la animación va en
-   * la clase "widget-animando", que se pone y se quita aquí.
+   * Widgets con el modificador "animated": se animan una vez al aparecer en pantalla y otra cada vez que se pulsan;
+   * al terminar, vuelven a su aspecto normal. Es la forma de animar cualquier widget: en widgets.css, la animación
+   * va en la clase "widget-animando", que se pone y se quita aquí.
    * - Numera sus pasos (--paso: los <li> de su lista) para escalonar la animación.
-   * - Cada ciclo dura: pasos × --widget-intervalo + --widget-pausa (variables CSS de cada widget).
+   * - Dura: pasos × --widget-intervalo (variable CSS de cada widget).
    * Con "reducir movimiento" no se animan.
    */
   private prepararWidgetsAnimados(): void {
@@ -1192,6 +1162,13 @@ export class Contenido implements OnInit {
     const animados: NodeListOf<HTMLElement> = this.elementRef.nativeElement.querySelectorAll('.markdown-body [data-widget].widget-animated');
 
     const limpiezas: (() => void)[] = [];
+    // Las [[progress]] de los terminales sin "animated" (las de los animados las lleva la máquina de escribir)
+    const terminales: NodeListOf<HTMLElement> = this.elementRef.nativeElement.querySelectorAll(
+      '.markdown-body [data-widget="terminal"]:not(.widget-animated)');
+    terminales.forEach(widget => {
+      const quitar = this.prepararBarrasTerminal(widget);
+      if (quitar) limpiezas.push(quitar);
+    });
     animados.forEach(widget => {
       // El jumbotron es la excepción: su rótulo se mueve siempre (y se puede arrastrar)
       if (widget.dataset['widget'] === 'jumbotron') {
@@ -1210,29 +1187,33 @@ export class Contenido implements OnInit {
       pasos.forEach((paso, i) => paso.style.setProperty('--paso', String(i)));
 
       let temporizador = 0;
-      // Volver a empezar la animación: quitar la clase, forzar que el navegador lo note y ponerla otra vez
-      const reiniciar = () => {
+      const parar = () => {
+        clearTimeout(temporizador);
         widget.classList.remove('widget-animando');
-        void widget.offsetWidth;
+      };
+      const animar = () => {
+        observador.disconnect();
+        parar();
+        void widget.offsetWidth; // que el navegador note que se ha quitado la clase: así empieza desde el principio
         widget.classList.add('widget-animando');
+        const intervalo = parseFloat(getComputedStyle(widget).getPropertyValue('--widget-intervalo')) || 1;
+        temporizador = window.setTimeout(parar, (pasos.length + 1) * intervalo * 1000);
       };
-      const entrar = () => {
-        const estilos = getComputedStyle(widget);
-        const intervalo = parseFloat(estilos.getPropertyValue('--widget-intervalo')) || 1;
-        const pausa = parseFloat(estilos.getPropertyValue('--widget-pausa')) || 1.5;
-        reiniciar();
-        temporizador = window.setInterval(reiniciar, (Math.max(pasos.length, 1) * intervalo + pausa) * 1000);
+      // Al aparecer en pantalla (cuando el principio del widget ya ha subido un poco)
+      const observador = new IntersectionObserver(entradas => {
+        if (entradas.some(entrada => entrada.isIntersecting)) animar();
+      }, { rootMargin: '0px 0px -35% 0px' });
+      // Y al pulsarlo. No cuentan los clics que ya hacen otra cosa (enlaces, botones, copiar código, ampliar una
+      // imagen o, con "checkable", marcar un paso)
+      const pulsar = (evento: MouseEvent) => {
+        if (!(evento.target as HTMLElement).closest('a, button, pre, img, p-image, li.widget-tarea')) animar();
       };
-      const salir = () => {
-        clearInterval(temporizador);
-        widget.classList.remove('widget-animando');
-      };
-      widget.addEventListener('mouseenter', entrar);
-      widget.addEventListener('mouseleave', salir);
+      observador.observe(widget);
+      widget.addEventListener('click', pulsar);
       limpiezas.push(() => {
-        salir();
-        widget.removeEventListener('mouseenter', entrar);
-        widget.removeEventListener('mouseleave', salir);
+        parar();
+        observador.disconnect();
+        widget.removeEventListener('click', pulsar);
       });
     });
     this.quitarAnimaciones = () => limpiezas.forEach(limpiar => limpiar());
@@ -1313,9 +1294,86 @@ export class Contenido implements OnInit {
   }
 
   /**
+   * Barra de progreso [[progress]] del widget "terminal" ([███░░] 40 %): se rellena a saltos al azar (algunos de 0, para
+   * que se pare un momento), distintos cada vez, hasta el 100 %, y se queda llena. arrancar() admite una
+   * función que se llama al llegar al 100 %.
+   */
+  private prepararBarra(barra: HTMLElement): { vaciar: () => void, arrancar: (alTerminar?: () => void) => void } {
+    const llena = barra.querySelector('.widget-barra-llena')!;
+    const vacia = barra.querySelector('.widget-barra-vacia')!;
+    const numero = barra.querySelector('.widget-barra-por')!;
+    const duracion = Number(barra.dataset['segundos']) || BARRA_DURACION; // widgets-markdown.ts solo deja del 1 al 15
+    let temporizador = 0;
+
+    const pintar = (porcentaje: number) => {
+      const bloques = Math.round(porcentaje / 100 * BARRA_BLOQUES);
+      llena.textContent = '█'.repeat(bloques);
+      vacia.textContent = '░'.repeat(BARRA_BLOQUES - bloques);
+      numero.textContent = String(porcentaje);
+    };
+    const vaciar = () => {
+      clearInterval(temporizador);
+      pintar(0);
+    };
+    const arrancar = (alTerminar?: () => void) => {
+      vaciar();
+      const saltos = Array.from({ length: BARRA_PASOS }, () => Math.random() < 0.25 ? 0 : Math.random());
+      const total = saltos.reduce((suma, salto) => suma + salto, 0) || 1;
+      let acumulado = 0;
+      let paso = 0;
+      temporizador = window.setInterval(() => {
+        acumulado += saltos[paso++];
+        pintar(paso >= BARRA_PASOS ? 100 : Math.round(acumulado / total * 100));
+        if (paso >= BARRA_PASOS) {
+          clearInterval(temporizador);
+          alTerminar?.();
+        }
+      }, duracion * 1000 / BARRA_PASOS);
+    };
+    return { vaciar, arrancar };
+  }
+
+  /**
+   * Las [[progress]] de un terminal sin "animated": empiezan cuando el widget aparece en pantalla (una vez) y vuelven a
+   * empezar al pulsarlo o al encender el monitor con su LED. Devuelve la función que las para.
+   */
+  private prepararBarrasTerminal(widget: HTMLElement): (() => void) | undefined {
+    const barras = Array.from(widget.querySelectorAll<HTMLElement>('.widget-terminal-barra'), barra => this.prepararBarra(barra));
+    if (!barras.length) return;
+
+    const observador = new IntersectionObserver(entradas => {
+      if (!entradas.some(entrada => entrada.isIntersecting)) return;
+      observador.disconnect();
+      if (!widget.classList.contains('widget-apagado')) barras.forEach(barra => barra.arrancar());
+    }, { threshold: 0.4 });
+    // El LED lo gestiona alternarMonitor, que va después: si aquí aún está apagado, es que se va a encender.
+    // Pulsando en otro sitio (no en un enlace), empiezan otra vez si el monitor está encendido
+    const pulsar = (evento: MouseEvent) => {
+      const objetivo = evento.target as HTMLElement;
+      const apagado = widget.classList.contains('widget-apagado');
+      if (objetivo.closest('a') || apagado !== !!objetivo.closest('.widget-terminal-led')) return;
+      observador.disconnect();
+      barras.forEach(barra => barra.arrancar());
+    };
+
+    this.zona.runOutsideAngular(() => {
+      barras.forEach(barra => barra.vaciar());
+      observador.observe(widget);
+      widget.addEventListener('click', pulsar);
+    });
+
+    return () => {
+      barras.forEach(barra => barra.vaciar());
+      observador.disconnect();
+      widget.removeEventListener('click', pulsar);
+    };
+  }
+
+  /**
    * Terminal "animated": lo de la pantalla se escribe letra a letra (en DURACION ms en total, haya lo que haya: 5 s, o
    * los segundos del modificador numérico, data-segundos), con el cursor detrás de la última letra. Empieza cuando el widget aparece en pantalla (una vez) y vuelve a empezar al
    * pulsarlo. Mientras, las viñetas y bloques que aún no han empezado no se ven (clase widget-por-escribir).
+   * Cada [[progress]] aparece cuando la escritura llega a ella, que se para hasta que la barra llega al 100 %.
    * Se mueve fuera de Angular (requestAnimationFrame). Devuelve la función que lo para.
    */
   private prepararMaquinaDeEscribir(widget: HTMLElement): (() => void) | undefined {
@@ -1323,10 +1381,10 @@ export class Contenido implements OnInit {
     const pantalla = widget.querySelector<HTMLElement>('.widget-terminal-pantalla');
     if (!pantalla) return;
 
-    // Los textos que se escriben (sin los de la barra oculta de los bloques de código ni los huecos entre etiquetas)
+    // Los textos que se escriben (sin los de las [[progress]], los de la barra oculta de los bloques de código ni los huecos entre etiquetas)
     const nodos: Text[] = [];
     const recorrido = document.createTreeWalker(pantalla, NodeFilter.SHOW_TEXT, {
-      acceptNode: nodo => nodo.textContent!.trim() && !nodo.parentElement!.closest('.code-block-header')
+      acceptNode: nodo => nodo.textContent!.trim() && !nodo.parentElement!.closest('.code-block-header, .widget-terminal-barra')
         ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
     });
     while (recorrido.nextNode()) nodos.push(recorrido.currentNode as Text);
@@ -1335,6 +1393,14 @@ export class Contenido implements OnInit {
     const total = textos.reduce((suma, texto) => suma + texto.length, 0);
     // El bloque de cada texto (lo que se oculta hasta que le toca: así no se ven viñetas ni huecos vacíos)
     const bloques = nodos.map(nodo => nodo.parentElement!.closest<HTMLElement>('li, pre, p, h1, h2, h3, h4, h5, h6, tr, blockquote'));
+
+    // Las [[progress]]: posicion = letras que hay escritas antes de ella (cuando se llega, empieza)
+    const barras = Array.from(pantalla.querySelectorAll<HTMLElement>('.widget-terminal-barra'), elemento => ({
+      elemento,
+      ...this.prepararBarra(elemento),
+      posicion: nodos.reduce((suma, nodo, i) =>
+        nodo.compareDocumentPosition(elemento) & Node.DOCUMENT_POSITION_FOLLOWING ? suma + textos[i].length : suma, 0)
+    }));
 
     const cursor = document.createElement('span');
     cursor.className = 'widget-terminal-cursor';
@@ -1358,14 +1424,22 @@ export class Contenido implements OnInit {
       fijarTamano();
       nodos.forEach(nodo => nodo.data = '');
       bloques.forEach(bloque => bloque?.classList.add('widget-por-escribir'));
+      barras.forEach(barra => {
+        barra.vaciar();
+        barra.elemento.classList.add('widget-por-escribir');
+      });
       nodos[0].before(cursor);
       widget.classList.add('widget-escribiendo');
     };
     const escribir = () => {
       vaciar();
-      const inicio = performance.now();
+      let inicio = performance.now(); // se adelanta al terminar cada barra: el tiempo que tarda no cuenta
+      let turno = 0; // la siguiente [[progress]]
       const paso = (ahora: number) => {
-        let quedan = Math.min(total, Math.floor((ahora - inicio) / DURACION * total)); // letras escritas hasta ahora
+        const barra = barras[turno];
+        const tope = barra ? barra.posicion : total; // sin pasar de la siguiente barra
+        const escritas = Math.min(tope, Math.floor((ahora - inicio) / DURACION * total)); // letras hasta ahora
+        let quedan = escritas;
         for (let i = 0; i < nodos.length; i++) {
           const letras = Math.min(quedan, textos[i].length);
           if (nodos[i].data.length !== letras) nodos[i].data = textos[i].slice(0, letras);
@@ -1375,7 +1449,20 @@ export class Contenido implements OnInit {
           if (letras > 0 && (letras < textos[i].length || quedan === 0)) nodos[i].after(cursor);
           if (quedan === 0) break;
         }
-        if (Math.floor((ahora - inicio) / DURACION * total) < total) {
+        if (barra && escritas === tope) {
+          // Le toca a la barra: aparece, se llena y, al terminar, se sigue escribiendo por donde iba
+          barra.elemento.classList.remove('widget-por-escribir');
+          barra.elemento.after(cursor);
+          barra.arrancar(() => {
+            turno++;
+            inicio = performance.now() - (tope + 1) / total * DURACION; // por la letra siguiente
+            fotograma = requestAnimationFrame(paso);
+          });
+          return;
+        }
+        // Justo detrás de una barra (aún sin texto), el cursor va tras ella
+        if (turno > 0 && escritas === barras[turno - 1].posicion) barras[turno - 1].elemento.after(cursor);
+        if (escritas < total) {
           fotograma = requestAnimationFrame(paso);
         } else {
           // Escrito: el cursor se queda donde ha terminado, parpadeando
@@ -1388,7 +1475,7 @@ export class Contenido implements OnInit {
 
     // Empieza al aparecer en pantalla (una vez); al pulsarlo, otra vez desde el principio (no al pulsar un enlace)
     const observador = new IntersectionObserver(entradas => {
-      if (!entradas[0].isIntersecting) return;
+      if (!entradas.some(entrada => entrada.isIntersecting)) return;
       observador.disconnect();
       if (!widget.classList.contains('widget-apagado')) escribir(); // apagado ("off"): se escribe al encenderlo
     }, { threshold: 0.4 });
@@ -1414,6 +1501,7 @@ export class Contenido implements OnInit {
 
     return () => {
       cancelAnimationFrame(fotograma);
+      barras.forEach(barra => barra.vaciar());
       observador.disconnect();
       widget.removeEventListener('click', pulsar);
     };
@@ -1428,7 +1516,6 @@ export class Contenido implements OnInit {
     this.navegacionSuscripcion?.unsubscribe();
     this.consultaAncho?.removeEventListener('change', this.alCambiarAncho);
     this.quitarAnimaciones?.();
-    clearInterval(this.temporizadorBarra);
   }
 
 }

@@ -1,6 +1,6 @@
 [TOC]
 
-# Widgets
+# ¿Qué son y como se usan los widgets?
 
 > [!note]
 >
@@ -162,6 +162,12 @@ Cada uno tiene un ejemplo con icono en su apartado **Con modificadores**.
 > [!tip]
 >
 > En lugar de un icono de PrimeNG, también se puede poner un emoji al principio del texto (`**💡 Consejo**`).
+
+## Widgets interactivos
+
+Algunos widgets muestran contenido interactivo: se pueden pulsar, reiniciar la animación, marcar, arrastrar… Se indican con el siguiente icono.
+
+<div class="text-center"><span class="widget-interactivo" title="Contenido interactivo" style="width: 5rem; height: 3rem; background: var(--p-primary-color); opacity: 1"></span></div>
 
 ## Widgets anidados
 
@@ -831,7 +837,7 @@ Dentro de un paso puede ir cualquier contenido: imágenes, bloques de código, e
 
 ### Animado (`animated`)
 
-Con el modificador `animated`, los pasos se van encendiendo uno detrás de otro, en bucle, mientras el ratón está encima. Al quitarlo, el stepper se queda quieto.
+Con el modificador `animated`, los pasos se van encendiendo uno detrás de otro cuando el widget aparece en pantalla y, al pulsarlo, vuelven a empezar.
 
 ::: stepper animated
 1. **Instalar Debian**
@@ -1507,7 +1513,7 @@ https://www.youtube.com/watch?v=jNQXAC9IVRw
 
 ### Con modificadores
 
-::: youtube left success
+::: youtube left success bordered
 **Vídeo alineado a la izquierda**
 
 https://www.youtube.com/watch?v=jNQXAC9IVRw
@@ -1986,6 +1992,43 @@ Obteniendo paquetes... hecho.
 - 0 nuevos
 :::
 ```
+
+### Barra de progreso (`[[progress]]`, `[[spinner]]`)
+
+Hay dos estilos, que se escriben en el sitio donde tienen que salir:
+
+- `[[progress]]`: una barra que se llena sola hasta el 100 % en 3 segundos. Para que tarde más o menos, se añade un número entero del 1 al 15 (`[[progress 10]]`); otros números se ignoran.
+- `[[spinner]]`: un indicador que gira sin parar.
+
+::: terminal animated
+**Servidor de desarrollo**
+
+alumno@debian-server:~$ sudo apt install sqlite3
+
+[[progress]]
+
+Instalación completada.
+
+[[spinner]] Iniciando el servidor...
+:::
+
+```markdown
+::: terminal animated
+**Servidor de desarrollo**
+
+alumno@debian-server:~$ sudo apt install sqlite3
+
+[[progress]]
+
+Instalación completada.
+
+[[spinner]] Iniciando el servidor...
+:::
+```
+
+> [!note]
+>
+> La barra no necesita `animated`: por sí sola, se llena en cuanto el terminal aparece en pantalla. Con `animated`, la escritura se detiene al llegar a ella y continúa cuando alcanza el 100 %, como si el terminal esperase a que acabara la tarea.
 
 ### Apagado (`off`)
 

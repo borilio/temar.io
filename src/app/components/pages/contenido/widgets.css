@@ -713,6 +713,12 @@ html:not(.dark-mode) :is(.shine, .markdown-body [data-widget].widget-shine) {
     border-top: 1px solid color-mix(in srgb, var(--p-text-color) 12%, transparent); /* línea fina y tenue */
 }
 
+/* Hueco a los lados, para que los botones no pisen el icono de "se puede pulsar" */
+.markdown-body :is([data-widget="checklist"], [data-widget="stepper"]) > .widget-acciones {
+    position: relative;
+    padding-inline: 1.75rem;
+}
+
 .markdown-body :is([data-widget="checklist"], [data-widget="stepper"]) .widget-acciones button {
     display: inline-flex;
     align-items: center;
@@ -1136,7 +1142,7 @@ html:not(.dark-mode) :is(.shine, .markdown-body [data-widget].widget-shine) {
      ssh alumno@192.168.1.185
      ```
      :::
-   widgets-markdown.ts > abrirPantalla. También lo usa la pantalla de carga de los temas (contenido.html)
+   widgets-markdown.ts > abrirPantalla
    ================================ */
 
 [data-widget="terminal"] {
@@ -1171,6 +1177,53 @@ html:not(.dark-mode) [data-widget="terminal"] {
     background: var(--terminal-fosforo);
     box-shadow: 0 0 6px var(--terminal-fosforo);
     transition: background-color 0.3s, box-shadow 0.3s;
+}
+
+/* Icono de "se puede pulsar" (un puntero haciendo clic; PrimeIcons no tiene ninguno), abajo a la derecha de los widgets
+   interactivos (lo pone widgets-markdown.ts, con su "title"). Solo es un indicador: no cambia con el ratón, para que no
+   parezca un botón. El dibujo es una máscara y el color, el del fondo */
+:root {
+    --icono-interactivo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 9l12.5 4.6-5 2.2 4.8 4.8-1.9 1.9-4.8-4.8-2.2 5z' stroke='%23000' stroke-linejoin='round'/%3E%3Cpath d='M9 1.8v3M1.8 9h3M3.9 3.9l2.1 2.1M14.1 3.9L12 6M3.9 14.1L6 12' stroke='%23000' stroke-width='1.9' stroke-linecap='round' fill='none'/%3E%3C/svg%3E");
+}
+
+.markdown-body [data-widget]:has(> .widget-interactivo) {
+    position: relative;
+}
+
+.markdown-body [data-widget] .widget-interactivo.widget-interactivo {
+    position: absolute;
+    margin: 0;
+    mask: var(--icono-interactivo) center / contain no-repeat;
+}
+
+/* Sitio y color (los widgets que necesitan otros los cambian). Fuera de un widget, es un icono más del texto */
+:where(.widget-interactivo) {
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    vertical-align: -0.15em;
+    mask: var(--icono-interactivo) center / contain no-repeat;
+    right: 0;
+    bottom: 0.25rem;
+    background: var(--p-text-muted-color);
+    opacity: 0.7;
+}
+
+/* Icono de "se puede pulsar" a la izquierda del LED, del tono del título: solo en los que se repiten al pulsarlos
+   (animated o con [[progress]]) y con el monitor encendido */
+.markdown-body [data-widget="terminal"] > .widget-interactivo {
+    right: 2.9rem;
+    bottom: 0.475rem;
+    background: rgb(255 255 255 / 0.45);
+    opacity: 1;
+}
+
+html:not(.dark-mode) .markdown-body [data-widget="terminal"] > .widget-interactivo {
+    background: rgb(0 0 0 / 0.45);
+}
+
+.markdown-body [data-widget="terminal"]:is(.widget-apagado, :not(.widget-animated, :has(.widget-terminal-barra))) > .widget-interactivo {
+    display: none;
 }
 
 /* En los widgets es un botón (apaga y enciende): sin el aspecto de botón y con más zona para pulsar */
@@ -1258,7 +1311,7 @@ button.widget-terminal-led::before {
 .markdown-body [data-widget="terminal"] > .widget-titulo {
     position: absolute;
     left: 1.5rem;
-    right: 3rem;
+    right: 4.25rem; /* sitio para el icono de "se puede pulsar" y el LED */
     bottom: 0.4rem;
     margin: 0;
     overflow: hidden;
@@ -1368,10 +1421,69 @@ html:not(.dark-mode) .markdown-body [data-widget="terminal"] > .widget-titulo {
     50% { opacity: 0; }
 }
 
+/* Barra de progreso [[progress]]: [███░░] 40 % (la rellena contenido.ts > prepararBarra) */
+.widget-terminal-barra {
+    display: inline-block;
+    white-space: pre;
+}
+
+.widget-barra-vacia {
+    opacity: 0.35;
+}
+
+/* El número siempre ocupa 3 cifras, para que la barra no baile */
+.widget-barra-por {
+    display: inline-block;
+    min-width: 3ch;
+    text-align: right;
+}
+
+/* Indicador [[spinner]]: puntitos que giran sin parar. El carácter del HTML no se ve (lo tapa el animado): solo sirve
+   para que, con animated, el spinner aparezca cuando la escritura llega a él (hasta entonces está vacío) */
+.widget-terminal-spinner {
+    position: relative;
+    display: inline-block;
+    min-width: 1ch;
+    color: transparent;
+    text-shadow: none;
+}
+
+.widget-terminal-spinner::after {
+    content: "⠋";
+    position: absolute;
+    left: 0;
+    color: var(--terminal-fosforo);
+    text-shadow: 0 0 6px color-mix(in srgb, var(--terminal-fosforo) 70%, transparent);
+    animation: terminal-spinner 0.8s steps(1) infinite;
+}
+
+.widget-terminal-spinner:empty::after {
+    content: none;
+    animation: none;
+}
+
+/* El cursor de escribir, si queda justo detrás */
+.widget-terminal-spinner .widget-terminal-cursor {
+    color: var(--terminal-fosforo);
+}
+
+@keyframes terminal-spinner {
+    0% { content: "⠋"; }
+    10% { content: "⠙"; }
+    20% { content: "⠹"; }
+    30% { content: "⠸"; }
+    40% { content: "⠼"; }
+    50% { content: "⠴"; }
+    60% { content: "⠦"; }
+    70% { content: "⠧"; }
+    80% { content: "⠇"; }
+    90%, 100% { content: "⠏"; }
+}
+
 /* animated: se escribe solo letra a letra (contenido.ts > prepararMaquinaDeEscribir). El cursor va tras la última
    letra escrita y, al terminar, se queda ahí parpadeando (en lugar del cursor fijo del último párrafo); lo que aún
    no ha empezado (viñetas, bloques) está oculto. Al pulsar, vuelve a escribirse */
-.markdown-body [data-widget="terminal"].widget-animated {
+.markdown-body [data-widget="terminal"]:is(.widget-animated, :has(.widget-terminal-barra)) {
     cursor: pointer;
 }
 
@@ -1406,8 +1518,17 @@ html:not(.dark-mode) .markdown-body [data-widget="terminal"] > .widget-titulo {
         bottom: 0.6rem;
     }
 
+    .markdown-body [data-widget="terminal"] > .widget-interactivo {
+        right: 2.4rem;
+        bottom: 0.325rem;
+    }
+
     .widget-terminal-pantalla {
         padding: 0.9rem 0.8rem;
+    }
+
+    .widget-terminal-barra {
+        font-size: 0.75rem;
     }
 }
 
@@ -1434,11 +1555,30 @@ html:not(.dark-mode) .markdown-body [data-widget="terminal"] > .widget-titulo {
    ================================ */
 
 .markdown-body [data-widget="youtube"] {
+    position: relative;
     width: 720px;
     overflow: hidden;
     border: 1px solid var(--widget-color);
     border-radius: 0.75rem;
     box-shadow: 0 6px 28px color-mix(in srgb, var(--widget-color) 35%, transparent);
+}
+
+/* bordered: el borde, más gordo (sin el relleno que lleva en otros widgets) */
+.markdown-body [data-widget="youtube"].widget-bordered {
+    padding: 0;
+    border-width: 3px;
+}
+
+/* Las luces de los cantos, como las de los botones. Van encima de la tarjeta (si no, el vídeo las taparía) */
+.markdown-body [data-widget="youtube"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.25),
+        inset 0 -1px 2px rgb(0 0 0 / 0.2);
+    pointer-events: none;
 }
 
 .markdown-body [data-widget="youtube"] > .widget-video {
@@ -1453,30 +1593,17 @@ html:not(.dark-mode) .markdown-body [data-widget="terminal"] > .widget-titulo {
     border: 0;
 }
 
-/* El texto: franja rellena del color del widget, con el icono de YouTube y el texto. Abajo (pie) si en el .md va
-   después del enlace; arriba (cabecera) si va antes. La línea separadora, siempre del lado del vídeo */
+/* El texto: franja de cristal tintada del color del widget (el fondo de los botones), con el icono de YouTube. Abajo
+   (pie) si en el .md va después del enlace; arriba (cabecera) si va antes */
 .markdown-body [data-widget="youtube"] > figcaption {
     display: flex;
     align-items: center;
     gap: 0.6rem;
     padding: 0.65rem 1rem;
-    border-top: 1px solid var(--widget-color);
-}
-
-.markdown-body [data-widget="youtube"] > figcaption:first-child {
-    border-top: none;
-    border-bottom: 1px solid var(--widget-color);
-}
-
-.markdown-body [data-widget="youtube"] > figcaption {
-    /* Fondo con varios degradados del color del widget: un brillo más claro arriba a la izquierda, un toque
-       cálido (mezcla con ámbar) abajo a la derecha y, debajo de todo, el color oscureciéndose hacia la derecha */
-    background-color: var(--widget-color);
-    background-image:
-        radial-gradient(ellipse at 10% 0%, color-mix(in srgb, var(--widget-color), #fff 25%), transparent 60%),
-        radial-gradient(ellipse at 90% 100%, color-mix(in srgb, var(--widget-color), var(--p-amber-500, #f59e0b) 35%), transparent 65%),
-        linear-gradient(to right, var(--widget-color), color-mix(in srgb, var(--widget-color), #000 20%));
-    color: var(--widget-contraste);
+    background:
+        radial-gradient(ellipse 105% 140% at 15% 50%, color-mix(in srgb, var(--widget-color) 45%, transparent), transparent 70%),
+        color-mix(in srgb, var(--p-text-color) 6%, transparent);
+    color: var(--p-text-color);
     font-weight: 600;
 }
 
@@ -1536,6 +1663,13 @@ html:not(.dark-mode) .markdown-body [data-widget="terminal"] > .widget-titulo {
    (contenido.ts > prepararRotulo; es la excepción a "animar solo con el ratón encima"). Ocupa todo el ancho */
 .markdown-body [data-widget="jumbotron"].widget-animated {
     width: auto;
+}
+
+/* Icono de "se puede pulsar" (el rótulo se arrastra): gris fijo, que se ve igual sobre claro, oscuro y el panel LED */
+.markdown-body [data-widget="jumbotron"].widget-animated > .widget-interactivo {
+    right: 0.6rem;
+    bottom: 0.5rem;
+    background: #888;
 }
 
 .markdown-body [data-widget="jumbotron"] > .widget-rotulo {
@@ -2103,16 +2237,25 @@ html:not(.dark-mode) .markdown-body [data-widget="terminal"] > .widget-titulo {
 
 /* ================================
    WIDGETS ANIMADOS (modificador animated)
-   Se animan en bucle mientras el ratón está encima: contenido.ts pone la clase "widget-animando"
-   y la vuelve a poner en cada ciclo (pasos × --widget-intervalo + --widget-pausa). Sin el ratón
-   encima, el widget se ve normal y quieto. La animación de cada widget va dentro de .widget-animando.
+   Se animan al aparecer en pantalla y cada vez que se pulsan: contenido.ts pone la clase "widget-animando"
+   mientras dura. La animación de cada widget va dentro de .widget-animando.
    ================================ */
 
 /* STEPPER ANIMADO (::: stepper animated): paso a paso, el círculo "palpita" y se enciende, y la línea
-   se rellena hasta el siguiente. Al empezar cada ciclo, todo vuelve a estar apagado */
+   se rellena hasta el siguiente. Al empezar, todo se apaga */
 .markdown-body [data-widget="stepper"].widget-animated {
     --widget-intervalo: 1.1s; /* tiempo entre un paso y el siguiente */
-    --widget-pausa: 1.5s;     /* pausa al terminar, antes de volver a empezar */
+    cursor: pointer;
+}
+
+/* Hueco para el icono de "se puede pulsar" (con checkable va en la fila de botones) */
+.markdown-body [data-widget="stepper"].widget-animated:not(.widget-checkable) > ol {
+    padding-right: 1.5rem;
+}
+
+.markdown-body [data-widget="stepper"]:is(.widget-bordered, .widget-filled) > .widget-interactivo {
+    right: 1rem;
+    bottom: 1rem;
 }
 
 .markdown-body [data-widget="stepper"].widget-animando li::before {

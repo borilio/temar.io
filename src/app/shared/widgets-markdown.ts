@@ -22,7 +22,8 @@ import contenedor from 'markdown-it-container';
  * - grid: junta cada imagen con el texto de debajo (su pie).
  * - alert: con image-left, image-right o image-banner, la imagen sale aparte del texto (separarImagenAlert).
  * - button: icono propio si el texto del enlace empieza por "pi-algo".
- * - terminal: monitor retro; lo de dentro va en su pantalla y el título, en la carcasa (abrirPantalla).
+ * - terminal: monitor retro; lo de dentro va en su pantalla y el título, en la carcasa (abrirPantalla). Cada [[progress]]
+ *   es una barra de progreso y cada [[spinner]], un indicador que gira (ponerBarras).
  * Además, los widgets automáticos: tablas y listas sueltas envueltas en su widget sin escribir ::: (envolverAutomaticos).
  *
  * Uso: mdParser.use(widgets)
@@ -43,7 +44,8 @@ export function widgets(md: Parser): void {
         if (nombre === 'tabs') return '</div>\n</div>\n'; // cierra la última pestaña y el widget
         if (nombre === 'youtube') return '</figure>\n';
         if (nombre === 'alert-imagen') return '</div>\n</div>\n'; // cierra el texto y el widget
-        if (nombre === 'terminal') return '</div>\n' + LED_TERMINAL + '</div>\n'; // cierra la pantalla y la carcasa
+        if (nombre === 'terminal') return '</div>\n' + LED_TERMINAL + INTERACTIVO + '</div>\n'; // cierra la pantalla y la carcasa
+        if (nombre === 'interactivo') return INTERACTIVO + '</div>\n';
         return '</div>\n';
       }
 
@@ -91,6 +93,9 @@ export function widgets(md: Parser): void {
         marcarPasos(tokens, indice);
         abiertos[abiertos.length - 1] = 'stepper-checkable'; // se cierra con los botones de la lista de tareas
       }
+      // Los "animated" que se pueden pulsar llevan el icono que lo avisa (el stepper checkable ya lo trae en sus botones)
+      if ((nombre === 'jumbotron' || nombre === 'stepper') && modificadores.includes('animated') &&
+        !modificadores.includes('checkable')) abiertos[abiertos.length - 1] = 'interactivo';
       if (nombre === 'grid') prepararRejilla(md, tokens, indice, opciones, entorno);
       if (nombre === 'button') ponerIconosBotones(tokens, indice);
       if (nombre === 'tabs') {
@@ -98,7 +103,10 @@ export function widgets(md: Parser): void {
         if (barra) return `<div ${atributos}>\n${barra}`;
         abiertos[abiertos.length - 1] = 'tabs-vacio'; // sin pestañas: se cierra como un <div> normal
       }
-      if (nombre === 'terminal') return `<div ${atributos}>\n` + abrirPantalla(tokens, indice, conTitulo);
+      if (nombre === 'terminal') {
+        ponerBarras(md, tokens, indice);
+        return `<div ${atributos}>\n` + abrirPantalla(tokens, indice, conTitulo);
+      }
       if (nombre === 'youtube') {
         const video = prepararYoutube(md, tokens, indice);
         if (video) return `<figure ${atributos}>\n${video}`;
@@ -110,6 +118,9 @@ export function widgets(md: Parser): void {
 
   md.core.ruler.push('widgets_automaticos', envolverAutomaticos);
 }
+
+/** Icono que avisa de que un widget se puede pulsar (widgets.css > .widget-interactivo) */
+const INTERACTIVO = '<span class="widget-interactivo" title="Contenido interactivo"></span>';
 
 /** Widgets automáticos: qué widget recibe cada elemento de Markdown */
 const AUTOMATICOS: Record<string, string> = {
@@ -247,14 +258,14 @@ const BOTONES_CHECKLIST =
   '<button type="button" data-accion="marcar-todo"><i class="pi pi-check-square"></i> Marcar todo</button>' +
   '<button type="button" data-accion="desmarcar-todo"><i class="pi pi-stop"></i> Desmarcar todo</button>' +
   '<button type="button" data-accion="restablecer"><i class="pi pi-undo"></i> Restablecer</button>' +
-  '</div>\n';
+  INTERACTIVO + '</div>\n';
 
 /** Los mismos botones para el stepper con "checkable", sin "Restablecer" (los pasos siempre empiezan sin marcar) */
 const BOTONES_PASOS =
   '<div class="widget-acciones">' +
   '<button type="button" data-accion="marcar-todo"><i class="pi pi-check-square"></i> Marcar todo</button>' +
   '<button type="button" data-accion="desmarcar-todo"><i class="pi pi-stop"></i> Desmarcar todo</button>' +
-  '</div>\n';
+  INTERACTIVO + '</div>\n';
 
 /**
  * Widget "checklist" (lista de tareas): en los elementos de lista que empiezan por [ ] o [x], quita esa marca y le
@@ -303,6 +314,32 @@ function abrirPantalla(tokens: any[], indice: number, conTitulo: boolean): strin
   cierreTitulo.type = 'html_block';
   cierreTitulo.content = '</p>\n' + pantalla;
   return '';
+}
+
+/** Barra de progreso del widget "terminal". Sale llena (así se queda con "reducir movimiento"); la mueve contenido.ts */
+const barraTerminal = (datos: string) => `<span class="widget-terminal-barra" aria-hidden="true"${datos}>` + '[<span class="widget-barra-llena">' +
+  '█'.repeat(20) + '</span><span class="widget-barra-vacia"></span>] <span class="widget-barra-por">100</span> %</span>';
+
+/** Indicador que gira sin parar (lo dibuja widgets.css). El carácter es el que "escribe" el terminal con animated */
+const SPINNER_TERMINAL = '<span class="widget-terminal-spinner" aria-hidden="true">⠋</span>';
+
+/**
+ * Widget "terminal": en sus textos (no en los bloques de código), cada [[spinner]] pasa a ser un indicador que gira sin
+ * parar y cada [[progress]], una barra de progreso que va del 0 al 100 % (contenido.ts > prepararBarra). Con un número
+ * entero del 1 al 15, [[progress 10]], son los segundos que
+ * tarda (data-segundos); otros números se ignoran.
+ */
+function ponerBarras(md: Parser, tokens: any[], inicio: number): void {
+  const patron = /\[\[(?:progress(?:\s+(\d+))?|(spinner))\s*\]\]/g;
+  for (let i = inicio + 1; i < tokens.length; i++) {
+    if (tokens[i].type === 'container_widget_close' && tokens[i].level === tokens[inicio].level) break; // fin del widget
+    for (const hijo of tokens[i].children ?? []) {
+      if (hijo.type !== 'text' || hijo.content.search(patron) < 0) continue;
+      hijo.type = 'html_inline';
+      hijo.content = md.utils.escapeHtml(hijo.content).replace(patron, (_: string, segundos?: string, spinner?: string) =>
+        spinner ? SPINNER_TERMINAL : barraTerminal(segundos && +segundos >= 1 && +segundos <= 15 ? ` data-segundos="${+segundos}"` : ''));
+    }
+  }
 }
 
 /**

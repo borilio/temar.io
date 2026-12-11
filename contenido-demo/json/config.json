@@ -7,7 +7,7 @@
     "devMode": true,
     "permitirCodigoFuente": true,
     "guardarPreferencias": false,
-    "retardoCarga": false,
+    "retardoCarga": true,
     "widgetsAutomaticos": ["table", "list"],
     "seccionesPlegables": false,
     "data": {

@@ -444,62 +444,29 @@
   padding: 1rem 1rem 2rem;
 }
 
-/* Monitor retro: es el widget "terminal" (widgets.css); aquí solo su sitio */
-.carga-monitor {
-  width: fit-content;
-  max-width: 100%;
-  margin: 0 auto 2.5rem;
+/* Spinner de PrimeNG: más pequeño y alternando el color principal y el secundario (de serie, cuatro colores) */
+.p-progressspinner.carga-spinner {
+  --p-progressspinner-color-one: var(--p-primary-color);
+  --p-progressspinner-color-two: var(--color-secundario, oklch(from var(--p-primary-500) l c calc(h + 180)));
+  --p-progressspinner-color-three: var(--p-primary-color);
+  --p-progressspinner-color-four: var(--color-secundario, oklch(from var(--p-primary-500) l c calc(h + 180)));
+  display: block;
+  width: 5rem;
+  height: 5rem;
+  margin: 0 auto 1rem;
 }
 
-/* Frase al azar con cursor de terminal */
+/* Frase al azar */
 .carga-frase {
-  margin: 0 0 0.5rem;
+  margin: 0 0 2.5rem;
   text-align: center;
-  font-family: "Fira Code", monospace;
-  font-size: 1.05rem;
+  font-size: 1.35rem;
 }
 
-.carga-cursor {
-  margin-left: 0.15em;
-  animation: carga-cursor 1s steps(1) infinite;
-}
-
-@keyframes carga-cursor {
-  50% { opacity: 0; }
-}
-
-/* Barra de terminal [████░░░░] 40 % (la rellena contenido.ts > animarBarraCarga) */
-.carga-barra {
-  margin: 0;
-  text-align: center;
-  font-family: "Fira Code", monospace;
-  font-size: 0.95rem;
-  white-space: pre;
-}
-
-.carga-barra-vacia {
-  opacity: 0.35;
-}
-
-/* El número siempre ocupa 3 cifras, para que la barra no baile */
-.carga-barra-por {
-  display: inline-block;
-  min-width: 3ch;
-  text-align: right;
-}
-
-/* Móvil: menos relleno y letra más pequeña, para que la barra quepa entera con su porcentaje */
+/* Móvil: menos relleno */
 @media (max-width: 576px) {
   .carga-tema {
     padding-inline: 0;
-  }
-
-  .carga-frase {
-    font-size: 0.9rem;
-  }
-
-  .carga-barra {
-    font-size: 0.75rem;
   }
 }
 
