@@ -11,39 +11,37 @@
             </ng-template>
 
             <ng-template #end>
-                <div class="flex items-center gap-2">
-                    <p-buttongroup>
-                        <!-- <p-button 
-                            icon="pi pi-info-circle" 
-                            routerLink="/acercade"
-                            pTooltip="Acerca de"
-                            tooltipPosition="bottom"
-                            text="true"
-                        />
-                        <p-button 
-                            icon="pi pi-external-link" 
-                            routerLink="/enlaces"
-                            pTooltip="Enlaces externos"
-                            tooltipPosition="bottom"
-                            text="true"
-                        /> -->
-                        <p-button
-                            icon="pi pi-search"
-                            (onClick)="visibleBusqueda = true"
-                            pTooltip="Buscar (Ctrl+K)"
-                            tooltipPosition="left"
-                            text="true"
-                            rounded="true"
-                        />
-                        <p-button
-                            icon="pi pi-cog"
-                            (onClick)="this.mostrarDialogo()" 
-                            pTooltip="Configuración"
-                            tooltipPosition="left" 
-                            text="true"
-                            rounded="true"
-                        />
-                    </p-buttongroup>
+                <div class="d-flex align-items-center gap-1">
+                    <!-- <p-button 
+                        icon="pi pi-info-circle" 
+                        routerLink="/acercade"
+                        pTooltip="Acerca de"
+                        tooltipPosition="bottom"
+                        text="true"
+                    />
+                    <p-button 
+                        icon="pi pi-external-link" 
+                        routerLink="/enlaces"
+                        pTooltip="Enlaces externos"
+                        tooltipPosition="bottom"
+                        text="true"
+                    /> -->
+                    <p-button
+                        icon="pi pi-search"
+                        (onClick)="visibleBusqueda = true"
+                        pTooltip="Buscar (Ctrl+K)"
+                        tooltipPosition="left"
+                        text="true"
+                        rounded="true"
+                    />
+                    <p-button
+                        icon="pi pi-cog"
+                        (onClick)="this.mostrarDialogo()" 
+                        pTooltip="Configuración"
+                        tooltipPosition="left" 
+                        text="true"
+                        rounded="true"
+                    />
                 </div>
             </ng-template>
         </p-menubar>
