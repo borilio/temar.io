@@ -149,3 +149,64 @@
   width: max-content;
   max-width: min(26rem, 90vw);
 }
+
+/* ─── Barra grande al empezar ────────────────────────────────────────────────
+   Arriba del todo, la barra ocupa todo el ancho, a 6 px de los bordes, con el canto más gordo y todo lo de dentro
+   más grande; en los primeros 100 px de scroll se encoge hasta su tamaño normal. Va ligada al scroll
+   (animation-timeline): sin JavaScript. Si el navegador no lo admite, o con "reducir movimiento", la barra tiene
+   siempre su tamaño normal */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .barra-cristal,
+    .barra-cristal::after,
+    :host ::ng-deep .barra-cristal > :is(.p-menubar-start, .p-menubar-button, .p-menubar-root-list, .p-menubar-end) {
+      animation: barra-encoger linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100px;
+    }
+
+    .barra-cristal {
+      margin: -2px -18px 0; /* a 6 px de los bordes: se come casi todo el relleno del header (py-2 px-4) */
+      padding: 0.6rem 1.5rem;
+    }
+
+    /* El canto, más gordo: con la barra grande, el normal apenas se ve */
+    .barra-cristal::after {
+      animation-name: canto-afinar;
+      box-shadow:
+        inset 4px 4px 2px -1px var(--cristal-canto),
+        inset -4px -4px 2px -1px var(--cristal-canto-suave),
+        inset 0 0 8px 3px var(--cristal-halo),
+        inset 0 0 24px 2px var(--cristal-grosor);
+    }
+
+    /* Todo lo de dentro (logo, menú, iconos y botones), más grande */
+    :host ::ng-deep .barra-cristal > :is(.p-menubar-start, .p-menubar-button, .p-menubar-root-list, .p-menubar-end) {
+      animation-name: contenido-encoger;
+      zoom: 1.25;
+    }
+  }
+}
+
+@keyframes barra-encoger {
+  to {
+    margin: 0;
+    padding: var(--p-menubar-padding);
+  }
+}
+
+@keyframes canto-afinar {
+  to {
+    box-shadow:
+      inset 2px 2px 1px -1px var(--cristal-canto),
+      inset -2px -2px 1px -1px var(--cristal-canto-suave),
+      inset 0 0 4px 1px var(--cristal-halo),
+      inset 0 0 16px var(--cristal-grosor);
+  }
+}
+
+@keyframes contenido-encoger {
+  to {
+    zoom: 1;
+  }
+}

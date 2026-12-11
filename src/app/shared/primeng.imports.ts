@@ -14,7 +14,6 @@ import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { DialogModule } from 'primeng/dialog';
 import { DrawerModule } from 'primeng/drawer';
 import { SpeedDialModule } from 'primeng/speeddial';
-import { ScrollTopModule } from 'primeng/scrolltop';
 import { FieldsetModule } from 'primeng/fieldset';
 import { PanelModule } from 'primeng/panel';
 import { ImageModule } from 'primeng/image';
@@ -45,7 +44,6 @@ export const PRIMENG_IMPORTS = [
     DialogModule,
     DrawerModule,
     SpeedDialModule,
-    ScrollTopModule,
     FieldsetModule,
     PanelModule,
     ImageModule,

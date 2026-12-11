@@ -1,7 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { NavigationEnd, Router, RouterModule } from '@angular/router';
-import { filter } from 'rxjs';
+import { RouterModule } from '@angular/router';
 import { ConfigService } from './services/config.service';
 import { Cabecera } from "./components/layout/cabecera/cabecera";
 import { Pie } from './components/layout/pie/pie';
@@ -24,14 +23,8 @@ export class App implements OnInit {
 
   private titleService = inject(Title);
   private configService = inject(ConfigService);
-  private router = inject(Router);
-
-  /** En un tema, el botón de volver arriba va en su barra flotante (contenido.html): el general se oculta */
-  protected readonly enTema = signal(false);
 
   ngOnInit(): void {
-    this.router.events.pipe(filter(evento => evento instanceof NavigationEnd))
-      .subscribe(evento => this.enTema.set(evento.urlAfterRedirects.startsWith('/tema/')));
     this.actualizarMetaThemeColor();
     this.actualizarTituloPestana();
   }
