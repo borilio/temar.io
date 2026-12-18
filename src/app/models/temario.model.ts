@@ -4,6 +4,7 @@ export interface Temario {
     tituloGeneral:          string;     // Título grande del índice
     descripcion?:           string;     // Texto bajo el título del índice
     img?:                   string;     // Imagen (banner) del índice, p. ej. "img/banner.png". Vacío o ausente: sin imagen
+    colorearImg?:           boolean;    // true: pinta la forma de img (su parte no transparente) con el degradado del tema, como el logo de la app. Por defecto false
     mostrarBloquesEnMenu?:  boolean;    // Menú "Contenidos": true (por defecto) agrupa los temas por bloques; false, todos seguidos con separadores
     bloques:                Bloque[];   // Lista de bloques del curso
 }

@@ -9,6 +9,7 @@
 /* Estilo para el logo */
 .menubar-logo {
   height: 25px;
+  aspect-ratio: 1;
 }
 
 /* Estilo para el título */

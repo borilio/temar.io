@@ -4,7 +4,12 @@
     @if (temario) {
     <p-card>
         <h1 class="text-center">{{temario.tituloGeneral}}</h1>
-        @if (temario.img) {
+        @if (temario.img && temario.colorearImg) {
+            <!-- Coloreada con el tema (clase logo-tema, en styles.css): la imagen, invisible, solo da el tamaño -->
+            <span class="logo-tema img-coloreada my-4 img-centrada" [style.--logo]="'url(' + temario.img + ')'">
+                <img [src]="temario.img" class="img-fluid" alt="Imagen general representativa del curso" />
+            </span>
+        } @else if (temario.img) {
             <img [src]="temario.img" class="my-4 img-fluid img-centrada rounded-4" alt="Imagen general representativa del curso" />
         }
 

@@ -3,7 +3,9 @@
         <h3>Acerca de</h3>
         <!-- Logo y título -->
         <section class="text-center">
-            <img alt="Logo" class="w-50" src="img/logo-500x400.png" />
+            <!-- Logo con los colores del tema (clase logo-tema, en styles.css) -->
+            <span class="logo-tema w-50" role="img" aria-label="Logo"
+                style="--logo: url(img/logo-500x400.png); aspect-ratio: 5 / 4"></span>
             <h5>{{app[0].name}}</h5>
             <!-- Enlace a la página del QR para compartir el curso (para proyectar en clase) -->
             <p-button label="Compartir curso" icon="pi pi-qrcode" [outlined]="true" [rounded]="true"

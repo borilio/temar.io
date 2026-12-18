@@ -171,3 +171,16 @@ html.dark-mode {
     zoom: 1;
   }
 }
+
+/* ─── Logo con los colores del tema ──────────────────────────────────────────
+   La forma del logo (la imagen de --logo, solo cuenta su transparencia) recorta un degradado del color principal
+   (izquierda) al secundario (derecha). Su proporción, con aspect-ratio:
+     <span class="logo-tema" role="img" aria-label="Logo" style="--logo: url(img/logo.png); aspect-ratio: 5 / 4"></span> */
+.logo-tema {
+  display: inline-block;
+  mask: var(--logo) center / contain no-repeat;
+  background: linear-gradient(to right,
+    var(--p-primary-color),
+    60%, /* punto medio de la mezcla: el principal pesa más */
+    var(--color-secundario, oklch(from var(--p-primary-500) l c calc(h + 180))));
+}

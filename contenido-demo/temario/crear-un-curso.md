@@ -246,6 +246,7 @@ El `temario.json` describe **el contenido del curso**: el título y la portada d
 | `tituloGeneral` | Sí | Título grande del índice. |
 | `descripcion` | No | Texto bajo el título del índice. |
 | `img` | No | Imagen (banner) del índice, por ejemplo `img/banner.png`. |
+| `colorearImg` | No | Si vale `true`, la imagen se colorea con los colores del tema, como el logo de la app: el principal a la izquierda y el secundario a la derecha. Solo cuenta su forma, así que conviene un PNG de un color con fondo transparente. Por defecto, `false`. |
 | `mostrarBloquesEnMenu` | No | Menú "Contenidos": `true` (por defecto) agrupa los temas por bloques; `false`, todos seguidos. |
 | `bloques[]` | Sí | Lista de bloques. |
 

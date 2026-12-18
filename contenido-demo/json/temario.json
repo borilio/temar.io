@@ -2,6 +2,7 @@
     "tituloGeneral": "Curso DEMO",
     "descripcion": "Esto es un curso Demo para probar la app Temar.io. ",
     "img": "img/logo-250x200.png",
+    "colorearImg": true,
     "mostrarBloquesEnMenu": true,
     "bloques": [
         {
@@ -12,7 +13,7 @@
             "descripcion": "Los dos temas con contenido: todo lo que se puede escribir en un .md y la biblioteca de widgets.",
             "emoji": "📘",
             "icon": "pi pi-book",
-            "color": "color-mix(in srgb, #16c8ec 12%, transparent)",
+            "color": "color-mix(in srgb, var(--p-primary-color) 12%, transparent)",
             "img": "",
             "expandible": true,
             "contraido": false,
@@ -40,7 +41,7 @@
                     "img": "",
                     "emoji": "",
                     "icon": "pi pi-th-large",
-                    "severity": "info",
+                    "severity": "primary",
                     "outlined": false,
                     "habilitado": true
                 }
@@ -68,7 +69,7 @@
                     "img": "",
                     "emoji": "",
                     "icon": "pi pi-github",
-                    "severity": "success",
+                    "severity": "primary",
                     "outlined": false,
                     "habilitado": true
                 },
@@ -81,12 +82,12 @@
                     "img": "",
                     "emoji": "",
                     "icon": "pi pi-graduation-cap",
-                    "severity": "success",
+                    "severity": "primary",
                     "outlined": false,
                     "habilitado": true
                 }
             ],
-            "color": "color-mix(in srgb, #22c55e 12%, transparent)"
+            "color": "color-mix(in srgb, var(--color-secundario, oklch(from var(--p-primary-500) l c calc(h + 180))) 12%, transparent)"
         },
         {
             "id": "botones",

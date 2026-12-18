@@ -5,7 +5,9 @@
         <p-menubar [model]="items" class="barra-cristal">
             <ng-template #start>
                 <div class="logo-container">
-                    <img class="menubar-logo" src="img/logo-700x700.png" alt="Logo" />
+                    <!-- Logo con los colores del tema (clase logo-tema, en styles.css) -->
+                    <span class="menubar-logo logo-tema" role="img" aria-label="Logo"
+                        style="--logo: url(img/logo-700x700.png)"></span>
                     <span class="menubar-title" [hidden]="true">Temar.io</span>
                 </div>
             </ng-template>

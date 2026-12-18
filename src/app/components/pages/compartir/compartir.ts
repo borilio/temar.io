@@ -78,7 +78,8 @@ export class Compartir implements AfterViewInit, OnDestroy {
     const estilos = getComputedStyle(document.documentElement);
     const colorInicio = estilos.getPropertyValue('--p-primary-700').trim() || '#1f2937';
     const colorFin = estilos.getPropertyValue('--p-primary-950').trim() || '#000000';
-    const logo = await cargarImagen(LOGO_QR).catch(() => null);
+    const imagenLogo = await cargarImagen(LOGO_QR).catch(() => null);
+    const logo = imagenLogo ? colorearLogo(imagenLogo) : null;
 
     // 2. Se dibuja una vez y, si no se pide reducir el movimiento, se anima girando el degradado.
     //    Fuera de Angular: así no se lanza la detección de cambios en cada fotograma
@@ -99,7 +100,7 @@ export class Compartir implements AfterViewInit, OnDestroy {
 
   /** Dibuja el QR con el degradado en el ángulo indicado y el logo en el centro */
   private dibujarQr(contexto: CanvasRenderingContext2D, plantilla: HTMLCanvasElement, angulo: number,
-                    colorInicio: string, colorFin: string, logo: HTMLImageElement | null): void {
+                    colorInicio: string, colorFin: string, logo: HTMLCanvasElement | null): void {
     const ancho = plantilla.width;
     const centro = ancho / 2;
 
@@ -172,4 +173,41 @@ function cargarImagen(ruta: string): Promise<HTMLImageElement> {
     imagen.onerror = reject;
     imagen.src = ruta;
   });
+}
+
+/**
+ * Devuelve el logo coloreado como la clase logo-tema (styles.css): su forma rellena con un degradado
+ * del color principal (izquierda) al secundario (derecha), con la mezcla al 60 % del ancho.
+ * El canvas no llega a esa clase, así que se pinta aquí
+ */
+function colorearLogo(logo: HTMLImageElement): HTMLCanvasElement {
+  const principal = 'var(--p-primary-color)';
+  const secundario = 'var(--color-secundario, oklch(from var(--p-primary-500) l c calc(h + 180)))';
+
+  const lienzo = document.createElement('canvas');
+  lienzo.width = logo.naturalWidth;
+  lienzo.height = logo.naturalHeight;
+  const contexto = lienzo.getContext('2d');
+  if (!contexto) return lienzo;
+
+  // El logo y, encima, el degradado solo donde hay logo ("source-in" respeta su transparencia)
+  contexto.drawImage(logo, 0, 0);
+  const degradado = contexto.createLinearGradient(0, 0, lienzo.width, 0);
+  degradado.addColorStop(0, resolverColor(principal));
+  degradado.addColorStop(0.6, resolverColor(`color-mix(in oklab, ${principal}, ${secundario})`));
+  degradado.addColorStop(1, resolverColor(secundario));
+  contexto.globalCompositeOperation = 'source-in';
+  contexto.fillStyle = degradado;
+  contexto.fillRect(0, 0, lienzo.width, lienzo.height);
+  return lienzo;
+}
+
+/** Convierte un color CSS (con variables) en un valor que entiende el canvas, pidiéndoselo al navegador */
+function resolverColor(color: string): string {
+  const muestra = document.createElement('span');
+  muestra.style.color = color;
+  document.body.appendChild(muestra);
+  const resuelto = getComputedStyle(muestra).color;
+  muestra.remove();
+  return resuelto;
 }
