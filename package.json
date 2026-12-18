@@ -1,8 +1,8 @@
 {
   "name": "Temar.io",
-  "version": "0.5.2b",
+  "version": "0.5.4b",
   "codename": "Altaïr Aliquindoi",
-  "date": "2026-12-09",
+  "date": "2026-12-18",
   "scripts": {
     "ng": "ng",
     "curso": "node scripts/curso.mjs",
