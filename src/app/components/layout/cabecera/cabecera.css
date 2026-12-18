@@ -141,6 +141,7 @@
   align-items: center;
   gap: 1rem;
   width: 100%;
+  padding-top: 1.25rem; /* separados del contenido (sobre todo al desplazarlo, que llegaba hasta los botones) */
 }
 
 /* 2.º nivel del submenú "Contenidos" (escritorio): que se ensanche hasta el título más largo.
