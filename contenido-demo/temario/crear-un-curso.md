@@ -153,6 +153,7 @@ El `config.json` configura **cómo se comporta y cómo se ve la app** con este c
 |---|---|---|
 | `nombreCurso` | sin nombre | Nombre en la pestaña del navegador (`Temar.io - {nombreCurso}`) y en la página del QR. |
 | `preset` | `MiPresetIndigo` | Color principal de la app. Ver [presets](#presets-de-color). |
+| `selectorPresets` | `false` | Si vale `true`, la ventana de configuración muestra un selector para probar en vivo los presets de color. Pensado para probar colores (lo usa el demo); se guarda como las demás preferencias y "Restaurar" vuelve al `preset` del curso. |
 | `defaultThemeId` | el primero de `temasDisponibles` | Tema visual con el que se abre el curso. |
 | `temasDisponibles` | todos | Sin poner o vacía (`[]`): todos los temas. Para limitarlos, sus ids en el orden del selector. Ver [temas visuales](#temas-visuales). |
 | `mostrarLigadurasFuentes` | `true` | Ligaduras en la fuente del código (`=>` o `!=` dibujados como un solo símbolo). |

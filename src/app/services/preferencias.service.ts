@@ -8,6 +8,7 @@ export interface Preferencias {
   indiceFijado?: boolean; // índice fijo a la izquierda en pantallas anchas
   widgetsAutomaticos?: string[]; // widgets que se aplican solos a tablas y listas ("table", "list")
   seccionesPlegables?: boolean;  // cada # del tema, plegado en una sección que se abre al pulsarla
+  preset?: string;               // preset de color elegido (solo si el curso muestra el selector: config.json > selectorPresets)
 }
 
 // Clave en localStorage (solo se usa si el curso tiene guardarPreferencias: true)
@@ -19,6 +20,16 @@ const CLAVE_PREFERENCIAS = 'temario-preferencias';
  * Si no, duran mientras la página está abierta: al recargar, vuelven las de por defecto.
  * Por defecto no se guarda nada, pensando en las aulas con ordenadores compartidos.
  */
+/** Lee una preferencia guardada sin el servicio (app.config.ts elige el preset antes de que exista). Si no se guardan, undefined */
+export function preferenciaGuardada<K extends keyof Preferencias>(clave: K): Preferencias[K] {
+  if (!(CONFIG.guardarPreferencias ?? false)) return undefined;
+  try {
+    return JSON.parse(localStorage.getItem(CLAVE_PREFERENCIAS) ?? '{}')?.[clave];
+  } catch {
+    return undefined;
+  }
+}
+
 @Injectable({ providedIn: 'root' })
 export class PreferenciasService {
   /** El curso permite guardar las preferencias en el navegador */

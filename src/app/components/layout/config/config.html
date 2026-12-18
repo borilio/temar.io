@@ -11,6 +11,26 @@
     <app-temas></app-temas>
   </div>
 
+  <!-- Color (config.json > selectorPresets, pensado para el demo): cambia el preset en vivo -->
+  @if (configService.isSelectorPresets()) {
+    <div class="config-fila">
+      <div class="config-texto">
+        <label class="config-nombre" for="selector-preset">Color</label>
+        <span class="config-descripcion">Color principal de la app</span>
+      </div>
+      <p-select appendTo="body" inputId="selector-preset" [options]="presets" optionLabel="nombre" optionValue="id"
+        [(ngModel)]="configService.presetActual">
+        <!-- Cada opción (y la elegida) con un cuadrito de su color -->
+        <ng-template #selectedItem let-preset>
+          <span class="config-preset"><span class="config-muestra" [style.background]="preset.color"></span>{{ preset.nombre }}</span>
+        </ng-template>
+        <ng-template #item let-preset>
+          <span class="config-preset"><span class="config-muestra" [style.background]="preset.color"></span>{{ preset.nombre }}</span>
+        </ng-template>
+      </p-select>
+    </div>
+  }
+
   <div class="config-fila">
     <div class="config-texto">
       <label class="config-nombre" for="interruptor-indice">Índice fijo</label>

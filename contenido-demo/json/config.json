@@ -1,6 +1,7 @@
 {
     "nombreCurso": "Demo",
     "preset": "MiPresetSky",
+    "selectorPresets": true,
     "defaultThemeId": "aula-dark",
     "temasDisponibles": [],
     "mostrarLigadurasFuentes": true,

@@ -5,6 +5,7 @@
 export interface Config {
     nombreCurso?: string;               // Nombre del curso (pestaña "Temar.io - {nombreCurso}" y página /qr). Si falta: sin nombre
     preset?: string;                    // Color principal de la app (presets-aura/preset-colores.ts). Si falta o no existe: MiPresetIndigo
+    selectorPresets?: boolean;          // true: la configuración muestra un selector para probar en vivo los presets (pensado para el demo; se guarda como las demás preferencias). Si falta: false
     defaultThemeId?: string;            // Tema visual con el que se abre el curso. Si falta o el curso no lo ofrece: el primero de temasDisponibles
     temasDisponibles?: string[];        // Ids de los temas del catálogo que ofrece el curso, en ese orden. Si falta: todos
     mostrarLigadurasFuentes?: boolean;  // Ligaduras en la fuente del código (=> o != en un solo símbolo). Si falta: true

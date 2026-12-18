@@ -3,6 +3,8 @@ import { Subject } from 'rxjs';
 import { Caducidad, Config, Data, EnlacesExternos, Theme } from '../models/config.model';
 import { CONFIG } from '../shared/constantes';
 import { CATALOGO_TEMAS } from '../shared/temas';
+import { PRESETS } from '../shared/presets-aura/preset-colores';
+import { usePreset } from '@primeuix/themes';
 import { PreferenciasService } from './preferencias.service';
 
 // Valores por defecto de los bloques del config.json, por si a un curso le falta alguno de sus campos
@@ -122,6 +124,33 @@ export class ConfigService {
   /** Modo desarrollador (panel "Labs" en la configuración). Si falta, false */
   isDevMode(): boolean {
     return CONFIG.devMode ?? false;
+  }
+
+  // Selector de presets en la configuración (para probar colores en vivo; pensado para el demo)
+  isSelectorPresets(): boolean {
+    return CONFIG.selectorPresets ?? false;
+  }
+
+  // Nombre del preset del curso (el mismo que elige app.config.ts al arrancar)
+  getPreset(): string {
+    return CONFIG.preset && CONFIG.preset in PRESETS ? CONFIG.preset : 'MiPresetIndigo';
+  }
+
+  /** Preset en uso: el elegido en el selector (si el curso lo muestra) o el del curso */
+  get presetActual(): string {
+    const elegido = this.isSelectorPresets() ? this.preferencias.valor('preset') : undefined;
+    return elegido && elegido in PRESETS ? elegido : this.getPreset();
+  }
+  /** Cambia el preset en vivo (se guarda como las demás preferencias si el curso lo permite) */
+  set presetActual(id: string) {
+    if (!(id in PRESETS)) return;
+    this.preferencias.cambiar('preset', id);
+    usePreset(PRESETS[id as keyof typeof PRESETS]);
+    // El color de la barra del navegador en el móvil (lo pone app.ts al arrancar), con el color nuevo
+    requestAnimationFrame(() => {
+      const principal = getComputedStyle(document.documentElement).getPropertyValue('--p-primary-500').trim();
+      if (principal) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', principal);
+    });
   }
 
   /** Se puede activar "Ver código fuente" con el truco de los 7 toques en el título del tema. Si falta, false */

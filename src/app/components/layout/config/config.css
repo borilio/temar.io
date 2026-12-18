@@ -67,3 +67,16 @@
 :host-context(html:not(.dark-mode)) .ejemplo-ligaduras {
   background-color: var(--p-surface-100);
 }
+
+/* Selector de presets: cada opción con un cuadrito de su color */
+.config-preset {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.config-muestra {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 0.25rem;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent); /* que se vean también los muy claros u oscuros */
+}

@@ -11,6 +11,7 @@ import { provideAnimationsAsync } from '@angular/platform-browser/animations/asy
 import { providePrimeNG } from 'primeng/config';
 import Aura from '@primeuix/themes/aura'; // En el preset, para usar Aura por defecto, quita "MiPreset" y cámbialo por Aura
 import { PRESETS } from './shared/presets-aura/preset-colores';
+import { preferenciaGuardada } from './services/preferencias.service';
 import { MessageService } from 'primeng/api';
 
 
@@ -36,8 +37,9 @@ export const appConfig: ApplicationConfig = {
     providePrimeNG({
       ripple: true,
       theme: {
-        //Se elige el preset que haya en el config.json o el índigo por defecto
-        preset: PRESETS[CONFIG.preset as keyof typeof PRESETS] ?? PRESETS["MiPresetIndigo"],
+        // El preset elegido en el selector y guardado (solo si el curso muestra el selector), el del config.json o el índigo
+        preset: PRESETS[(CONFIG.selectorPresets && preferenciaGuardada('preset')) as keyof typeof PRESETS]
+          ?? PRESETS[CONFIG.preset as keyof typeof PRESETS] ?? PRESETS["MiPresetIndigo"],
         options: {
           darkModeSelector: ".dark-mode",
         }

@@ -90,6 +90,7 @@ export class Cabecera implements OnInit {
     this.configService.mostrarLigaduras = this.configService.getLigadurasPorDefecto();
     this.configService.widgetsAutomaticos = this.configService.getWidgetsAutomaticosPorDefecto();
     this.configService.seccionesPlegables = this.configService.getSeccionesPlegablesPorDefecto();
+    if (this.configService.isSelectorPresets()) this.configService.presetActual = this.configService.getPreset();
     this.preferencias.olvidar(); // después de lo anterior, que también anota preferencias
     this.messageService.add({
       severity: 'info',
