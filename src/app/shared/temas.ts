@@ -41,16 +41,9 @@ export const CATALOGO_TEMAS: Theme[] = [
     },
     {
         id: "hud",
-        name: "HUD Clásico",
+        name: "HUD",
         baseMode: "dark",
         markdownThemeFile: "hud.css",
-        highlightThemeFile: "monokai.css"
-    },
-    {
-        id: "hud-camaleon",
-        name: "HUD Camaleón",
-        baseMode: "dark",
-        markdownThemeFile: "hud-camaleon.css",   // hud.css con el color del curso
         highlightThemeFile: "monokai.css"
     },
     {

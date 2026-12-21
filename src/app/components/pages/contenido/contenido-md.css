@@ -96,6 +96,41 @@ li .code-block-wrapper {
   border-radius: 0 !important;
 }
 
+/* Luz de color en el fondo del código: sale de debajo de la barra, del color principal por la izquierda y del
+   secundario por la derecha, y se apaga hacia abajo. Cuelga de la cabecera (no se mueve al desplazar el código)
+   y la recorta la ventana. Más o menos intensa: --luz-codigo */
+.code-block-wrapper {
+  --luz-codigo: 10%;
+  --luz-izquierda: var(--widget-color, var(--p-primary-500));
+  --luz-derecha: var(--color-secundario, oklch(from var(--p-primary-500) l c calc(h + 180)));
+}
+
+/* En un widget con color, las dos luces son de ese color */
+:is(.widget-info, .widget-success, .widget-warning, .widget-danger, .widget-light, .widget-dark) .code-block-wrapper {
+  --luz-derecha: var(--widget-color);
+}
+
+.code-block-wrapper app-code-header {
+  position: relative;
+}
+
+.code-block-wrapper app-code-header::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 100% 0 auto;
+  height: 9rem;
+  pointer-events: none; /* el código se puede seleccionar */
+  background:
+    radial-gradient(ellipse 35% 100% at 0 0, color-mix(in srgb, var(--luz-izquierda) var(--luz-codigo), transparent), transparent),
+    radial-gradient(ellipse 35% 100% at 100% 0, color-mix(in srgb, var(--luz-derecha) var(--luz-codigo), transparent), transparent);
+}
+
+/* La pantalla del widget terminal ya tiene su propia luz */
+.widget-terminal-pantalla app-code-header::after {
+  display: none;
+}
+
 /******* TOC *******/
 /* El [TOC] que genera markdown-it se queda oculto en el contenido: el índice lateral se construye a partir de él */
 .markdown-body .table-of-contents {

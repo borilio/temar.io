@@ -1,17 +1,20 @@
-/* Colores del HUD en variables: aquí el cian clásico; hud-camaleon.css las cambia por el color del curso.
+/* Colores del HUD en variables, sacados del color del curso (preset de PrimeNG). El segundo color es su contrario,
+   calculado solo: mismo brillo e intensidad, con el tono girado --hud-giro grados.
    En :root porque también las usa la .tarjeta (fuera de .markdown-body) */
 :root {
-  --hud-color: #3fd0ff;                 /* el color del HUD: bordes, enlaces, viñetas, brillos… */
-  --hud-color-claro: #8ee7ff;           /* títulos */
-  --hud-secundario: #ffc046;            /* segundo color (dorado): h3, h4 y código en línea */
-  --color-secundario: var(--hud-secundario); /* para la clase color-secundario (styles.css) */
-  --hud-texto: #c3e7fb;
-  --hud-texto-suave: #93bad2;
-  --hud-fondo: rgba(7, 18, 28, 0.82);   /* la tarjeta del tema */
-  --hud-panel: rgba(20, 45, 66, 0.45);  /* citas, código en línea, cabecera de tablas */
-  --hud-pre: rgba(10, 26, 40, 0.75);    /* bloques de código */
-  --hud-tecla-arriba: rgba(36, 71, 96, 0.96);
-  --hud-tecla-abajo: rgba(10, 23, 34, 0.96);
+  --hud-color: var(--p-primary-400);          /* el color del HUD: bordes, enlaces, viñetas, brillos… */
+  --hud-color-claro: var(--p-primary-200);    /* títulos */
+  --hud-giro: 180;
+  --hud-secundario: oklch(from var(--p-primary-300) l c calc(h + var(--hud-giro))); /* segundo color: h3, h4 y código en línea */
+  --color-secundario: var(--hud-secundario);  /* para la clase color-secundario (styles.css) */
+  --hud-texto: color-mix(in srgb, var(--p-primary-100) 45%, #e8ecef);
+  --hud-texto-suave: color-mix(in srgb, var(--p-primary-200) 35%, #a5adb5);
+  /* fondos: casi negros con un toque del color del curso */
+  --hud-fondo: color-mix(in srgb, color-mix(in srgb, var(--p-primary-950) 45%, #05070a) 82%, transparent); /* la tarjeta del tema */
+  --hud-panel: color-mix(in srgb, var(--p-primary-900) 45%, transparent); /* citas, código en línea, cabecera de tablas */
+  --hud-pre: color-mix(in srgb, color-mix(in srgb, var(--p-primary-950) 50%, #05070a) 75%, transparent); /* bloques de código */
+  --hud-tecla-arriba: color-mix(in srgb, var(--p-primary-800) 70%, #10141a);
+  --hud-tecla-abajo: color-mix(in srgb, var(--p-primary-950) 50%, #05070a);
 }
 
 .tarjeta {
