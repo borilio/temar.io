@@ -36,6 +36,10 @@ export class Cabecera implements OnInit {
     // 1. Pide los subitems ya formateados directamente al servicio
     const subItemsContenidos = this.temarioService.getTemasAsMenuItems();
 
+    // Los eventos que quedan por llegar, para el contador de "Eventos" (config.json > eventos.mostrarContadorEnBarra)
+    const eventos = this.configService.getEventos();
+    const proximos = eventos.lista.filter(evento => !this.configService.haPasado(evento)).length;
+
     // 2. Construye el menú final usando los contenidos del json
     this.items = [
       {
@@ -50,9 +54,16 @@ export class Cabecera implements OnInit {
         items: subItemsContenidos, // <----- Aquí cargamos los contenidos del temario.json
       },
       {
-        label: 'Enlaces externos',
+        label: 'Enlaces',
         icon: PrimeIcons.EXTERNAL_LINK,
         routerLink: 'enlaces'
+      },
+      {
+        label: 'Eventos',
+        icon: PrimeIcons.CALENDAR,
+        routerLink: 'eventos',
+        visible: eventos.mostrar, // config.json > eventos.mostrar
+        badge: eventos.mostrarContadorEnBarra && proximos > 0 ? String(proximos) : undefined
       },
       {
         label: 'Acerca de',

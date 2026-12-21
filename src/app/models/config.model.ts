@@ -17,6 +17,7 @@ export interface Config {
     seccionesPlegables?: boolean;       // true: cada # del tema, plegado en una sección que se abre al pulsarla (el usuario lo puede cambiar). Si falta: false
     data?: Partial<Data>;               // Texto de "Acerca de" y logos del pie. Si falta (o alguno de sus campos): sin texto y sin logos
     enlacesExternos?: Partial<EnlacesExternos>; // Página "Enlaces externos". Si falta (o alguno de sus campos): sin texto y sin enlaces
+    eventos?: Partial<EventosCurso>;    // Página "Eventos": fechas importantes del curso. Si falta: no se muestra
     caducidad?: Partial<Caducidad>;     // Cierre del curso. Si falta la fecha: el curso no caduca nunca
 }
 
@@ -56,6 +57,29 @@ export interface Enlace {
     hasta?:      string;    // AAAA-MM-DD: después de ese día (incluido como último), deshabilitado ("Ya no está disponible")
     // Ojo: desde/hasta y disabled solo ocultan el botón. La dirección está en el código de la web y la fecha es la
     // del equipo del alumno: nada que no deba ver puede ir aquí (las restricciones reales, en el destino)
+}
+
+export interface EventosCurso {
+    mostrar: boolean;   // true: "Eventos" sale en la barra (aunque no haya ninguno). Si falta: false
+    mostrarContadorEnBarra: boolean; // true: junto a "Eventos", en la barra, cuántos quedan por llegar. Si falta: false
+    texto:   string;    // Texto de introducción de la página "Eventos"
+    lista:   Evento[];  // Lista de eventos
+}
+
+export interface Evento {
+    titulo:       string;   // Nombre del evento
+    fecha:        string;   // AAAA-MM-DD. Si no es válida, el evento no se muestra
+    hora?:        string;   // HH:MM de inicio. Si falta: todo el día
+    horaFin?:     string;   // HH:MM de fin (solo con hora)
+    descripcion?: string;   // Texto con los detalles
+    icon?:        string;   // Icono de PrimeIcons, p. ej. "pi pi-pencil". Si falta: pi pi-calendar
+    enlaces?:     EnlaceEvento[]; // Enlaces del evento (el enunciado, la plataforma donde se entrega…)
+}
+
+export interface EnlaceEvento {
+    desc:  string;  // Texto del enlace
+    href:  string;  // Dirección (se abre en otra pestaña)
+    icon?: string;  // Icono de PrimeIcons. Si falta: pi pi-external-link
 }
 
 export interface Caducidad {

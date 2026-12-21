@@ -1,0 +1,72 @@
+<div class="container-eventos">
+    <p-card>
+        <!-- El contador, solo con los que quedan por llegar -->
+        <div class="d-flex align-items-center gap-2">
+            <h3 class="mb-0">Eventos</h3>
+            @if (proximos.length > 0) {
+                <p-badge class="eventos-contador" [value]="proximos.length" size="large" />
+            }
+        </div>
+        <p class="my-5">{{texto}}</p>
+
+        <ng-container [ngTemplateOutlet]="tarjetas" [ngTemplateOutletContext]="{ $implicit: proximos, calendario: true }" />
+
+        <!-- Los que ya han pasado, aparte: en un panel plegado, para centrarse en lo que queda -->
+        @if (pasados.length > 0) {
+            <p-panel class="eventos-pasados" [toggleable]="true" [collapsed]="true">
+                <ng-template #header>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="fw-bold">Eventos pasados</span>
+                        <p-badge [value]="pasados.length" />
+                    </div>
+                </ng-template>
+                <ng-container [ngTemplateOutlet]="tarjetas" [ngTemplateOutletContext]="{ $implicit: pasados }" />
+            </p-panel>
+        }
+    </p-card>
+</div>
+
+<!-- Las tarjetas, iguales para los próximos y los pasados (estos, sin el botón para añadirlos al calendario) -->
+<ng-template #tarjetas let-eventos let-calendario="calendario">
+    <div class="eventos-lista">
+        @for (evento of eventos; track $index) {
+            <article class="evento" [class.evento-pasado]="evento.pasado">
+                <!-- La fecha, como una hoja de calendario -->
+                <div class="evento-fecha">
+                    <span class="evento-dia">{{evento.dia}}</span>
+                    <span class="evento-mes">{{evento.mes}}</span>
+                    <span class="evento-anio">{{evento.anio}}</span>
+                </div>
+
+                <div class="evento-texto">
+                    <div class="evento-titulo">
+                        <i class="color-primario" [class]="evento.icon || 'pi pi-calendar'"></i> {{evento.titulo}}
+                    </div>
+                    <div class="evento-horario">{{evento.diaSemana}} · {{evento.horario}}</div>
+                    @if (evento.descripcion) {
+                        <div class="evento-descripcion">{{evento.descripcion}}</div>
+                    }
+                    @if (evento.enlaces?.length) {
+                        <div class="evento-enlaces">
+                            @for (enlace of evento.enlaces; track $index) {
+                                <a [href]="enlace.href" target="_blank" rel="noopener noreferrer">
+                                    <i [class]="enlace.icon || 'pi pi-external-link'"></i> {{enlace.desc}}
+                                </a>
+                            }
+                        </div>
+                    }
+                </div>
+
+                @if (calendario) {
+                    <div class="evento-calendario">
+                        <p-button icon="pi pi-calendar-plus" text="true" rounded="true" ariaLabel="Añadir al calendario"
+                            pTooltip="Añadir al calendario" tooltipPosition="left" (onClick)="menu.toggle($event)" />
+                        <p-menu #menu [model]="evento.calendarios" [popup]="true" appendTo="body" />
+                    </div>
+                }
+            </article>
+        } @empty {
+            <p class="evento-detalle text-center">No hay próximos eventos</p>
+        }
+    </div>
+</ng-template>

@@ -16,6 +16,7 @@ import { DrawerModule } from 'primeng/drawer';
 import { SpeedDialModule } from 'primeng/speeddial';
 import { FieldsetModule } from 'primeng/fieldset';
 import { PanelModule } from 'primeng/panel';
+import { MenuModule } from 'primeng/menu';
 import { ImageModule } from 'primeng/image';
 import { SkeletonModule} from 'primeng/skeleton';
 import { TableModule } from 'primeng/table';
@@ -46,6 +47,7 @@ export const PRIMENG_IMPORTS = [
     SpeedDialModule,
     FieldsetModule,
     PanelModule,
+    MenuModule,
     ImageModule,
     SkeletonModule,
     TableModule,

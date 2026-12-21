@@ -115,7 +115,7 @@ Cada tema es un `.md` normal (Markdown con fórmulas, tablas, código...). Adem�
 
 ## 5. Referencia de `config.json`
 
-El `config.json` configura **cómo se comporta y cómo se ve la app** con este curso: nombre, color, temas visuales, opciones de la ventana de configuración, logos, enlaces externos y caducidad. No dice nada del contenido.
+El `config.json` configura **cómo se comporta y cómo se ve la app** con este curso: nombre, color, temas visuales, opciones de la ventana de configuración, logos, enlaces externos, eventos y caducidad. No dice nada del contenido.
 
 **Todos los campos son opcionales:** si falta alguno, se usa el valor por defecto. La plantilla los trae todos.
 
@@ -138,6 +138,25 @@ El `config.json` configura **cómo se comporta y cómo se ve la app** con este c
         "texto": "Enlaces que usaremos durante el curso.",
         "enlaces": [
             { "icon": "pi pi-folder-open", "desc": "Carpeta de materiales", "href": "https://www.ejemplo.com" }
+        ]
+    },
+    "eventos": {
+        "mostrar": true,
+        "mostrarContadorEnBarra": true,
+        "texto": "Fechas importantes del curso.",
+        "lista": [
+            {
+                "titulo": "Examen final",
+                "fecha": "2027-06-15",
+                "hora": "10:00",
+                "horaFin": "12:00",
+                "descripcion": "Trae el portátil cargado.",
+                "icon": "pi pi-pencil",
+                "enlaces": [
+                    { "desc": "Temario del examen", "href": "https://www.ejemplo.com", "icon": "pi pi-file" }
+                ]
+            },
+            { "titulo": "Fin de curso", "fecha": "2027-06-30" }
         ]
     },
     "caducidad": {
@@ -167,6 +186,10 @@ El `config.json` configura **cómo se comporta y cómo se ve la app** con este c
 | `data.logos[]` | sin logos | Logos del pie de página. Cada uno con `img` (ruta `img/...`, 50 px de alto como máximo), `link` (se abre en otra pestaña) y `alt`. |
 | `enlacesExternos.texto` | sin texto | Introducción de la página "Enlaces". |
 | `enlacesExternos.enlaces[]` | sin enlaces | Lista de enlaces (tabla siguiente). |
+| `eventos.mostrar` | `false` | `true` muestra "Eventos" en la barra: las fechas importantes del curso. Con `false` no aparece, aunque haya eventos en la lista. |
+| `eventos.mostrarContadorEnBarra` | `false` | `true` muestra en la barra, junto a "Eventos", cuántos quedan por llegar. |
+| `eventos.texto` | sin texto | Introducción de la página "Eventos". |
+| `eventos.lista[]` | sin eventos | Lista de eventos (campos más abajo). |
 | `caducidad.fecha` | no caduca | Fecha de cierre (`AAAA-MM-DD`). Desde ese día se muestra la página de "curso cerrado". |
 | `caducidad.aviso` | `30` | Cuántos días antes del cierre empieza a salir el aviso. |
 | `caducidad.mensajeAviso` | uno genérico | Texto del aviso de cierre próximo. |
@@ -191,6 +214,20 @@ Cada enlace de `enlacesExternos.enlaces[]`:
 > `disabled`, `desde` y `hasta` solo ocultan el botón: **no protegen nada**. La dirección del enlace va dentro del código de la web (cualquiera la encuentra con F12, aunque el botón esté deshabilitado) y las fechas son las del equipo del alumno (basta con cambiarla). Sirven para ordenar el curso sin tener que hacer push en cada fecha.
 >
 > Nada que un alumno no deba ver puede ir en `config.json` (ni en un `.md`). Para un examen o una entrega, las fechas de apertura y cierre se ponen en el destino (Moodle, Google Forms, Microsoft Forms…): ahí las controla el servidor.
+
+Cada evento de `eventos.lista[]`:
+
+| Campo | ¿Obligatorio? | Qué hace |
+|---|---|---|
+| `titulo` | Sí | Nombre del evento. |
+| `fecha` | Sí | Día del evento (`AAAA-MM-DD`). Con otro formato, el evento no se muestra. |
+| `hora` | No | Hora de inicio (`HH:MM`). Sin ella, el evento es de todo el día. |
+| `horaFin` | No | Hora de fin (`HH:MM`). Sin ella, en el calendario dura 1 hora. |
+| `descripcion` | No | Texto del evento. |
+| `icon` | No | Icono de PrimeIcons (por defecto, `pi pi-calendar`). |
+| `enlaces[]` | No | Enlaces del evento. Cada uno con `desc`, `href` y, si se quiere, `icon`. |
+
+Se ordenan solos por fecha, y los que ya han pasado se muestran aparte. El alumno puede añadir los próximos a su calendario personal.
 
 > [!WARNING]
 >

@@ -1,0 +1,157 @@
+.container-eventos {
+  /* Fondo de las tarjetas: un toque del color del tema */
+  --evento-fondo: color-mix(in srgb, var(--p-primary-color) 5%, transparent);
+  margin-top: 5rem;
+  margin-left: 0.5rem;
+  margin-right: 0.5rem;
+  /* Borde simple y redondeado usando el color primario de PrimeNG */
+  border: 1px solid var(--p-primary-500);
+  border-radius: 10px;
+  overflow: hidden; /* Para que el contenido respete los bordes */
+}
+
+/*
+  Cuando la pantalla sea más ancha de 1200px,
+  limitamos el ancho del contenedor y lo centramos.
+*/
+@media (min-width: 1200px) {
+  .container-eventos {
+    max-width: 1024px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+/* El contador del título, un poco más abajo: centrado con las letras (su línea deja más hueco por arriba) */
+.eventos-contador {
+  position: relative;
+  top: 0.15rem;
+}
+
+/* Las tarjetas, una debajo de otra */
+.eventos-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Cada evento, en una fila: fecha, texto y botón del calendario */
+.evento {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.25rem;
+  padding: 1rem;
+  border: 1px solid var(--p-content-border-color);
+  background: var(--evento-fondo);
+  border-radius: 10px;
+}
+
+/* La fecha, como una hoja de calendario: el día en grande y el mes y el año debajo */
+.evento-fecha {
+  flex: 0 0 4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-block: 0.5rem;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--p-primary-color) 12%, transparent);
+  line-height: 1.2;
+}
+
+.evento-dia {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--p-primary-color);
+}
+
+.evento-mes {
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.evento-anio {
+  font-size: 0.75rem;
+  color: var(--p-text-muted-color);
+}
+
+/* El texto ocupa lo que queda (min-width: 0 y overflow-wrap: las palabras largas no ensanchan la tarjeta) */
+.evento-texto {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.evento-titulo {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.evento-detalle {
+  color: var(--p-text-muted-color);
+}
+
+/* El día de la semana y la hora (o "Todo el día"), en una etiqueta del color secundario del tema */
+.evento-horario {
+  --horario-color: var(--color-secundario, oklch(from var(--p-primary-500) l c calc(h + 180)));
+  width: fit-content;
+  margin-top: 0.25rem;
+  padding: 0.05rem 0.6rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--horario-color) 15%, transparent);
+  color: var(--horario-color);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* "viernes" → "Viernes" */
+.evento-horario::first-letter {
+  text-transform: uppercase;
+}
+
+.evento-descripcion {
+  margin-top: 0.5rem;
+}
+
+/* Los enlaces del evento, debajo de la descripción: en fila y, si no caben, en varias líneas */
+.evento-enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-top: 0.5rem;
+}
+
+.evento-enlaces a {
+  color: var(--p-primary-color);
+  text-decoration: none;
+}
+
+.evento-enlaces a:hover {
+  text-decoration: underline;
+}
+
+.evento-enlaces i {
+  font-size: 0.85em;
+}
+
+/* Eventos que ya han pasado: separados de los próximos y atenuados */
+.eventos-pasados {
+  display: block;
+  margin-top: 3rem;
+}
+
+.evento-pasado {
+  opacity: 0.5;
+}
+
+/* En el móvil, todo un poco más junto para dejar sitio al texto */
+@media (max-width: 576px) {
+  .evento {
+    gap: 0.75rem;
+    padding: 0.75rem;
+  }
+
+  .evento-fecha {
+    flex-basis: 3.5rem;
+  }
+}

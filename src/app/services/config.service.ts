@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Subject } from 'rxjs';
-import { Caducidad, Config, Data, EnlacesExternos, Theme } from '../models/config.model';
+import { Caducidad, Config, Data, EnlacesExternos, Evento, EventosCurso, Theme } from '../models/config.model';
 import { CONFIG } from '../shared/constantes';
 import { CATALOGO_TEMAS } from '../shared/temas';
 import { PRESETS } from '../shared/presets-aura/preset-colores';
@@ -10,6 +10,7 @@ import { PreferenciasService } from './preferencias.service';
 // Valores por defecto de los bloques del config.json, por si a un curso le falta alguno de sus campos
 const DATA_POR_DEFECTO: Data = { copyright: '', logos: [] };
 const ENLACES_POR_DEFECTO: EnlacesExternos = { texto: '', enlaces: [] };
+const EVENTOS_POR_DEFECTO: EventosCurso = { mostrar: false, mostrarContadorEnBarra: false, texto: '', lista: [] };
 const CADUCIDAD_POR_DEFECTO: Caducidad = {
   fecha: '', // Sin fecha, el curso no caduca nunca
   aviso: 30,
@@ -110,6 +111,25 @@ export class ConfigService {
    */
   getEnlacesExternos(): EnlacesExternos {
     return { ...ENLACES_POR_DEFECTO, ...CONFIG.enlacesExternos };
+  }
+
+  /**
+   * Retorna los eventos del curso: si se muestran, el texto y la lista ordenada por fecha y hora (los de todo el día,
+   * antes que los que tienen hora). Los que no tienen una fecha AAAA-MM-DD se ignoran
+   */
+  getEventos(): EventosCurso {
+    const eventos = { ...EVENTOS_POR_DEFECTO, ...CONFIG.eventos };
+    const cuando = (evento: Evento) => `${evento.fecha} ${evento.hora ?? ''}`;
+    const lista = eventos.lista
+      .filter(evento => /^\d{4}-\d{2}-\d{2}$/.test(evento.fecha))
+      .sort((a, b) => cuando(a).localeCompare(cuando(b)));
+    return { ...eventos, lista };
+  }
+
+  /** Si el día del evento ya ha pasado, con la fecha del equipo (el de hoy aún cuenta como próximo) */
+  haPasado(evento: Evento): boolean {
+    const [anio, mes, dia] = evento.fecha.split('-').map(Number);
+    return new Date(anio, mes - 1, dia) < new Date(new Date().setHours(0, 0, 0, 0));
   }
 
   /**

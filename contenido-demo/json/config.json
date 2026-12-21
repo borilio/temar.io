@@ -84,6 +84,41 @@
             }
         ]
     },
+    "eventos": {
+        "mostrar": true,
+        "mostrarContadorEnBarra": true,
+        "texto": "Fechas importantes del curso. Este texto puede personalizarse en el config.json > eventos.texto",
+        "lista": [
+            {
+                "titulo": "Inicio del curso",
+                "fecha": "2026-12-01",
+                "descripcion": "Evento que ya ha pasado",
+                "icon": "pi pi-flag"
+            },
+            {
+                "titulo": "Entrega de la práctica 1",
+                "fecha": "2042-01-15",
+                "descripcion": "Evento de todo el día (sin hora), con enlaces",
+                "icon": "pi pi-upload",
+                "enlaces": [
+                    { "desc": "Enunciado", "href": "https://docs.google.com/", "icon": "pi pi-file" },
+                    { "desc": "Entregar en Moodle", "href": "https://moodle.org/" }
+                ]
+            },
+            {
+                "titulo": "Examen final",
+                "fecha": "2042-02-10",
+                "hora": "10:00",
+                "horaFin": "12:00",
+                "descripcion": "Evento con hora de inicio y de fin. Trae el portátil cargado.",
+                "icon": "pi pi-pencil"
+            },
+            {
+                "titulo": "Fin de curso",
+                "fecha": "2042-02-26"
+            }
+        ]
+    },
     "caducidad": {
         "fecha": "2099-01-01",
         "aviso": 30,

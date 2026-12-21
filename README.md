@@ -138,7 +138,7 @@ Todo esto funciona con cualquier curso enchufado. Lo que se configura por curso 
 - **Ventana de configuración** (barra de navegación): tema visual, índice fijo, el panel plegado **Accesibilidad** (opciones para leer con más comodidad; las que tienen atributo en el `config.json` parten de él) y "Restaurar". Con `devMode`, además, el panel **Labs**: opciones que un alumno no necesita, como los widgets automáticos (tablas y listas con el estilo de su widget sin escribir `:::`; por defecto, lo del `config.json > widgetsAutomaticos`) o las ligaduras de la fuente.
 - **Preferencias:** por defecto **no se guardan** (aulas con ordenadores compartidos: la app arranca siempre igual). Con `guardarPreferencias: true` se guardan en el navegador.
 - **Temas visuales:** una selección de temas claros y oscuros, elegibles en la ventana de configuración.
-- **Acerca de** (con la versión de la app), **Enlaces externos** y **Compartir curso** (`/qr`): QR animado para abrir el curso en el móvil, o el `img/qrcode.png` del curso si existe.
+- **Acerca de** (con la versión de la app), **Enlaces externos**, **Eventos** (fechas del curso; se activa en el `config.json`) y **Compartir curso** (`/qr`): QR animado para abrir el curso en el móvil, o el `img/qrcode.png` del curso si existe.
 - **Caducidad:** a partir de una fecha, la página de "curso cerrado" (con aviso unos días antes).
 
 ---
