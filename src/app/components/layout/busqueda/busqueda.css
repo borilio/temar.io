@@ -35,7 +35,7 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--p-primary-500) 20%, transparent);
 }
 
-/* Barra de progreso mientras se descargan los temas (fina, con el texto debajo) */
+/* Barra de carga mientras se preparan los temas (fina, con el texto debajo) */
 .busqueda-progreso {
   margin-top: 1.5rem;
   --p-progressbar-height: 0.4rem;

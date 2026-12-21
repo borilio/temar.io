@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, Output, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Output, ViewChild, NgZone } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -84,11 +84,8 @@ export class Busqueda {
   /** Temas que no se pudieron descargar (para avisar) */
   private static fallidos = 0;
 
-  /** true mientras se descargan los temas (se muestra la barra de progreso) */
+  /** true mientras se descargan y preparan los temas (se muestra la barra de carga) */
   public cargando = false;
-  /** Progreso de la descarga: temas terminados (bien o mal) de un total */
-  public descargados = 0;
-  public total = 0;
 
   /** Resultados de la última búsqueda (null: no se ha buscado, menos de MINIMO_LETRAS) */
   public resultados: ResultadoTema[] | null = null;
@@ -100,7 +97,7 @@ export class Busqueda {
   public seleccionada: Coincidencia | null = null;
 
   constructor(private http: HttpClient, private temarioService: TemarioService,
-    private markdownService: MarkdownService, private router: Router, private elementRef: ElementRef) { }
+    private markdownService: MarkdownService, private router: Router, private elementRef: ElementRef, private zone: NgZone) { }
 
   /** Temas listos para buscar (null si aún no se han cargado) */
   get temas(): TemaBuscable[] | null {
@@ -111,10 +108,14 @@ export class Busqueda {
     return Busqueda.fallidos;
   }
 
-  /** Al abrir la ventana (lo llama la cabecera): el cursor al campo y, la primera vez, descarga los temas */
+  /**
+   * Al abrir la ventana (lo llama la cabecera): el cursor al campo y, la primera vez, descarga los temas. Con
+   * zone.run, porque la ventana avisa al acabar su animación y ese aviso puede llegar fuera de Angular: entonces no
+   * se enteraría de que la carga ha terminado y seguiría "cargando" hasta pulsar una tecla
+   */
   alAbrir(): void {
     this.enfocar();
-    this.cargarTemas();
+    this.zone.run(() => this.cargarTemas());
   }
 
   /**
@@ -143,25 +144,24 @@ export class Busqueda {
         && !this.temarioService.estaEnConstruccion(bloque, tema))
       .map(tema => ({ tema, bloque: bloque.titulo })));
 
-    // Se descargan todos a la vez; si alguno falla, los demás siguen (allSettled). Cada uno que termina, bien
-    // o mal, suma uno al progreso
-    this.descargados = 0;
-    this.total = candidatos.length;
+    // Se descargan todos a la vez; si alguno falla, los demás siguen (allSettled)
     const descargas = await Promise.allSettled(candidatos.map(c =>
-      firstValueFrom(this.http.get(`assets/temario/${c.tema.archivoMd}`, { responseType: 'text' }))
-        .finally(() => this.descargados++)));
+      firstValueFrom(this.http.get(`assets/temario/${c.tema.archivoMd}`, { responseType: 'text' }))));
 
-    Busqueda.temas = [];
+    const temas: TemaBuscable[] = [];
     Busqueda.fallidos = 0;
-    descargas.forEach((descarga, i) => {
+    for (const [i, descarga] of descargas.entries()) {
+      // Una pausa mínima entre tema y tema: prepararlos todos seguidos congelaría la barra de carga
+      await new Promise(seguir => setTimeout(seguir));
       if (descarga.status === 'fulfilled') {
-        Busqueda.temas!.push({ ...candidatos[i], lineas: this.prepararLineas(descarga.value) });
+        temas.push({ ...candidatos[i], lineas: this.prepararLineas(descarga.value) });
       } else {
         Busqueda.fallidos++;
         console.warn('Búsqueda: no se pudo descargar', candidatos[i].tema.archivoMd);
       }
-    });
+    }
 
+    Busqueda.temas = temas;
     this.cargando = false;
     this.buscar(); // por si se escribió algo mientras se cargaba
   }

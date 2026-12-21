@@ -9,10 +9,10 @@
   </div>
 
   @if (cargando) {
-    <!-- Mientras se descargan los temas: barra con el avance real (temas terminados de un total) -->
+    <!-- Mientras se descargan y preparan los temas -->
     <div class="busqueda-progreso">
-      <p-progressbar [value]="total ? (descargados * 100 / total) : 0" [showValue]="false" />
-      <p class="busqueda-aviso">Cargando temas… {{ descargados }} de {{ total }}</p>
+      <p-progressbar mode="indeterminate" />
+      <p class="busqueda-aviso">Cargando temas…</p>
     </div>
   } @else if (temas) {
 
