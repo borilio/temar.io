@@ -32,6 +32,7 @@
         ]
     },
     "enlacesExternos": {
+        "mostrar": true ,
         "texto": "Aquí se mostrarán todos los enlaces externos que usaremos durante el curso, tales como ejercicios, calendarios, plataforma educativa, plataforma de mensajería, etc.",
         "enlaces": [
             {

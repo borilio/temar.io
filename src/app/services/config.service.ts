@@ -9,7 +9,7 @@ import { PreferenciasService } from './preferencias.service';
 
 // Valores por defecto de los bloques del config.json, por si a un curso le falta alguno de sus campos
 const DATA_POR_DEFECTO: Data = { copyright: '', logos: [] };
-const ENLACES_POR_DEFECTO: EnlacesExternos = { texto: '', enlaces: [] };
+const ENLACES_POR_DEFECTO: EnlacesExternos = { mostrar: false, texto: '', enlaces: [] };
 const EVENTOS_POR_DEFECTO: EventosCurso = { mostrar: false, mostrarContadorEnBarra: false, texto: '', lista: [] };
 const CADUCIDAD_POR_DEFECTO: Caducidad = {
   fecha: '', // Sin fecha, el curso no caduca nunca

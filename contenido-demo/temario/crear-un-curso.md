@@ -135,6 +135,7 @@ El `config.json` configura **cómo se comporta y cómo se ve la app** con este c
         ]
     },
     "enlacesExternos": {
+        "mostrar": true,
         "texto": "Enlaces que usaremos durante el curso.",
         "enlaces": [
             { "icon": "pi pi-folder-open", "desc": "Carpeta de materiales", "href": "https://www.ejemplo.com" }
@@ -168,6 +169,8 @@ El `config.json` configura **cómo se comporta y cómo se ve la app** con este c
 }
 ```
 
+### Opciones generales
+
 | Campo | Por defecto | Qué hace |
 |---|---|---|
 | `nombreCurso` | sin nombre | Nombre en la pestaña del navegador (`Temar.io - {nombreCurso}`) y en la página del QR. |
@@ -184,18 +187,18 @@ El `config.json` configura **cómo se comporta y cómo se ve la app** con este c
 | `seccionesPlegables` | `false` | `true`: cada `#` del tema se muestra plegado y se abre al pulsar su título (solo en los temas con dos `#` o más). Útil sobre todo en cursos que no guardan las preferencias. El usuario puede cambiarlo en la ventana de configuración (panel "Accesibilidad"). |
 | `data.copyright` | sin texto | Texto adicional en "Acerca de". |
 | `data.logos[]` | sin logos | Logos del pie de página. Cada uno con `img` (ruta `img/...`, 50 px de alto como máximo), `link` (se abre en otra pestaña) y `alt`. |
-| `enlacesExternos.texto` | sin texto | Introducción de la página "Enlaces". |
-| `enlacesExternos.enlaces[]` | sin enlaces | Lista de enlaces (tabla siguiente). |
-| `eventos.mostrar` | `false` | `true` muestra "Eventos" en la barra: las fechas importantes del curso. Con `false` no aparece, aunque haya eventos en la lista. |
-| `eventos.mostrarContadorEnBarra` | `false` | `true` muestra en la barra, junto a "Eventos", cuántos quedan por llegar. |
-| `eventos.texto` | sin texto | Introducción de la página "Eventos". |
-| `eventos.lista[]` | sin eventos | Lista de eventos (campos más abajo). |
-| `caducidad.fecha` | no caduca | Fecha de cierre (`AAAA-MM-DD`). Desde ese día se muestra la página de "curso cerrado". |
-| `caducidad.aviso` | `30` | Cuántos días antes del cierre empieza a salir el aviso. |
-| `caducidad.mensajeAviso` | uno genérico | Texto del aviso de cierre próximo. |
-| `caducidad.mensajeCerrado` | uno genérico | Texto de la página de curso cerrado. |
 
-Cada enlace de `enlacesExternos.enlaces[]`:
+### Enlaces externos
+
+Los enlaces de la página "Enlaces". Van dentro de `enlacesExternos`:
+
+| Campo | Por defecto | Qué hace |
+|---|---|---|
+| `mostrar` | `false` | `true` muestra "Enlaces" en la barra. Con `false` no aparece, aunque haya enlaces en la lista. |
+| `texto` | sin texto | Introducción de la página "Enlaces". |
+| `enlaces[]` | sin enlaces | Lista de enlaces (campos en la tabla siguiente). |
+
+Cada enlace de `enlaces[]`:
 
 | Campo | ¿Obligatorio? | Qué hace |
 |---|---|---|
@@ -215,7 +218,18 @@ Cada enlace de `enlacesExternos.enlaces[]`:
 >
 > Nada que un alumno no deba ver puede ir en `config.json` (ni en un `.md`). Para un examen o una entrega, las fechas de apertura y cierre se ponen en el destino (Moodle, Google Forms, Microsoft Forms…): ahí las controla el servidor.
 
-Cada evento de `eventos.lista[]`:
+### Eventos
+
+Las fechas importantes del curso, en la página "Eventos". Van dentro de `eventos`:
+
+| Campo | Por defecto | Qué hace |
+|---|---|---|
+| `mostrar` | `false` | `true` muestra "Eventos" en la barra. Con `false` no aparece, aunque haya eventos en la lista. |
+| `mostrarContadorEnBarra` | `false` | `true` muestra en la barra, junto a "Eventos", cuántos quedan por llegar. |
+| `texto` | sin texto | Introducción de la página "Eventos". |
+| `lista[]` | sin eventos | Lista de eventos (campos en la tabla siguiente). |
+
+Cada evento de `lista[]`:
 
 | Campo | ¿Obligatorio? | Qué hace |
 |---|---|---|
@@ -229,12 +243,21 @@ Cada evento de `eventos.lista[]`:
 
 Se ordenan solos por fecha, y los que ya han pasado se muestran aparte. El alumno puede añadir los próximos a su calendario personal.
 
+### Caducidad
+
+El cierre del curso. Va dentro de `caducidad`:
+
+| Campo | Por defecto | Qué hace |
+|---|---|---|
+| `fecha` | no caduca | Fecha de cierre (`AAAA-MM-DD`). Desde ese día se muestra la página de "curso cerrado". |
+| `aviso` | `30` | Cuántos días antes del cierre empieza a salir el aviso. |
+| `mensajeAviso` | uno genérico | Texto del aviso de cierre próximo. |
+| `mensajeCerrado` | uno genérico | Texto de la página de curso cerrado. |
+
 > [!WARNING]
 >
 > La caducidad del curso solo se comprueba en el navegador con un guard (se limita el acceso a una URL concreta). 
 > Pero los `.md` siguen accesibles para quien conozca la URL directa ( por ejemplo a este archivo `/assets/temario/crear-un-curso.md`).
-
-
 
 ## 6. Referencia de `temario.json`
 

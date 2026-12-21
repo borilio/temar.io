@@ -56,7 +56,8 @@ export class Cabecera implements OnInit {
       {
         label: 'Enlaces',
         icon: PrimeIcons.EXTERNAL_LINK,
-        routerLink: 'enlaces'
+        routerLink: 'enlaces',
+        visible: this.configService.getEnlacesExternos().mostrar // config.json > enlacesExternos.mostrar
       },
       {
         label: 'Eventos',

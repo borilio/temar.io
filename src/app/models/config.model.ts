@@ -16,7 +16,7 @@ export interface Config {
     widgetsAutomaticos?: string[];      // Widgets que se aplican solos a todas las tablas y listas sueltas ("table", "list"). Si falta: ninguno
     seccionesPlegables?: boolean;       // true: cada # del tema, plegado en una sección que se abre al pulsarla (el usuario lo puede cambiar). Si falta: false
     data?: Partial<Data>;               // Texto de "Acerca de" y logos del pie. Si falta (o alguno de sus campos): sin texto y sin logos
-    enlacesExternos?: Partial<EnlacesExternos>; // Página "Enlaces externos". Si falta (o alguno de sus campos): sin texto y sin enlaces
+    enlacesExternos?: Partial<EnlacesExternos>; // Página "Enlaces externos". Si falta: no se muestra
     eventos?: Partial<EventosCurso>;    // Página "Eventos": fechas importantes del curso. Si falta: no se muestra
     caducidad?: Partial<Caducidad>;     // Cierre del curso. Si falta la fecha: el curso no caduca nunca
 }
@@ -41,6 +41,7 @@ export interface Theme {
 }
 
 export interface EnlacesExternos {
+    mostrar: boolean;   // true: "Enlaces" sale en la barra (aunque no haya ninguno). Si falta: false
     texto:   string;    // Texto de introducción de la página "Enlaces externos"
     enlaces: Enlace[];  // Lista de enlaces
 }
