@@ -326,18 +326,18 @@ En un `.md` también se puede escribir HTML con su propio CSS, por ejemplo un cu
 
 # 11. Atributos
 
-Con `{…}` al final de un elemento se le añaden atributos HTML. Por ejemplo, una clase de Bootstrap para centrar un párrafo, o que un enlace se abra en otra pestaña:
+Con `{…}` al final de un elemento se le añaden atributos HTML. Por ejemplo, una clase de Bootstrap para centrar un párrafo, o que un enlace externo se abra en la misma pestaña (por defecto se abren en otra):
 
 Este párrafo está centrado y en gris.
 {.text-center .text-secondary}
 
-Este [enlace se abre en otra pestaña](https://angular.dev){target="_blank"}.
+Este [enlace se abre en la misma pestaña](https://angular.dev){target="_self"}.
 
 ```markdown
 Este párrafo está centrado y en gris.
 {.text-center .text-secondary}
 
-Este [enlace se abre en otra pestaña](https://angular.dev){target="_blank"}.
+Este [enlace se abre en la misma pestaña](https://angular.dev){target="_self"}.
 ```
 
 > [!warning]

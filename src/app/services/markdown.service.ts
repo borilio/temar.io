@@ -70,6 +70,19 @@ export class MarkdownService {
     // Widgets con la sintaxis ::: (todo su código está en shared/widgets-markdown.ts)
     this.mdParser.use(widgets);
 
+    // Los enlaces externos (http/https) se abren en otra pestaña, para no perder el temario. Si el enlace ya trae
+    // un target escrito a mano ({target="_self"}…), manda ese
+    const abrirEnlace = this.mdParser.renderer.rules['link_open']
+      ?? ((tokens, i, opciones, _env, yo) => yo.renderToken(tokens, i, opciones));
+    this.mdParser.renderer.rules['link_open'] = (tokens, i, opciones, env, yo) => {
+      const enlace = tokens[i];
+      if (/^https?:\/\//i.test(String(enlace.attrGet('href') ?? '')) && !enlace.attrGet('target')) {
+        enlace.attrSet('target', '_blank');
+        enlace.attrSet('rel', 'noopener');
+      }
+      return abrirEnlace(tokens, i, opciones, env, yo);
+    };
+
     // Cada bloque (párrafo, título, lista, código…) apunta en qué línea del .md empieza (data-linea, desde 0).
     // Sirve para "Ver código fuente": al cambiar de vista se va a la misma línea, y el índice salta también ahí
     // Nombre de archivo de un bloque de código (```ts app.component.ts): la segunda palabra tras ```, que sale en la
