@@ -525,6 +525,11 @@ html:not(.dark-mode) :is(.shine, .markdown-body [data-widget].widget-shine) {
     margin-top: 0;
 }
 
+/* Una imagen o un texto seguidos de otro bloque (nota, tabla, código…): con espacio entre los dos */
+.markdown-body [data-widget="stepper"] li > p:not(:first-child):has(+ :not(p)) {
+    margin-bottom: 1rem;
+}
+
 .markdown-body [data-widget="stepper"] li > div {
     min-width: 0;
 }
@@ -533,6 +538,18 @@ html:not(.dark-mode) :is(.shine, .markdown-body [data-widget].widget-shine) {
 .markdown-body [data-widget="stepper"] img {
     display: block;
     margin: 0.5rem auto 0 0;
+}
+
+/* Espacio alrededor de una imagen: con el texto de encima y con lo que venga detrás (como en el resto del
+   temario). Vale con la imagen en su propio párrafo o, sin líneas en blanco, directamente en el paso */
+.markdown-body [data-widget="stepper"] li > img:not(.img-inline),
+.markdown-body [data-widget="stepper"] li > p img:not(.img-inline) {
+    margin-top: 1rem;
+}
+
+.markdown-body [data-widget="stepper"] li > p:not(:last-child):has(img:last-child:not(.img-inline)),
+.markdown-body [data-widget="stepper"] li > img:not(:last-child, .img-inline) {
+    margin-bottom: 1.5rem;
 }
 
 /* ================================
