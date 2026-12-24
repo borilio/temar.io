@@ -511,8 +511,9 @@ html:not(.dark-mode) :is(.shine, .markdown-body [data-widget].widget-shine) {
     opacity: 0.25;
 }
 
-/* El título del paso (lo primero en negrita), a la altura del número */
-.markdown-body [data-widget="stepper"] li strong:first-child {
+/* El título del paso (lo primero en negrita), a la altura del número. Las demás negritas, dentro del texto */
+.markdown-body [data-widget="stepper"] > ol > li > strong:first-child,
+.markdown-body [data-widget="stepper"] > ol > li > :is(p:first-child, div) > strong:first-child {
     display: block;
     padding-top: 0.35rem;
 }

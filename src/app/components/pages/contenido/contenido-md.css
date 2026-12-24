@@ -422,6 +422,25 @@ li .code-block-wrapper {
 }
 
 /* ================================
+   NEGRITA (todos los temas visuales)
+   Cada tema dice CÓMO es, con las variables --negrita-color, --negrita-fondo y --negrita-relleno (sin ellas, negrita
+   normal). DÓNDE se aplica se decide solo aquí: en todas partes, también en los widgets, menos en los títulos (de los
+   apartados, de los widgets y de los pasos del stepper), en las tablas y en los widgets con aspecto propio.
+   ================================ */
+.markdown-body strong:not(:where(
+  :is(h1, h2, h3, h4, h5, h6, table, summary, figcaption, .widget-titulo, .widget-pestana) strong,
+  :is([data-widget="button"], [data-widget="jumbotron"], [data-widget="terminal"], [data-widget="checklist"], [data-widget="youtube"]) strong,
+  [data-widget="stepper"] > ol > li > strong:first-child,
+  [data-widget="stepper"] > ol > li > :is(p:first-child, div) > strong:first-child
+)) {
+  color: var(--negrita-color, inherit);
+  background: var(--negrita-fondo, none);
+  padding: var(--negrita-relleno, 0);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* ================================
    NOTAS > [!note], [!tip], [!important], [!warning], [!caution] (todos los temas visuales)
    Mismo estilo que el widget alert: fondo suave, borde fino y franja a la izquierda del color de la nota,
    esquinas redondeadas y el icono del título más grande. Colores de la paleta de PrimeNG (como los widgets).
@@ -502,6 +521,12 @@ li .code-block-wrapper {
   border-bottom: 3px solid color-mix(in srgb, var(--p-primary-color) 55%, transparent);
   border-radius: 0.4rem;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+/* Números de las ol: del mismo color que las viñetas, en negrita (como en el widget list) */
+.markdown-body ol > li::marker {
+  color: var(--vineta-color, currentColor);
+  font-weight: 700;
 }
 
 /* Viñetas de las ul dibujadas con CSS (::before), centradas con la primera línea del texto: la viñeta

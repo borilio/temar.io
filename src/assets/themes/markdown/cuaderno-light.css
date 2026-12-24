@@ -41,7 +41,7 @@
   --cuaderno-raya: color-mix(in srgb, var(--p-primary-400) 75%, transparent);
   --cuaderno-subtitulo: color-mix(in srgb, var(--p-primary-800) 30%, #27324a);   /* texto del ## */
 
-  /* Secundario (el contrario): subrayados de ## y ###, texto del ###, números de las listas, código en línea
+  /* Secundario (el contrario): subrayados de ## y ###, texto del ###, código en línea
      y fosforito de las negritas */
   --cuaderno-secundario: color-mix(in srgb, var(--cuaderno-sec-700) 85%, #1b2233);
   --color-secundario: var(--cuaderno-secundario); /* para la clase color-secundario (styles.css) */
@@ -82,6 +82,9 @@
   --codigo-fondo: var(--cuaderno-codigo-fondo);
   --codigo-borde: 1px solid var(--cuaderno-codigo-borde);
   --codigo-radio: 0.3rem;
+  /* Negrita: pasada de fosforito del color secundario, para que se note */
+  --negrita-fondo: linear-gradient(transparent 58%, var(--cuaderno-fosforito-2) 58% 92%, transparent 92%);
+  --negrita-relleno: 0 0.12em;
   --widget-fondo: var(--cuaderno-papel); /* las cajas de los widgets, sobre papel liso (sin cuadrícula) */
 
   color-scheme: light;
@@ -193,15 +196,6 @@ div.markdown-body h3 {
 }
 
 /* ===== TEXTO ===== */
-/* Negrita: pasada de fosforito del color secundario (no en los widgets, que tienen su propio estilo, ni en
-   títulos y tablas) */
-.markdown-body strong:not(:where([data-widget], h1, h2, h3, h4, h5, h6, th, summary) strong) {
-  padding: 0 0.12em;
-  background: linear-gradient(transparent 58%, var(--cuaderno-fosforito-2) 58% 92%, transparent 92%);
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
-
 /* Enlaces: tinta del curso, subrayado discontinuo (no los de los widgets, como los botones) */
 div.markdown-body a:not(:where([data-widget] a)) {
   color: var(--cuaderno-acento);
@@ -218,12 +212,10 @@ div.markdown-body a:not(:where([data-widget] a)):hover {
 /* Viñetas del color del curso (el widget list pone las suyas) */
 .markdown-body li { --vineta-color: var(--cuaderno-vineta); }
 
-/* Números de las listas numeradas, a mano y del color secundario */
-.markdown-body ol:not(:where([data-widget] ol)) > li::marker {
+/* Números de las listas numeradas, a mano (el color, el de las viñetas: contenido-md.css) */
+.markdown-body ol > li::marker {
   font-family: var(--mano);
-  font-weight: 700;
   font-size: 1.15em;
-  color: var(--cuaderno-secundario);
 }
 
 .markdown-body ::selection {

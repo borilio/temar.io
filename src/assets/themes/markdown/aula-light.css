@@ -34,7 +34,7 @@
   --tema-vineta: var(--p-primary-500);
   --tema-subtitulo: color-mix(in srgb, var(--p-primary-800) 25%, #1f2430);   /* texto del ## */
 
-  /* Secundario (el contrario): barras del ## y el ###, texto de ###, #### y #####, números de las listas, código en línea y
+  /* Secundario (el contrario): barras del ## y el ###, texto de ###, #### y #####, código en línea y
      fosforito de las negritas */
   --tema-secundario: color-mix(in srgb, var(--tema-sec-700) 85%, #1b2233);
   --color-secundario: var(--tema-secundario); /* para la clase color-secundario (styles.css) */
@@ -54,6 +54,9 @@
   --codigo-fondo: var(--tema-codigo-fondo);
   --codigo-borde: 1px solid var(--tema-codigo-borde);
   --codigo-radio: 0.35rem;
+  /* Negrita: pasada de fosforito del color secundario, para que se note */
+  --negrita-fondo: linear-gradient(transparent 58%, var(--tema-fosforito) 58% 92%, transparent 92%);
+  --negrita-relleno: 0 0.12em;
 
   color-scheme: light;
   color: var(--tema-texto);
@@ -134,27 +137,13 @@ div.markdown-body h3::after {
 }
 
 /* ===== TEXTO ===== */
-/* Negrita: pasada de fosforito del color secundario, para que se note (no en los widgets, que tienen su propio
-   estilo, ni en títulos y tablas) */
-.markdown-body strong:not(:where([data-widget], h1, h2, h3, h4, h5, h6, th, summary) strong) {
-  padding: 0 0.12em;
-  background: linear-gradient(transparent 58%, var(--tema-fosforito) 58% 92%, transparent 92%);
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
-
 /* Enlaces: del color del curso, con el subrayado común (no los de los widgets, como los botones) */
 div.markdown-body a:not(:where([data-widget] a)) {
   color: var(--tema-acento);
 }
 
-/* Viñetas del color del curso (el widget list pone las suyas) y números del color secundario */
+/* Viñetas del color del curso y de los números (el widget list pone el suyo) */
 .markdown-body li { --vineta-color: var(--tema-vineta); }
-
-.markdown-body ol:not(:where([data-widget] ol)) > li::marker {
-  font-weight: 700;
-  color: var(--tema-secundario);
-}
 
 .markdown-body ::selection {
   background: var(--tema-seleccion);

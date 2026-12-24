@@ -50,7 +50,7 @@
   --pizarra-vineta: var(--p-primary-500);
   --pizarra-subtitulo: color-mix(in srgb, var(--p-primary-800) 30%, #1e2530);   /* texto del ## */
 
-  /* Secundario (el contrario): trazo del ##, ###, #### y #####, negritas, números de las listas y código en línea */
+  /* Secundario (el contrario): trazo del ##, ###, #### y #####, negritas y código en línea */
   --pizarra-secundario: color-mix(in srgb, var(--pizarra-sec-700) 85%, #1b2233);
   --color-secundario: var(--pizarra-secundario); /* para la clase color-secundario (styles.css) */
   --pizarra-trazo-2: var(--pizarra-sec-400);
@@ -102,6 +102,7 @@ div.tarjeta {
   --codigo-fondo: var(--pizarra-codigo-fondo);
   --codigo-borde: 1px solid var(--pizarra-codigo-borde);
   --codigo-radio: 0.35rem;
+  --negrita-color: var(--pizarra-secundario); /* como otra tiza u otro rotulador */
 
   color-scheme: light;
   color: var(--pizarra-texto);
@@ -182,24 +183,13 @@ div.markdown-body h2::after {
 .markdown-body h6 { color: var(--pizarra-texto-suave); }
 
 /* ===== TEXTO ===== */
-/* Negrita: de otro color (el secundario), como otra tiza u otro rotulador (no en los widgets, que tienen su propio
-   estilo, ni en títulos y tablas) */
-.markdown-body strong:not(:where([data-widget], h1, h2, h3, h4, h5, h6, th, summary) strong) {
-  color: var(--pizarra-secundario);
-}
-
 /* Enlaces: del color del curso, con el subrayado fino común (no los de los widgets, como los botones) */
 div.markdown-body a:not(:where([data-widget] a)) {
   color: var(--pizarra-acento);
 }
 
-/* Viñetas del color del curso (el widget list pone las suyas) y números del color secundario */
+/* Viñetas del color del curso y de los números (el widget list pone el suyo) */
 .markdown-body li { --vineta-color: var(--pizarra-vineta); }
-
-.markdown-body ol:not(:where([data-widget] ol)) > li::marker {
-  font-weight: 700;
-  color: var(--pizarra-secundario);
-}
 
 .markdown-body ::selection {
   background: var(--pizarra-seleccion);

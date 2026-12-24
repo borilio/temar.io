@@ -43,7 +43,7 @@
   --editorial-h2-fondo: color-mix(in srgb, var(--p-primary-900) 80%, #1b1712);
   --editorial-h2-texto: var(--editorial-papel);
 
-  /* Secundario (el contrario): ####, #####, ######, números de las listas y código en línea */
+  /* Secundario (el contrario): ####, #####, ###### y código en línea */
   --editorial-secundario: color-mix(in srgb, var(--editorial-sec-700) 85%, #1b1712);
   --color-secundario: var(--editorial-secundario); /* para la clase color-secundario (styles.css) */
   --editorial-codigo-fondo: color-mix(in srgb, var(--editorial-sec-500) 8%, var(--editorial-papel));
@@ -67,6 +67,7 @@
   --codigo-fondo: var(--editorial-codigo-fondo);
   --codigo-borde: 1px solid var(--editorial-codigo-borde);
   --codigo-radio: 0.3rem;
+  --negrita-color: var(--editorial-negrita);
 
   color-scheme: light;
   color: var(--editorial-texto);
@@ -152,11 +153,9 @@ div.markdown-body h6 {
 }
 
 /* ===== TEXTO ===== */
-/* Negrita: semi-negrita de la tinta, sin fosforito (no en los widgets, que tienen su propio estilo, ni en títulos y
-   tablas) */
-.markdown-body strong:not(:where([data-widget], h1, h2, h3, h4, h5, h6, th, summary) strong) {
+/* Negrita: semi-negrita, sin fosforito (el color, con las variables de lo común) */
+.markdown-body strong {
   font-weight: 650;
-  color: var(--editorial-negrita);
 }
 
 /* Enlaces: del color del curso, con el subrayado fino común (no los de los widgets, como los botones) */
@@ -164,14 +163,11 @@ div.markdown-body a:not(:where([data-widget] a)) {
   color: var(--editorial-acento);
 }
 
-/* Viñetas del color del curso (el widget list pone las suyas) y números del color secundario, con la letra de los
-   títulos */
+/* Viñetas del color del curso y de los números (el widget list pone el suyo); los números, con la letra de los títulos */
 .markdown-body li { --vineta-color: var(--editorial-vineta); }
 
-.markdown-body ol:not(:where([data-widget] ol)) > li::marker {
+.markdown-body ol > li::marker {
   font-family: var(--titulos);
-  font-weight: 700;
-  color: var(--editorial-secundario);
 }
 
 .markdown-body ::selection {
